@@ -13,6 +13,18 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        $branchId = auth()->user()->activeConcernId();
+        abort_unless($branchId, 403, 'Select an active branch.');
+        $today = now()->toDateString();
+        $todayJoinedMembers = Supplier::where('type', \App\Enumeration\SupplierType::$CUSTOMER)
+            ->where('origin_sister_concern_id', $branchId)
+            ->whereDate('created_at', $today)->count();
+        $todayReport = app(\App\Services\Reports\MembershipReports::class)->deposit_withdraw($branchId, [
+            'start_date' => $today, 'end_date' => $today, 'status' => 'Approved',
+        ]);
+        $todayBranchDeposit = $todayReport['totals']['Approved Deposit (Tk)'];
+        $todayBranchWithdraw = $todayReport['totals']['Approved Withdraw (Tk)'];
+
         // Total customers with savings account
         $totalMembers = ShomriddhiAccount::where('status',1)->count();
 
@@ -37,6 +49,6 @@ class DashboardController extends Controller
             ->orderByDesc('created_at')->orderByDesc('id')->limit(10)
             ->get(['id', 'name', 'member_no', 'mobile_no', 'status', 'created_at']);
 
-        return view('shomriddhi_advance.dashboard', compact('totalMembers', 'pendingDepositAmount', 'pendingWithdrawAmount', 'totalLiability', 'recentTransactions', 'recentMembers'));
+        return view('shomriddhi_advance.dashboard', compact('todayJoinedMembers', 'todayBranchDeposit', 'todayBranchWithdraw', 'totalMembers', 'pendingDepositAmount', 'pendingWithdrawAmount', 'totalLiability', 'recentTransactions', 'recentMembers'));
     }
 }

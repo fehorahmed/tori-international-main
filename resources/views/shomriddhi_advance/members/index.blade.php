@@ -15,14 +15,14 @@
                     <div class="row">
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label for="joined_from">Joining Date — From</label>
-                                <input type="date" id="joined_from" name="joined_from" class="form-control">
+                                <label for="joined_from">Joining Date — From <small class="text-muted">(Default Today)</small></label>
+                                <input type="date" id="joined_from" name="joined_from" class="form-control" value="{{ request('joined_from', now()->toDateString()) }}">
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label for="joined_to">Joining Date — To</label>
-                                <input type="date" id="joined_to" name="joined_to" class="form-control">
+                                <label for="joined_to">Joining Date — To <small class="text-muted">(Default Today)</small></label>
+                                <input type="date" id="joined_to" name="joined_to" class="form-control" value="{{ request('joined_to', now()->toDateString()) }}">
                             </div>
                         </div>
                         <div class="col-md-3 d-flex align-items-end">
@@ -34,7 +34,7 @@
                                 <select name="branch_id" id="branch_id" class="form-control select2">
                                     <option value="">All Branches</option>
                                     @foreach($branches as $branch)
-                                        <option value="{{ $branch->id }}">{{ $branch->display_name }}</option>
+                                        <option value="{{ $branch->id }}" @selected((string) request('branch_id') === (string) $branch->id)>{{ $branch->display_name }}</option>
                                     @endforeach
                                 </select>
                             </div>

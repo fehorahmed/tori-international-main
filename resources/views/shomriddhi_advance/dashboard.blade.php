@@ -19,6 +19,42 @@
     </div>
 </div>
 
+<!-- Today's activity in the active branch -->
+<div class="row">
+    @foreach([
+        ['title' => 'Today Joined Members', 'value' => number_format($todayJoinedMembers), 'icon' => 'fa-user-plus', 'color' => '#0d9488', 'url' => route('shomriddhi-advance.members.index', ['joined_from' => now()->toDateString(), 'joined_to' => now()->toDateString(), 'branch_id' => auth()->user()->activeConcernId()])],
+        ['title' => 'Today Branch Deposit', 'value' => '৳ '.$todayBranchDeposit, 'icon' => 'fa-arrow-down', 'color' => '#2563eb'],
+        ['title' => 'Today Branch Withdraw', 'value' => '৳ '.$todayBranchWithdraw, 'icon' => 'fa-arrow-up', 'color' => '#e11d48'],
+    ] as $metric)
+    <div class="col-12 col-md-6 col-xl-4 mb-4">
+        <div class="premium-card border-top-office h-100 position-relative" style="border-top-color: {{ $metric['color'] }};">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="mr-2">
+                        <div class="premium-title mb-2 text-dark">
+                            @if(isset($metric['url']))<a class="text-dark stretched-link" href="{{ $metric['url'] }}">{{ $metric['title'] }}</a>@else{{ $metric['title'] }}@endif
+                        </div>
+                        <div class="premium-number text-dark">{{ $metric['value'] }}</div>
+                    </div>
+                    <div class="premium-icon-box shadow-sm" style="background: {{ $metric['color'] }}; flex-shrink: 0;">
+                        <div class="deco-circle"></div>
+                        <i class="fas {{ $metric['icon'] }}" style="z-index: 1;"></i>
+                    </div>
+                </div>
+            </div>
+            @if(isset($metric['url']))
+            <a href="{{ $metric['url'] }}" class="premium-footer d-flex justify-content-between align-items-center">
+                <span>View Joined Members</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+            @else
+            <div class="premium-footer">{{ now()->format('d M Y') }} · Active branch</div>
+            @endif
+        </div>
+    </div>
+    @endforeach
+</div>
+
 <!-- Key Metrics Cards -->
 <div class="row">
     <!-- Total Savings Members -->
