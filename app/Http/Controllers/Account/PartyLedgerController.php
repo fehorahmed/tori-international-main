@@ -30,7 +30,7 @@ class PartyLedgerController extends Controller
         if (\App\Support\ReportBranch::allowed()) $filters['report_branch_id'] = $branchId ?? 'all';
         $start = Carbon::createFromFormat('d-m-Y', $filters['start_date'])->toDateString();
         $end = Carbon::createFromFormat('d-m-Y', $filters['end_date'])->toDateString();
-        $report = $service->generate($party->id, $branchId, $start, $end);
+        $report = $service->generate($party->id, $branchId, $start, $end, $kind === 'customer');
         return view('accounts.reports.party_ledger.statement', compact('title', 'kind', 'party', 'branch', 'filters', 'route', 'report'));
     }
 }

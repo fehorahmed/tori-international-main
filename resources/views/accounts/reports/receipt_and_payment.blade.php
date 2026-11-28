@@ -23,8 +23,9 @@
                 </div>
                 <div class="card-body">
                     <form target="_blank" action="{{ route('report.receipt_and_payment') }}">
-                    @include('layouts.partial.__report_branch_filter')
-                        <div class="row">
+
+                        <div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                             <div class="col-12 col-md-5">
                                 <div class="form-group">
                                     <label for="start_date" class="col-form-label">Start Date <span

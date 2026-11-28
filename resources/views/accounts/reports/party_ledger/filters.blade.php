@@ -4,8 +4,9 @@
 <div class="card card-outline card-primary">
     <div class="card-header"><h3 class="card-title">{{ $title }} — Data Filter</h3></div>
     <form method="GET" action="{{ route($route) }}" target="_blank">
-                    @include('layouts.partial.__report_branch_filter')
-        <div class="card-body"><div class="row">
+
+        <div class="card-body"><div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
             <div class="col-md-4 form-group">
                 <label for="{{ $field }}">{{ ucfirst($kind) }} <span class="text-danger">*</span></label>
                 <select id="{{ $field }}" name="{{ $field }}" class="form-control select2" required>

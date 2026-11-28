@@ -40,9 +40,10 @@
             <!-- /.card-header -->
             <!-- form start -->
             <form action="{{ $reportRoute }}" method="GET" target="_blank">
-                    @include('layouts.partial.__report_branch_filter')
+
                 <div class="card-body">
-                    <div class="row">
+                    <div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                         @if(request()->routeIs('fixed-assets.reports.register') || request()->routeIs('fixed-assets.reports.depreciation') || request()->routeIs('fixed-assets.reports.addition_disposal'))
                         <div class="col-12 col-md-3">
                             <div class="form-group">
@@ -56,7 +57,7 @@
                             </div>
                         </div>
                         @endif
-                        
+
 
 
                         <div class="col-12 col-md-3">

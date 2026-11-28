@@ -66,9 +66,10 @@
                 <!-- /.card-header -->
                 <!-- form start -->
                 <form action="{{ route('report.income_statement') }}">
-                    @include('layouts.partial.__report_branch_filter')
+
                     <div class="card-body">
-                        <div class="row">
+                        <div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
 
                             <div class="col-md-3">
                                 <div class="form-group">
@@ -117,7 +118,7 @@
                            class="btn btn-info bg-gradient-info btn-sm"><i class="fa fa-print"></i></a>
                     </div>
                     <div class="card-body">
-                    
+
                     <div class="table-responsive-sm" id="printArea">
                         @include('layouts.partial.__report_header')
                         <div class="row header-common-info print-heading">
@@ -134,10 +135,10 @@
                         @php
                             $incomes = [];
                             $expenses = [];
-                            
+
                             $totalIncome = 0;
                             $previousTotalIncome = 0;
-                            
+
                             $totalExpense = 0;
                             $previousTotalExpense = 0;
 
@@ -219,7 +220,7 @@
                                     <th class="text-center" width="5%">Note</th>
                                     <th class="text-center" width="12.5%">Amount (Tk)<br><small>{{ date('d-m-Y',strtotime(request('end_date'))) }}</small></th>
                                     <th class="text-center" width="12.5%">Amount (Tk)<br><small>{{ date('d-m-Y',strtotime('-1 day', strtotime(request('start_date')))) }}</small></th>
-                                    
+
                                     <th class="text-center" width="20%">Particulars</th>
                                     <th class="text-center" width="5%">Note</th>
                                     <th class="text-center" width="12.5%">Amount (Tk)<br><small>{{ date('d-m-Y',strtotime(request('end_date'))) }}</small></th>
@@ -294,7 +295,7 @@
                                         @endif
                                     </tr>
                                 @endfor
-                                
+
                                 {{-- Balancing Row for Net Profit / Net Loss --}}
                                 <tr>
                                     {{-- Expense Side (Net Profit goes here to balance) --}}
@@ -323,7 +324,7 @@
                                     <th colspan="2" class="text-right">Total</th>
                                     <th class="text-right double-single-border">{{ number_format($totalExpense, 2) }}</th>
                                     <th class="text-right double-single-border">{{ number_format($previousTotalExpense, 2) }}</th>
-                                    
+
                                     <th colspan="2" class="text-right border-left">Total</th>
                                     <th class="text-right double-single-border">{{ number_format($totalIncome, 2) }}</th>
                                     <th class="text-right double-single-border">{{ number_format($previousTotalIncome, 2) }}</th>

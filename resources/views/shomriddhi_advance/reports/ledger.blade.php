@@ -10,8 +10,9 @@
         </div>
         <div class="card-body">
             <form target="_blank" action="{{ route('shomriddhi-advance.reports.ledger') }}" method="GET" class="mb-4">
-                    @include('layouts.partial.__report_branch_filter')
-                <div class="row mb-3">
+
+                <div class="row mb-3 align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                     <div class="col-md-2">
                         <div class="form-group">
                             <label for="division_id">Division</label>

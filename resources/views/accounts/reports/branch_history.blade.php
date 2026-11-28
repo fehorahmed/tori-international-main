@@ -16,13 +16,9 @@
                 </div>
                 <div class="card-body">
                     <form action="{{ route('report.branch_manager_history') }}" method="GET">
-                    @include('layouts.partial.__report_branch_filter')
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    {{-- Branch selector is provided by __report_branch_filter. --}}
-                                </div>
-                            </div>
+
+                        <div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                             <div class="col-md-2">
                                 <div class="form-group">
                                     <label>&nbsp;</label>

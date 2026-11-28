@@ -37,8 +37,9 @@
                 </div>
                 <div class="card-body">
                     <form action="{{ route('report.route_plans') }}" method="GET">
-                    @include('layouts.partial.__report_branch_filter')
+
                         <div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                             <div class="col-md-4">
                                 <div class="form-group mb-0">
                                     <label>Select SR <span class="text-muted text-sm">(Leave blank for All)</span></label>
@@ -59,7 +60,7 @@
                     </form>
                 </div>
             </div>
-            
+
             <div class="card card-default mt-3">
                 <div class="card-header">
                     <a role="button" onclick="getprint('printArea')" class="btn btn-info bg-gradient-info btn-sm"><i class="fa fa-print"></i> Print</a>
@@ -101,7 +102,7 @@
                                 @php
                                     $days = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'];
                                 @endphp
-                                
+
                                 @forelse($reportData as $sr)
                                     @php
                                         // Group this SR's routes by day
@@ -112,7 +113,7 @@
                                             <strong>{{ $sr->name }}</strong><br>
                                             <small class="text-muted">{{ $sr->mobile_no }}</small>
                                         </td>
-                                        
+
                                         @foreach($days as $day)
                                             <td style="vertical-align: top !important;">
                                                 @if($plansByDay->has($day) && $plansByDay[$day]->count() > 0)

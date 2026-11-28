@@ -10,8 +10,9 @@
                 </div>
                 <div class="card-body">
                     <form target="_blank" action="{{ route('contractor_management.reports.outstanding') }}" method="GET">
-                    @include('layouts.partial.__report_branch_filter')
-                        <div class="row justify-content-center">
+
+                        <div class="row justify-content-center align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                             <div class="col-md-3 mt-2 text-center">
                                 <button type="submit" name="search" value="1" class="btn btn-info btn-block bg-gradient-info">Generate Report</button>
                             </div>

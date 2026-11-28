@@ -23,7 +23,7 @@
         .table-bordered td, .table-bordered th {
             font-size: 18px !important;
         }
-        
+
         .badge-responded {
             background: #d4edda; color: #155724;
             padding: 4px 10px; border-radius: 12px; font-weight: 600;
@@ -73,8 +73,9 @@
                 <div class="card-body">
                     {{-- Filter Form --}}
                     <form action="{{ route('report.attendance-reminder') }}" class="form-horizontal no-print mb-4">
-                    @include('layouts.partial.__report_branch_filter')
-                        <div class="row">
+
+                        <div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="date">Date</label>

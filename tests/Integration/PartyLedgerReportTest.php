@@ -58,6 +58,30 @@ class PartyLedgerReportTest extends TestCase
         $this->assertSame(2020, $r['debit']);
         $this->assertSame(15055, $r['credit']);
     }
+    public function test_customer_all_accounts_include_savings_and_fdr_once(): void
+    {
+        $savings = AccountHead::create(['name' => 'Customer savings', 'supplier_id' => $this->customer->id, 'head_type' => 'savings']);
+        $fdr = AccountHead::create(['name' => 'Customer FDR', 'supplier_id' => $this->customer->id, 'head_type' => 'fdr']);
+        $this->entry(2, '100.00', ['date' => '2088-04-14', 'account_head_id' => $savings->id]);
+        $this->entry(1, '20.00');
+        $this->entry(1, '40.00', ['account_head_id' => $savings->id]);
+        $this->entry(2, '40.00', ['account_head_id' => $fdr->id]);
+        $this->entry(1, '999.00', ['account_head_id' => $fdr->id, 'sister_concern_id' => $this->other]);
+        $fdr->delete();
+        $report = app(PartyLedgerReport::class)->generate($this->customer->id, $this->branch, '2088-04-15', '2088-04-15', true);
+        $this->assertSame(-10000, $report['opening']);
+        $this->assertSame(6000, $report['debit']);
+        $this->assertSame(4000, $report['credit']);
+        $this->assertSame(-8000, $report['balance']);
+        $this->assertCount(3, $report['rows']);
+        $this->assertSame('Customer FDR', $report['rows'][2]['account']);
+        $this->withoutMiddleware();
+        view()->share('errors', new ViewErrorBag);
+        $response = $this->get(route('report.accounts_customer_ledger', ['search' => 1, 'customer_id' => $this->customer->id,
+            'start_date' => '15-04-2088', 'end_date' => '15-04-2088']))->assertOk()->assertSee('Customer savings')->assertSee('Customer FDR')->assertSee('80.00 Cr');
+        $this->assertSame($report['balance'], $response->viewData('report')['balance']);
+    }
+
     public function test_supplier_credit_balance_and_empty_period(): void
     {
         $head = AccountHead::create(['name' => 'Supplier trade', 'supplier_id' => $this->supplier->id, 'head_type' => 'primary']);

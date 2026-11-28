@@ -15,8 +15,9 @@
                 </div>
                 <div class="card-body">
                     <form target="_blank" action="{{ route('contractor_management.reports.ledger') }}" method="GET">
-                    @include('layouts.partial.__report_branch_filter')
-                        <div class="row">
+
+                        <div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                             <div class="col-md-4">
                                 <div class="form-group {{ $errors->has('contractor_id') ? 'has-error' :'' }}">
                                     <label for="contractor_id">Contractor <span class="text-danger">*</span></label>
@@ -31,7 +32,7 @@
                                     @enderror
                                 </div>
                             </div>
-                            
+
                             <div class="col-md-3">
                                 <div class="form-group {{ $errors->has('start_date') ? 'has-error' :'' }}">
                                     <label for="start_date">Start Date <span class="text-danger">*</span> <small class="text-muted font-weight-normal">(Default Today)</small></label>

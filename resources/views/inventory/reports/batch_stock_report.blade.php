@@ -25,8 +25,9 @@
                 </div>
                 <div class="card-body">
                     <form action="{{ route('report.batch_stock') }}" target="_blank">
-                    @include('layouts.partial.__report_branch_filter')
-                        <div class="row">
+
+                        <div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="warehouse">Warehouse</label>
@@ -77,7 +78,7 @@
                 </div>
             </div>
         </div>
-        
+
 
     </div>
 @endsection
@@ -90,7 +91,7 @@
             $('#category').change(function () {
                 let categoryId = $(this).val();
                 $('#product').html('<option value="">All Product</option>');
-                
+
                 $.ajax({
                     method: "GET",
                     url: "{{ route('product.by_category') }}",

@@ -7,8 +7,9 @@
         <p>Branch: <strong>{{ $branch->code }} — {{ $branch->name }}</strong></p>
         <p class="text-muted">Date filter: {{ $dateLabel }}. Leave dates blank for all dates.</p>
         <form id="membership-report-filters" method="GET" target="_blank" action="{{ route('shomriddhi-advance.reports.'.$kind) }}">
-                    @include('layouts.partial.__report_branch_filter')
-            <div class="row">
+
+            <div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                 @foreach(['start_date' => 'From', 'end_date' => 'To'] as $field => $label)
                 <div class="col-md-3 form-group">
                     <label for="{{ $field }}">{{ $dateLabel }} — {{ $label }} <small class="text-muted font-weight-normal">(Default Today)</small></label>

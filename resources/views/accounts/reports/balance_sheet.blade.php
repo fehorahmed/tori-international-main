@@ -63,10 +63,11 @@
                 <!-- /.card-header -->
                 <!-- form start -->
                 <form action="{{ route('report.balance_sheet') }}">
-                    @include('layouts.partial.__report_branch_filter')
+
                     <div class="card-body">
-                        <div class="row">
-                            
+                        <div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
+
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="start_date">Start Date <span
@@ -150,7 +151,7 @@
                                     @php
                                         $assetBalance = accountGroupBalance($asset->id, request('start_date'), request('end_date'), 1,\App\Support\ReportBranch::id());
                                         $previousAssetBalance = accountGroupBalance($asset->id, request('start_date'), request('end_date'), 2,\App\Support\ReportBranch::id());
-                                        
+
                                         $totalAssetBalance += $assetBalance;
                                         $totalPreviousAssetBalance += $previousAssetBalance;
                                     @endphp

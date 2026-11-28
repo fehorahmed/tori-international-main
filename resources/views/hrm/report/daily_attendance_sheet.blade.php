@@ -52,8 +52,9 @@
                 <div class="card-body">
                     <form enctype="multipart/form-data" action="{{ route('report.daily-attendance-sheet') }}"
                           class="form-horizontal">
-                    @include('layouts.partial.__report_branch_filter')
-                        <div class="row">
+
+                        <div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="employee">Employee <span class="text-danger">*</span></label>

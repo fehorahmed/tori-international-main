@@ -14,8 +14,9 @@
                 </div>
                 <div class="card-body">
                     <form target="_blank" action="{{ route('shomriddhi-advance.reports.daily_interest') }}" method="GET" class="mb-4">
-                    @include('layouts.partial.__report_branch_filter')
-                        <div class="row">
+
+                        <div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                             <div class="col-md-3">
                                 <label>Filter Status</label>
                                 <select name="status" class="form-control">

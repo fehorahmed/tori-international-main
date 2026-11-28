@@ -10,9 +10,10 @@
         </div>
         <div class="card-body">
             <form target="_blank" action="{{ route('shomriddhi-dps.reports.closed-accounts') }}" method="GET" class="mb-4">
-                    @include('layouts.partial.__report_branch_filter')
+
                 <input type="hidden" name="search" value="1">
                 <div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                     <div class="col-md-3">
                         <label for="start_date">From Date (Closed On) <small class="text-muted font-weight-normal">(Default Today)</small></label>
                         <input type="date" name="start_date" id="start_date" class="form-control" value="{{ old('start_date', request('start_date', now()->format('Y-m-d'))) }}">

@@ -65,8 +65,9 @@
                 </div>
                 <div class="card-body">
                     <form action="{{ route('report.sr_performance_summary') }}">
-                    @include('layouts.partial.__report_branch_filter')
-                        <div class="row">
+
+                        <div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="sr_id">SR <span class="text-danger">*</span></label>
@@ -237,7 +238,7 @@
                                                 elseif($item->type->slug == 'order_count') $val = $data['orders'];
                                                 elseif($item->type->slug == 'payment_collection') $val = $data['payments'];
                                                 elseif($item->type->slug == 'visit_count') $val = $data['visits'];
-                                                
+
                                                 $dayPercent = $item->target_value > 0 ? ($val / $item->target_value) * 100 : 0;
                                                 $dayPercent = min(100, $dayPercent);
                                             @endphp
@@ -310,10 +311,10 @@
                         var p = val.split('-');
                         var mm = parseInt(p[0]) - 1;
                         var yy = p[1].length === 2 ? parseInt(p[1]) + 2000 : parseInt(p[1]);
-                        
+
                         var fDay = new Date(yy, mm, 1);
                         var lDay = new Date(yy, mm + 1, 0);
-                        
+
                         updateDateRange(fDay, lDay);
                     }
                 }
@@ -346,10 +347,10 @@
                 var p = initialVal.split('-');
                 var mm = parseInt(p[0]) - 1;
                 var yy = p[1].length === 2 ? parseInt(p[1]) + 2000 : parseInt(p[1]);
-                
+
                 var f = new Date(yy, mm, 1);
                 var l = new Date(yy, mm + 1, 0);
-                
+
                 $('.date-picker').datepicker('option', 'minDate', f);
                 $('.date-picker').datepicker('option', 'maxDate', l);
             }

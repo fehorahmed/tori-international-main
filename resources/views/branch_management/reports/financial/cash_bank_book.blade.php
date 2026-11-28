@@ -40,15 +40,10 @@
                 <!-- /.card-header -->
                 <!-- form start -->
                 <form target="_blank" action="{{ route('branch_report.cash_or_bank_book') }}">
-                    @include('layouts.partial.__report_branch_filter')
                     <div class="card-body">
-                        <div class="row">
-                            <div class="col-12 col-md-3">
-                                    <div class="form-group">
-                                        {{-- Branch selector is provided by __report_branch_filter. --}}
-                                    </div>
-                                </div>
-                            <div class="col-md-2">
+                        <div class="row align-items-end financial-report-filters">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
+                            <div class="col-12 col-md-6 col-xl-2">
                                 <div class="form-group">
                                     <label for="start_date">Start Date <span
                                             class="text-danger">*</span> <small class="text-muted font-weight-normal">(Default Today)</small></label>
@@ -57,7 +52,7 @@
                                            value="{{ old('start_date', request('start_date', now()->format('d-m-Y'))) }}">
                                 </div>
                             </div>
-                            <div class="col-md-2">
+                            <div class="col-12 col-md-6 col-xl-2">
                                 <div class="form-group">
                                     <label for="end_date">End Date <span
                                             class="text-danger">*</span> <small class="text-muted font-weight-normal">(Default Today)</small></label>
@@ -66,7 +61,7 @@
                                            value="{{ old('end_date', request('end_date', now()->format('d-m-Y'))) }}">
                                 </div>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-12 col-md-6 col-xl-3">
                                 <div class="form-group">
                                     <label for="payment_mode">Payment Account <span class="text-danger">*</span></label>
                                     <select required class="form-control select2" id="payment_mode" name="payment_mode">
@@ -79,9 +74,8 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-2">
+                            <div class="col-12 col-md-6 col-xl-2">
                                 <div class="form-group">
-                                    <label>&nbsp;</label>
                                     <input type="submit" name="search"
                                            class="btn btn-info bg-gradient-info form-control"
                                            value="Search">
@@ -101,7 +95,7 @@
 
 @section('script')
     <script>
-        var initStart = '{{ request('start_date', date('d-m-Y',strtotime(auth()->user()->sisterConcern->business_date))) }}';
-        var initEnd = '{{ request('end_date', date('d-m-Y',strtotime(auth()->user()->sisterConcern->business_date))) }}';
+        var initStart = '{{ request('start_date', now()->format('d-m-Y')) }}';
+        var initEnd = '{{ request('end_date', now()->format('d-m-Y')) }}';
     </script>
 @endsection

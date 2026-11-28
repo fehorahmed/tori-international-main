@@ -30,8 +30,9 @@
                 </div>
                 <div class="card-body">
                     <form action="{{ route('stock-conversions.report') }}">
-                    @include('layouts.partial.__report_branch_filter')
-                        <div class="row">
+
+                        <div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                             <div class="col-12 col-md-3">
                                 <div class="form-group">
                                     <label>Warehouse</label>
@@ -43,7 +44,7 @@
                                     </select>
                                 </div>
                             </div>
-                            
+
                             <div class="col-12 col-md-3">
                                 <div class="form-group">
                                     <label>Status</label>
@@ -93,7 +94,7 @@
                 <div class="card-body">
                     <div class="table-responsive-md" id="printArea">
                         @include('layouts.partial.__report_header',['report_title' => 'Stock Conversion Report'])
-                        
+
                         <div class="row header-common-info">
                             <div class="col-12 text-center">
                                 @if(request('warehouse_id'))
@@ -103,7 +104,7 @@
                                 <h5 class="m-0">Date: <b>{{ request('start_date') }} to {{ request('end_date') }}</b></h5>
                             </div>
                         </div>
-                        
+
                         @if(count($conversions) > 0)
                         <table class="table table-bordered mt-3">
                             <thead>

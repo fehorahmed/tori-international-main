@@ -153,7 +153,9 @@ class MembershipReports
                 $this->money($r['fee'] / 100), $r['branch'], $r['note']];
         }
         return ['columns' => ['Date', 'Member No', 'Member', 'Source', 'Reference / Voucher', 'Status', 'Deposit (Tk)', 'Total Withdraw (Tk)', 'Branch Cash-out Charge Included (Tk)', 'Cash-out Branch', 'Notes'],
-            'rows' => $rows, 'voucher_links' => $voucherLinks, 'totals' => ['Entries' => count($rows), 'Approved Entries' => $approved, 'Approved Deposit (Tk)' => $this->money($deposit / 100),
+            'rows' => $rows, 'voucher_links' => $voucherLinks,
+            'footer' => ['label' => 'Approved Totals', 'span' => 7, 'cells' => [$this->money($deposit / 100), $this->money($withdraw / 100), $this->money($charges / 100), '—', '—']],
+            'totals' => ['Entries' => count($rows), 'Approved Entries' => $approved, 'Approved Deposit (Tk)' => $this->money($deposit / 100),
                 'Approved Withdraw (Tk)' => $this->money($withdraw / 100), 'Cash-out Charges Included (Tk)' => $this->money($charges / 100), 'Net Savings Movement (Tk)' => $this->money(($deposit - $withdraw) / 100)],
             'note' => 'Includes savings deposit/withdraw entries and completed app Branch Cash-out. Each cash-out is shown once including its charge; its linked savings/charge entries are not counted again. Cross-branch cash-outs appear for the savings-owning branch and the paying branch; this is not a consolidated company cash book. Cash paid = total withdraw minus included cash-out charge. Only Approved rows affect totals. Pending/Rejected admin entries are shown only when selected; uncompleted cash-out requests, deleted entries, opening balances and interest capitalization are excluded.'];
     }

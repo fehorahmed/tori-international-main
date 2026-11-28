@@ -25,8 +25,9 @@
                 </div>
                 <div class="card-body">
                     <form action="{{ route('report.route_coverage') }}" method="GET">
-                    @include('layouts.partial.__report_branch_filter')
+
                         <div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                             <div class="col-md-3 form-group">
                                 <label for="date">Date:</label>
                                 <input type="text" name="date" id="date" class="form-control date-picker" value="{{ $date }}" readonly autocomplete="off">

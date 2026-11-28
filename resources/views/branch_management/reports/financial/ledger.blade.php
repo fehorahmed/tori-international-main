@@ -4,8 +4,9 @@
 <div class="card card-outline card-primary">
     <div class="card-header"><h3 class="card-title">Branch General Ledger — Data Filter</h3></div>
     <form method="GET" action="{{ route('branch_report.ledger') }}" target="_blank">
-        @include('layouts.partial.__report_branch_filter')
-        <div class="card-body"><div class="row">
+
+        <div class="card-body"><div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
             <div class="col-md-4 form-group"><label for="account_head_id">Account Head</label>
                 <select id="account_head_id" name="account_head_id" class="form-control select2"><option value="">All Account Heads</option>
                     @foreach($accountHeadsList as $head)<option value="{{ $head->id }}" @selected(old('account_head_id', request('account_head_id', request('account_head'))) == $head->id)>{{ $head->code }} — {{ $head->name }}</option>@endforeach

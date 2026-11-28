@@ -88,7 +88,7 @@ class ReportBranchPermissionTest extends TestCase
                 'start_date' => '15-04-2088', 'end_date' => '15-04-2088']))->assertOk();
             $this->assertEquals($expected, $response->viewData('accountHeads')->first()->transactions->sum('amount'));
         }
-        foreach (['shomriddhi-fdr.reports.maturity', 'shomriddhi-dps.reports.transaction', 'shomriddhi-advance.reports.ledger', 'branch_report.ledger'] as $route) {
+        foreach (['shomriddhi-fdr.reports.maturity', 'shomriddhi-dps.reports.transaction', 'shomriddhi-advance.reports.ledger', 'branch_report.ledger', 'branch_report.cash_or_bank_book', 'branch_report.receipt_and_payment', 'branch_report.trial_balance', 'branch_report.income_statement', 'branch_report.balance_sheet'] as $route) {
             $this->get(route($route, ['report_branch_id' => 'all']))->assertOk()->assertSee('name="report_branch_id"', false)->assertSee('All Branches');
         }
     }

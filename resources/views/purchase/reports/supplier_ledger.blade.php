@@ -40,9 +40,10 @@
                 <!-- /.card-header -->
                 <!-- form start -->
                 <form target="_blank" action="{{ route('supplier.ledger') }}">
-                    @include('layouts.partial.__report_branch_filter')
+
                     <div class="card-body">
-                        <div class="row">
+                        <div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                             <div class="col-md-2">
                                 <div class="form-group">
                                     <label for="division_id">Division</label>
@@ -142,7 +143,7 @@
     @include('layouts.partial.__location_filter_js')
     <script>
         $(function (){
-            
+
         });
 
         $(document).on('location_filter_changed', function() {

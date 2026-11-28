@@ -52,6 +52,13 @@
                     <tr><td colspan="{{ count($report['columns']) + 1 }}" class="text-center">No records found for this selection.</td></tr>
                     @endforelse
                 </tbody>
+                @if(isset($report['footer']))
+                <tfoot class="font-weight-bold" style="border-top: 2px solid #333; background: #f1f5f9;">
+                    <tr><th colspan="{{ $report['footer']['span'] }}" scope="row">{{ $report['footer']['label'] }}</th>
+                        @foreach($report['footer']['cells'] as $value)<td>{{ $value }}</td>@endforeach
+                    </tr>
+                </tfoot>
+                @endif
             </table>
         </div>
     </div>

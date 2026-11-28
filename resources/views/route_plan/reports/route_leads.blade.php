@@ -25,8 +25,9 @@
                 </div>
                 <div class="card-body">
                     <form action="{{ route('report.route_leads') }}" method="GET">
-                    @include('layouts.partial.__report_branch_filter')
+
                         <div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                             <div class="col-md-4 form-group">
                                 <label for="market_id">Select Route:</label>
                                 <select name="market_id" id="market_id" class="form-control select2">

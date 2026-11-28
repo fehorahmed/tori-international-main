@@ -1,5 +1,6 @@
 @if(\App\Support\ReportBranch::allowed())
-<div class="row mx-0 report-branch-filter"><div class="col-md-4 form-group mt-3">
+@if(empty($inline))<div class="row mx-0 report-branch-filter">@endif
+<div class="{{ $columnClass ?? 'col-md-4' }} form-group {{ empty($inline) ? 'mt-3' : '' }}">
     <label for="report_branch_id">Branch</label>
     <select id="report_branch_id" name="report_branch_id" class="form-control select2">
         <option value="all" @selected(request('report_branch_id') === 'all')>All Branches</option>
@@ -8,8 +9,9 @@
         @endforeach
     </select>
     @error('report_branch_id')<div class="text-danger">{{ $message }}</div>@enderror
-    <small class="text-muted">Applies to this report only. Changing branch refreshes the available filters.</small>
-</div></div>
+    @if(empty($inline))<small class="text-muted">Applies to this report only. Changing branch refreshes the available filters.</small>@endif
+</div>
+@if(empty($inline))</div>@endif
 @endif
 
 @once

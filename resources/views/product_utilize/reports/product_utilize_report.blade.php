@@ -26,8 +26,9 @@
                 </div>
                 <div class="card-body">
                     <form action="{{ route('product-utilizes.report') }}" method="GET">
-                    @include('layouts.partial.__report_branch_filter')
-                        <div class="row">
+
+                        <div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                             <div class="col-12 col-md-3">
                                 <div class="form-group">
                                     <label for="start_date" class="col-form-label">Start Date <small class="text-muted font-weight-normal">(Default Today)</small></label>
@@ -66,7 +67,7 @@
                 <div class="card-body">
                     <div class="table-responsive" id="printArea">
                         @include('layouts.partial.__report_header')
-                        
+
                         <div class="row header-common-info">
                             <div class="col-12">
                                 <h3 class="text-center" style="font-size: 25px"><u><b>Product Utilize Report</b></u></h3>

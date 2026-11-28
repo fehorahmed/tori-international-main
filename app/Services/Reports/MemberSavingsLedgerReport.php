@@ -43,6 +43,7 @@ class MemberSavingsLedgerReport
                 $out ? '—' : number_format($amount / 100, 2), $out ? number_format($amount / 100, 2) : '—', number_format($balance / 100, 2), $tx->note];
         }
         return ['columns' => ['Date', 'Voucher / Reference', 'Transaction', 'Deposit (Tk)', 'Withdraw (Tk)', 'Ledger Balance (Tk)', 'Notes'], 'rows' => $rows, 'voucher_links' => $links,
+            'footer' => ['label' => 'Total / Closing Balance', 'span' => 4, 'cells' => [number_format($deposit / 100, 2), number_format($withdraw / 100, 2), number_format($balance / 100, 2), '—']],
             'totals' => ['Opening Balance (Tk)' => number_format($opening / 100, 2), 'Total Deposit (Tk)' => number_format($deposit / 100, 2), 'Total Withdraw (Tk)' => number_format($withdraw / 100, 2), 'Closing Ledger Balance (Tk)' => number_format($balance / 100, 2)],
             'note' => 'Approved savings ledger entries only, including transfers, cash-outs, charges, payments, refunds, commissions and capitalized interest when posted. Interest credits and opening-balance postings are included as deposits. Pending/rejected/deleted entries and unposted requests are excluded. Ledger closing balance is derived from recorded history; current savings is the stored account balance and may differ for legacy accounts with incomplete history.'];
     }

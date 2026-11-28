@@ -12,7 +12,7 @@
             vertical-align: middle;
             padding: 4px;
         }
-        
+
         @page{
             margin: .3in .5in .5in .5in;
         }
@@ -27,8 +27,9 @@
                 </div>
                 <div class="card-body">
                     <form action="{{ route('supplier.report') }}" target="_blank">
-                    @include('layouts.partial.__report_branch_filter')
-                        <div class="row">
+
+                        <div class="row align-items-end">
+                            @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="status">Status</label>
@@ -94,7 +95,7 @@
                 </div>
             </div>
         </div>
-        
+
         </div>
     </div>
 @endsection
