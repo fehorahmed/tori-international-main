@@ -16,38 +16,38 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['check_head_office','permission:settings'])->group(function () {
     Route::get('settings-dashboard', [DashboardController::class, 'index'])->name('settings.dashboard');
 
-    Route::resource('warehouses', WarehouseController::class)->middleware('permission:warehouse');
+    Route::resource('warehouses', WarehouseController::class)->middleware('permission:warehouse')->except(['show','destroy'])->middlewareFor(['create','store'],'permission:warehouse_create')->middlewareFor(['edit','update'],'permission:warehouse_edit');
     Route::get('warehouses-datatable', [WarehouseController::class, 'dataTable'])->name('warehouses.datatable')->middleware('permission:warehouse');
 
     // Unit
-    Route::resource('unit', UnitController::class)->middleware('permission:product_unit');
-    Route::get('unit-datatable', [UnitController::class, 'dataTable'])->name('unit.datatable');
+    Route::resource('unit', UnitController::class)->middleware('permission:product_unit')->except('show')->middlewareFor(['create','store'],'permission:product_unit_create')->middlewareFor(['edit','update'],'permission:product_unit_edit')->middlewareFor('destroy','permission:product_unit_delete');
+    Route::get('unit-datatable', [UnitController::class, 'dataTable'])->name('unit.datatable')->middleware('permission:product_unit');
 
     // Brand
-    Route::resource('brand', BrandController::class)->middleware('permission:brand');
-    Route::get('brand-datatable', [BrandController::class, 'dataTable'])->name('brand.datatable');
+    Route::resource('brand', BrandController::class)->middleware('permission:brand')->except('show')->middlewareFor(['create','store'],'permission:brand_create')->middlewareFor(['edit','update'],'permission:brand_edit')->middlewareFor('destroy','permission:brand_delete');
+    Route::get('brand-datatable', [BrandController::class, 'dataTable'])->name('brand.datatable')->middleware('permission:brand');
 
     // Product Category
-    Route::resource('product-categories', ProductCategoryController::class)->middleware('permission:product_category');
-    Route::get('product-categories-datatable', [ProductCategoryController::class, 'dataTable'])->name('product-categories.datatable');
-    Route::get('product-categories/toggle-status/{product_category}', [ProductCategoryController::class, 'toggleStatus'])->name('product-categories.toggle_status');
-    Route::get('product-categories/add-edit-filter/{product_category}', [ProductCategoryController::class, 'addEditFilter'])->name('product-categories.add_edit_filter');
-    Route::post('product-categories/add-edit-filter/{product_category}', [ProductCategoryController::class, 'addEditFilterPost']);
+    Route::resource('product-categories', ProductCategoryController::class)->middleware('permission:product_category')->except('show')->middlewareFor(['create','store'],'permission:product_category_create')->middlewareFor(['edit','update'],'permission:product_category_edit')->middlewareFor('destroy','permission:product_category_delete');
+    Route::get('product-categories-datatable', [ProductCategoryController::class, 'dataTable'])->name('product-categories.datatable')->middleware('permission:product_category');
+    Route::get('product-categories/toggle-status/{product_category}', [ProductCategoryController::class, 'toggleStatus'])->name('product-categories.toggle_status')->middleware(['permission:product_category','permission:product_category_edit']);
+    Route::get('product-categories/add-edit-filter/{product_category}', [ProductCategoryController::class, 'addEditFilter'])->name('product-categories.add_edit_filter')->middleware(['permission:product_category','permission:product_category_edit']);
+    Route::post('product-categories/add-edit-filter/{product_category}', [ProductCategoryController::class, 'addEditFilterPost'])->middleware(['permission:product_category','permission:product_category_edit']);
 
     // Product Sub Category
-    Route::resource('sub-category', SubCategoryController::class)->middleware('permission:product_category');
-    Route::get('sub-category-datatable', [SubCategoryController::class, 'dataTable'])->name('sub-category.datatable');
-    Route::get('sub-category/toggle-status/{sub_category}', [SubCategoryController::class, 'toggleStatus'])->name('sub-category.toggle_status');
+    Route::resource('sub-category', SubCategoryController::class)->middleware('permission:product_category')->except('show')->middlewareFor(['create','store'],'permission:product_category_create')->middlewareFor(['edit','update'],'permission:product_category_edit')->middlewareFor('destroy','permission:product_category_delete');
+    Route::get('sub-category-datatable', [SubCategoryController::class, 'dataTable'])->name('sub-category.datatable')->middleware('permission:product_category');
+    Route::get('sub-category/toggle-status/{sub_category}', [SubCategoryController::class, 'toggleStatus'])->name('sub-category.toggle_status')->middleware(['permission:product_category','permission:product_category_edit']);
 
     // Product
-    Route::resource('product', ProductController::class)->middleware('permission:product');
-    Route::get('product-datatable', [ProductController::class, 'dataTable'])->name('product.datatable');
-    Route::get('product-by-category', [ProductController::class, 'getProductsByCategory'])->name('product.by_category');
+    Route::resource('product', ProductController::class)->middleware('permission:product')->except('show')->middlewareFor(['create','store'],'permission:product_create')->middlewareFor(['edit','update'],'permission:product_edit')->middlewareFor('destroy','permission:product_delete');
+    Route::get('product-datatable', [ProductController::class, 'dataTable'])->name('product.datatable')->middleware('permission:product');
+    Route::get('product-by-category', [ProductController::class, 'getProductsByCategory'])->name('product.by_category')->middleware('permission:product');
 
     // Price Book
     Route::get('price-book', [PriceBookController::class, 'index'])->name('price_book.index')->middleware('permission:price_book');
-    Route::get('price-book-datatable', [PriceBookController::class, 'dataTable'])->name('price_book.datatable');
-    Route::post('price-book-update', [PriceBookController::class, 'update'])->name('price_book.update');
+    Route::get('price-book-datatable', [PriceBookController::class, 'dataTable'])->name('price_book.datatable')->middleware('permission:price_book');
+    Route::post('price-book-update', [PriceBookController::class, 'update'])->name('price_book.update')->middleware(['permission:price_book','permission:price_book_edit']);
 
     // Settings Reports
     Route::middleware('permission:settings_report')->group(function () {
@@ -72,15 +72,15 @@ Route::get('notification/{id}/read', [NotificationController::class,'readAndRedi
 Route::get('notification/scroll-data', [NotificationController::class,'scrollData'])->name('notification_scroll_data');
 
 // Location Settings (Dynamic CRUD for Divisions, Districts, Upazilas, Pourashavas, Unions, Villages)
-Route::group(['prefix' => 'locations/{type}', 'as' => 'locations.', 'controller' => \App\Http\Controllers\Settings\LocationController::class, 'middleware' => 'permission:location_setup'], function() {
+Route::group(['prefix' => 'locations/{type}', 'as' => 'locations.', 'controller' => \App\Http\Controllers\Settings\LocationController::class, 'middleware' => ['permission:settings', 'permission:location_setup']], function() {
     Route::get('/', 'index')->name('index');
     Route::get('/datatable', 'dataTable')->name('datatable');
-    Route::get('/create', 'create')->name('create');
-    Route::post('/', 'store')->name('store');
-    Route::get('/{id}/edit', 'edit')->name('edit');
-    Route::put('/{id}', 'update')->name('update');
-    Route::delete('/{id}', 'destroy')->name('destroy');
+    Route::get('/create', 'create')->name('create')->middleware('permission:location_setup_create');
+    Route::post('/', 'store')->name('store')->middleware('permission:location_setup_create');
+    Route::get('/{id}/edit', 'edit')->name('edit')->middleware('permission:location_setup_edit');
+    Route::put('/{id}', 'update')->name('update')->middleware('permission:location_setup_edit');
+    Route::delete('/{id}', 'destroy')->name('destroy')->middleware('permission:location_setup_delete');
 });
 
 // AJAX helper — fetch unions by upazila (for dynamic filter in Villages)
-Route::get('locations-unions-by-upazila', [\App\Http\Controllers\Settings\LocationController::class, 'unionsByUpazila'])->name('locations.unions_by_upazila');
+Route::get('locations-unions-by-upazila', [\App\Http\Controllers\Settings\LocationController::class, 'unionsByUpazila'])->name('locations.unions_by_upazila')->middleware(['permission:settings','permission:location_setup']);

@@ -38,7 +38,8 @@ class GalleryController extends Controller{
         return DataTables::eloquent($query)
             ->addIndexColumn()
             ->addColumn('action', function(Gallery $gallery) {
-                if(auth()->user()->can('gallery_edit')) {
+                $btn = '';
+                if(auth()->user()->can('ecommerce_gallery_edit')) {
                     $btn = '<a href="'.route('ecom_gallery.edit',['gallery'=>$gallery->id]).'" class="btn btn-info bg-gradient-info btn-sm btn-edit"><i class="fa fa-edit"></i></a>'.'&nbsp;';
                 }
                 return $btn;

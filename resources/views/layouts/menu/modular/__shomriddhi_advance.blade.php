@@ -10,7 +10,7 @@
 </li>
 @endif
 
-@if(auth()->user()->can('shomriddhi_advance_transaction_create'))
+@if(auth()->user()->can('shomriddhi_advance_groups'))
 <li class="nav-item">
     <a href="{{ route('shomriddhi-advance.groups.index') }}" class="nav-link {{ request()->routeIs('shomriddhi-advance.groups.*') ? 'active' : '' }}">
         <i class="fas fa-layer-group nav-icon"></i>
@@ -18,6 +18,9 @@
     </a>
 </li>
 
+@endif
+
+@if(auth()->user()->can('shomriddhi_advance_transaction_create'))
 <li class="nav-item">
     <a href="{{ route('shomriddhi-advance.members.index') }}" class="nav-link {{ request()->routeIs('shomriddhi-advance.members.*') ? 'active' : '' }}">
         <i class="fas fa-users nav-icon"></i>
@@ -75,12 +78,18 @@
     </a>
 </li>
 
+@endif
+
+@can('shomriddhi_advance_passbooks')
 <li class="nav-item">
     <a href="{{ route('shomriddhi-advance.passbooks.index') }}" class="nav-link {{ request()->routeIs('shomriddhi-advance.passbooks.*') ? 'active' : '' }}">
         <i class="fas fa-book nav-icon"></i>
         <p>Manage Passbooks</p>
     </a>
 </li>
+@endcan
+
+@if(auth()->user()->can('shomriddhi_advance_transaction_create'))
 
 <li class="nav-item">
     <a href="{{ route('shomriddhi-advance.create') }}" class="nav-link {{ request()->routeIs('shomriddhi-advance.create') ? 'active' : '' }}">

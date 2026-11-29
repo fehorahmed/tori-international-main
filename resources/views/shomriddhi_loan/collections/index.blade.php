@@ -9,9 +9,11 @@
                     <i class="fas fa-list-alt mr-2"></i> Collection History
                 </h5>
                 <div class="card-tools">
-                    <a href="{{ route('shomriddhi-loan.collections.create') }}" class="btn btn-sm btn-primary">
+                    @if(auth()->user()->can('shomriddhi_loan_collection_create'))
+<a href="{{ route('shomriddhi-loan.collections.create') }}" class="btn btn-sm btn-primary">
                         <i class="fas fa-hand-holding-usd"></i> Collect Installment1
                     </a>
+@endif
                 </div>
             </div>
             <div class="card-body">

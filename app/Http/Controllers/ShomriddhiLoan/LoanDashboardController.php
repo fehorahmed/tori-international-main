@@ -17,7 +17,7 @@ class LoanDashboardController extends Controller
             'active_loans' => LoanAccount::where('status', 'Approved')->count(),
             'total_collection' => LoanTransaction::sum('amount'),
             'pending_loans' => LoanAccount::where('status', 'Pending')->count(),
-            'recent_transactions' => LoanTransaction::with('loanAccount')->whereDate('collection_date', auth()->user()->business_date)->orderBy('collection_date', 'desc')->take(5)->get()
+            'recent_transactions' => auth()->user()->can('shomriddhi_loan_collections') && auth()->user()->can('shomriddhi_loan_collection_history') ? LoanTransaction::with('loanAccount')->whereDate('collection_date', auth()->user()->business_date)->orderBy('collection_date', 'desc')->take(5)->get() : collect()
         ];
         return view('shomriddhi_loan.dashboard', compact('data'));
     }

@@ -9,9 +9,11 @@
                     <i class="fas fa-file-signature mr-2"></i> Loan Accounts List
                 </h5>
                 <div class="card-tools">
-                    <a href="{{ route('shomriddhi-loan.accounts.create') }}" class="btn btn-sm btn-success">
+                    @if(auth()->user()->can('shomriddhi_loan_account_create'))
+<a href="{{ route('shomriddhi-loan.accounts.create') }}" class="btn btn-sm btn-success">
                         <i class="fas fa-plus"></i> Open New Loan Account
                     </a>
+@endif
                 </div>
             </div>
             <div class="card-body">
@@ -50,6 +52,7 @@
     </div>
 </div>
 
+@can('shomriddhi_loan_account_approve')
 <!-- Approve Loan Modal -->
 <div class="modal fade" id="approveModal" tabindex="-1" role="dialog" aria-labelledby="approveModalLabel" aria-hidden="true">
     <div class="modal-dialog" role="document">
@@ -82,6 +85,7 @@
         </div>
     </div>
 </div>
+@endcan
 @endsection
 @section('script')
 <script>

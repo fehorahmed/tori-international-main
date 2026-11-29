@@ -50,7 +50,8 @@ class BlogController extends Controller{
         return DataTables::eloquent($query)
             ->addIndexColumn()
             ->addColumn('action', function(Blog $blog) {
-                if(auth()->user()->can('blog_edit')) {
+                $btn = '';
+                if(auth()->user()->can('ecommerce_blog_edit')) {
                     $btn = '<a href="'.route('ecom_blog.edit',['blog'=>$blog->id]).'" class="btn btn-info bg-gradient-info btn-sm btn-edit"><i class="fa fa-edit"></i></a>'.'&nbsp;';
                 }
                 return $btn;

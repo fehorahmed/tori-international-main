@@ -39,7 +39,7 @@
     @endif
 
     <!-- 3. Reports -->
-    @if(auth()->user()->can('product_utilize_reports'))
+    @if(auth()->user()->can('product_utilize_reports') && auth()->user()->can('product_utilize_report'))
         <li class="nav-header text-uppercase font-weight-bold text-muted" style="font-size: 0.7rem; padding-left: 10px; margin-top: 10px;">
             Reports
         </li>

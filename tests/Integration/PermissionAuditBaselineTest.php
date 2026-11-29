@@ -25,28 +25,28 @@ class PermissionAuditBaselineTest extends TestCase
         session(['active_sister_concern_id' => SisterConcern::firstOrFail()->id]);
     }
 
-    public function test_interest_slab_post_reaches_validation_without_module_or_action_permission(): void
+    public function test_interest_slab_post_is_now_denied_without_module_or_action_permission(): void
     {
         $this->postJson(route('shomriddhi-advance.slabs.store'), [])
-            ->assertUnprocessable()->assertJsonValidationErrors(['min_amount','interest_rate']);
+            ->assertForbidden();
     }
 
-    public function test_group_create_post_reaches_validation_without_module_or_action_permission(): void
+    public function test_group_create_post_is_now_denied_without_module_or_action_permission(): void
     {
         $this->postJson(route('shomriddhi-advance.groups.store'), [])
-            ->assertUnprocessable();
+            ->assertForbidden();
     }
 
-    public function test_sms_template_create_post_reaches_validation_without_sms_permission(): void
+    public function test_sms_template_create_is_now_denied_without_sms_permission(): void
     {
         $this->postJson(route('sms_management.templates.store'), [])
-            ->assertUnprocessable()->assertJsonValidationErrors(['event_name','title','body']);
+            ->assertForbidden();
     }
 
-    public function test_bulk_sms_post_reaches_validation_without_campaign_permission(): void
+    public function test_bulk_sms_post_is_now_denied_without_campaign_permission(): void
     {
         $this->postJson(route('sms_management.campaign.send'), [])
-            ->assertUnprocessable()->assertJsonValidationErrors(['numbers','message']);
+            ->assertForbidden();
     }
 
     public function test_editable_account_head_update_is_now_denied_without_edit_permission(): void

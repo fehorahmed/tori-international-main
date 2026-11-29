@@ -7,7 +7,7 @@
             <div class="card card-default">
                 <div class="card-header">
                     <h5 class="mb-0"><i class="fas fa-recycle mr-2"></i> Stock Conversion List</h5>
-                    @if(auth()->user()->can('stock_transfer_create'))
+                    @if(auth()->user()->can('stock_conversion_create'))
                         <div class="card-tools">
                             <a href="{{ route('stock-conversions.create') }}" class="btn btn-primary bg-gradient-primary btn-sm">
                                 <i class="fa fa-plus"></i> New Conversion

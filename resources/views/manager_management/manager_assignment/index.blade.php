@@ -5,7 +5,9 @@
         <div class="col-12">
             <div class="card card-default">
                 <div class="card-header">
-                    <a href="{{ route('manager-assignments.create', ['type' => $type]) }}" class="btn btn-info bg-gradient-info btn-sm">New Assignment/Transfer</a>
+                    @can(($type === 'Area_Manager' ? 'area_manager' : 'branch_manager').'_assignment_create')
+<a href="{{ route('manager-assignments.create', ['type' => $type]) }}" class="btn btn-info bg-gradient-info btn-sm">New Assignment/Transfer</a>
+@endcan
                 </div>
                 <div class="card-header">
                     <div class="row">

@@ -23,6 +23,7 @@ class TraineeVisitTypeController extends Controller
         return DataTables::eloquent($query)
             ->addIndexColumn()
             ->addColumn('action', function (TraineeVisitType $type) {
+                if (!auth()->user()->can('trainee_visits_edit')) return '';
                 return '<a href="' . route('trainee.visit_type.edit', $type->id) . '" class="btn btn-info btn-sm"><i class="fas fa-edit"></i> Edit</a>';
             })
             ->editColumn('status', function (TraineeVisitType $type) {

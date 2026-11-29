@@ -9,9 +9,11 @@
                         <i class="fas fa-shopping-cart mr-2"></i> Product Loans (EMI Sales)
                     </h5>
                     <div class="card-tools">
-                        <a href="{{ route('shomriddhi-loan.product-loans.create') }}" class="btn btn-sm btn-success">
+                        @if(auth()->user()->can('product_loans_create'))
+<a href="{{ route('shomriddhi-loan.product-loans.create') }}" class="btn btn-sm btn-success">
                             <i class="fa fa-plus"></i> Create EMI Sale
                         </a>
+@endif
                     </div>
                 </div>
                 <div class="card-header">

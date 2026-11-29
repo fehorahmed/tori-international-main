@@ -59,33 +59,7 @@
                 "buttons": datatableButtons(),
                 "responsive": true, "autoWidth": false,"colReorder": true,
             });
-            $('body').on('click', '.btn-delete', function () {
-                let id = $(this).data('id');
-                Swal.fire({
-                    title: 'Are you sure?',
-                    text: "You won't be able to revert this!",
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Yes, Delete it!'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        preloaderToggle(true);
-                        $.ajax({
-                            method: "DELETE",
-                            url: "{{ route('warehouses.destroy', ['warehouse' => 'REPLACE_WITH_ID_HERE']) }}".replace('REPLACE_WITH_ID_HERE', id),
-                            data: { id: id }
-                        }).done(function( response ) {
-                            preloaderToggle(false);
-                            if (response.success) {
-                                Swal.fire(
-                                    'Deleted!',
-                                    response.message,
-                                    'success'
-                                ).then((result) => {
-                                    location.reload();
-                                });
+
                             } else {
                                 Swal.fire({
                                     icon: 'error',

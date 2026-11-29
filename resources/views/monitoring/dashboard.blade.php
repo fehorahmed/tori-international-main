@@ -58,10 +58,12 @@
                 </div>
             </div>
             @can('live_location')
-            <a href="{{ route('tracking.live_location') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('live_location')
+<a href="{{ route('tracking.live_location') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Live Map</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
             @else
             <div class="premium-footer d-flex justify-content-between align-items-center text-muted">
                 <span>Online status overview</span>
@@ -86,10 +88,12 @@
                 </div>
             </div>
             @can('location_history')
-            <a href="{{ route('tracking.location_history') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('location_history')
+<a href="{{ route('tracking.location_history') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View History</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
             @else
             <div class="premium-footer d-flex justify-content-between align-items-center text-muted">
                 <span>History overview</span>

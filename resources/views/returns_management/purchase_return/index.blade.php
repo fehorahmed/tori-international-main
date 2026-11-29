@@ -5,7 +5,7 @@
     <div class="col-12">
         <div class="card card-default">
             <div class="card-header">
-                @if (auth()->user()->can('purchase_return'))
+                @if (auth()->user()->can('purchase_return_create') && auth()->user()->can('purchase_return_approve'))
                 <a href="{{ route('returns-management.purchase-returns.create') }}" class="btn btn-info bg-gradient-info btn-sm">Create Purchase Return <i class="fa fa-plus"></i></a>
                 @endif
             </div>

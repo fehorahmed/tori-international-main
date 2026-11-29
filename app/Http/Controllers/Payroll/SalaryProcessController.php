@@ -61,7 +61,7 @@ class SalaryProcessController extends Controller
             ->addColumn('action', function (SalaryProcess $salary_process) {
                 $btn = '';
 
-                if (auth()->user()->hasPermissionTo('salary_process_item_delete')) {
+                if (auth()->user()->hasPermissionTo('salary_process_delete')) {
                     $btn .= ' <a role="button" data-id="' . $salary_process->id . '" class="btn btn-danger btn-sm btn-delete"><i class="fa fa-trash"></i></a>';
                 }
                 if ($salary_process->voucher) {
@@ -166,6 +166,7 @@ class SalaryProcessController extends Controller
                 return number_format($salaryProcessItem->net_pay, 2);
             })
             ->addColumn('checkbox', function (SalaryProcessItem $salaryProcessItem) {
+                if (!auth()->user()->can('salary_process_item_edit')) return '';
                 if ($salaryProcessItem->voucher_id) {
                     return '<span class="badge badge-success">Paid</span>';
                 }

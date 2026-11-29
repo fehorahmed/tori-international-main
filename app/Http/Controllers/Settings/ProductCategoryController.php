@@ -55,6 +55,7 @@ class ProductCategoryController extends Controller
                 $route = route('product-categories.toggle_status', $category->id);
                 $badgeClass = $category->status ? 'badge-success' : 'badge-danger';
                 $label = $category->status ? 'Active' : 'Inactive';
+                if (!auth()->user()->can('product_category_edit')) return '<span class="badge ' . $badgeClass . '">' . $label . '</span>';
                 return '<a href="' . $route . '" class="badge ' . $badgeClass . '">' . $label . '</a>';
             })
             ->rawColumns(['action','image','status'])

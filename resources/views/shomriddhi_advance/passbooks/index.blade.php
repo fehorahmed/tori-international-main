@@ -34,9 +34,11 @@
                     <div class="card-header">
                         <h5 class="card-title mb-0"><i class="fa fa-book mr-2"></i> Passbook History</h5>
                         <div class="card-tools">
+                            @can('shomriddhi_advance_passbook_create')
                             <button type="button" class="btn btn-info btn-sm" id="btnIssuePassbook">
                                 <i class="fa fa-plus"></i> Issue New Passbook
                             </button>
+                            @endcan
                         </div>
                     </div>
                     <div class="card-body">
@@ -66,6 +68,7 @@
         </div>
     </div>
 
+    @can('shomriddhi_advance_passbook_create')
     <!-- Issue Passbook Modal -->
     <div class="modal fade" id="issuePassbookModal" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog modal-md" role="document">
@@ -108,6 +111,8 @@
         </div>
     </div>
 
+    @endcan
+    @can('shomriddhi_advance_passbook_edit')
     <!-- Change Status Modal -->
     <div class="modal fade" id="changeStatusModal" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog modal-sm" role="document">
@@ -142,6 +147,7 @@
             </form>
         </div>
     </div>
+    @endcan
 @endsection
 
 @section('script')

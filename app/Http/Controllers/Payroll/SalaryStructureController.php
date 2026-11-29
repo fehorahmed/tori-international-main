@@ -27,6 +27,7 @@ class SalaryStructureController extends Controller
                 return '<span class="badge badge-danger">Inactive</span>';
             })
             ->addColumn('action', function ($row) {
+                if (!auth()->user()->can('salary_structure_edit')) return '';
                 $editUrl = route('salary-structures.edit', $row->id);
                 $statusIcon = $row->status == 1 ? 'fa-lock-open' : 'fa-lock';
                 $statusClass = $row->status == 1 ? 'btn-success' : 'btn-danger';

@@ -34,10 +34,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('employees.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('employee')
+<a href="{{ route('employees.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Employees</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
     
@@ -55,10 +57,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('departments.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('department')
+<a href="{{ route('departments.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>Manage Departments</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
     
@@ -76,10 +80,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('designations.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('designation')
+<a href="{{ route('designations.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Designations</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
 
@@ -97,14 +103,17 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('leave.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('leave')
+<a href="{{ route('leave.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span class="text-danger">Check Leaves</span>
                 <i class="fas fa-arrow-right text-danger"></i>
             </a>
+@endcan
         </div>
     </div>
 </div>
 
+@can('employee')
 <!-- Recent Employees -->
 <div class="row">
     <div class="col-12">
@@ -112,7 +121,9 @@
             <div class="card-header bg-white border-0 py-3">
                 <h3 class="card-title font-weight-bold m-0" style="color: #1e293b; font-family: 'Outfit', sans-serif;"><i class="fas fa-user-plus mr-2 text-success"></i> Recently Added Employees</h3>
                 <div class="card-tools">
-                    <a href="{{ route('employees.index') }}" class="btn btn-sm btn-light border" style="border-radius: 8px;">View All</a>
+                    @can('employee')
+<a href="{{ route('employees.index') }}" class="btn btn-sm btn-light border" style="border-radius: 8px;">View All</a>
+@endcan
                 </div>
             </div>
             <div class="table-responsive">
@@ -153,4 +164,5 @@
         </div>
     </div>
 </div>
+@endcan
 @endsection

@@ -6,8 +6,10 @@
             <div class="card card-outline card-default">
                 <!-- /.card-header -->
                 <div class="card-header">
+                    @can('ecommerce_blog_create')
                     <a href="{{ route('ecom_blog.add') }}" class="btn btn-primary bg-gradient-primary btn-sm">Blog
                         Create <i class="fa fa-plus"></i></a>
+                    @endcan
                 </div>
                 <div class="card-body">
                     <div class="table-responsive-sm">

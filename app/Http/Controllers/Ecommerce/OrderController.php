@@ -106,16 +106,16 @@ class OrderController extends Controller{
                 $btn = '';
                 $btn .= '<a href="' . route('ecom_order.details', ['order' => $order->id]) . '" class="btn btn-primary btn-sm"><i class="fas fa-eye"></i></a> ';
                 if($order->deleted_at == null && $order->status != 4){
-                    if($order->status == 0 && auth()->user()->can('ecom_order_confirm')){
+                    if($order->status == 0 && auth()->user()->can('ecommerce_order_confirm')){
                         $btn .= '<a class="btn btn-info btn-sm" href="' . route('ecom_order.confirm', ['order' => $order->id]) . '"><i class="fas fa-shipping-fast"></i></a> ';
                     }
-                    if ($order->status > 0 && auth()->user()->can('ecom_order_status')) {
+                    if ($order->status > 0 && auth()->user()->can('ecommerce_order_edit')) {
                         $btn .= '<a role="button" class="btn btn-info btn-sm btn-status" data-id="' . $order->id . '" data-status="' . $order->status . '">Order Status</a> ';
                     }
-                    if ($order->status == 0 && auth()->user()->can('ecom_order_status')) {
+                    if ($order->status == 0 && auth()->user()->can('ecommerce_order_edit')) {
                         $btn .= '<a role="button" class="btn btn-danger btn-sm btn-cancel-status" data-id="' . $order->id . '" data-status="' . $order->status . '">Cancel</a> ';
                     }
-                    if (auth()->user()->can('ecom_order_delete')) {
+                    if (auth()->user()->can('ecommerce_order_delete')) {
                         $btn .= ' <a role="button" class="btn btn-danger btn-sm btn-delete" data-id="' . $order->id . '"><i class="fa fa-trash"></i></a> ';
                     }
                 }
@@ -453,7 +453,11 @@ private function createAccountingEntries($saleOrder, $costingTotal, $request)
 
     public function orderStatus(Request $request)
     {
-        abort_if(!auth()->user()->can('ecommerce_order_status'), 403);
+        abort_if(!auth()->user()->can('ecommerce_order_edit'), 403);
+        $request->validate([
+            'status_order' => 'required|integer|exists:sale_orders,id',
+            'status' => 'required|integer|in:0,1,2,3,4',
+        ]);
         DB::beginTransaction();
         try {
             $order = SaleOrder::find($request->status_order);

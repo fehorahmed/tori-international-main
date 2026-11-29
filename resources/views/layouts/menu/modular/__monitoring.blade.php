@@ -1,3 +1,4 @@
+@can('monitoring')
 @php
     $currentRoute = Route::currentRouteName();
 @endphp
@@ -38,3 +39,5 @@
         </a>
     </li>
 @endif
+
+@endcan

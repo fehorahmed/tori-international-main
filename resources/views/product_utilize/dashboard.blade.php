@@ -38,10 +38,12 @@
                 </div>
             </div>
             @can('product_utilize_list')
-            <a href="{{ route('product-utilizes.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('product_utilize_list')
+<a href="{{ route('product-utilizes.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View All Utilizes</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
             @else
             <div class="premium-footer d-flex justify-content-between align-items-center text-muted">
                 <span>Total records overview</span>
@@ -72,6 +74,7 @@
     </div>
 </div>
 
+@can('product_utilize_list')
 <div class="row mt-2">
     <div class="col-md-12">
         <div class="card card-outline card-primary" style="border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-top: 3px solid #334155;">
@@ -113,4 +116,5 @@
         </div>
     </div>
 </div>
+@endcan
 @endsection

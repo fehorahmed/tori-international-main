@@ -18,11 +18,11 @@ class DashboardController extends Controller
         $totalUnpaidItems = SalaryProcessItem::where('sister_concern_id', $concernId)->whereNull('voucher_id')->count();
         $totalNetPay = SalaryProcessItem::where('sister_concern_id', $concernId)->sum('net_pay');
         
-        $recentProcesses = SalaryProcess::where('sister_concern_id', $concernId)
+        $recentProcesses = auth()->user()->can('salary_process_lists') ? SalaryProcess::where('sister_concern_id', $concernId)
                             ->whereDate('process_date', auth()->user()->business_date)
                             ->latest()
                             ->take(5)
-                            ->get();
+                            ->get() : collect();
 
         return view('payroll.dashboard', compact(
             'totalProcesses', 

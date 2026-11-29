@@ -58,13 +58,13 @@ class EmployeeAdvanceController extends Controller
     public function requests(Request $request)
     {
         // Get Accounts with Payment Mode > 0 (Cash/Bank)
-        $paymentModes = AccountHead::where(function ($q) {
+        $paymentModes = auth()->user()->can('employee_advance_approve') ? AccountHead::where(function ($q) {
             $q->whereNull('sister_concern_id')
               ->orWhere('sister_concern_id', auth()->user()->activeConcernId());
         })
         ->where('payment_mode', '>', 0)
         ->where('status', 1)
-        ->get();
+        ->get() : collect();
 
         $employees = Employee::where('status', 1)
             ->where('sister_concern_id', auth()->user()->activeConcernId())
@@ -92,8 +92,8 @@ class EmployeeAdvanceController extends Controller
             ->addColumn('action', function (EmployeeAdvance $advance) {
                 $btn = '';
                 if ($advance->status === 'Pending') {
-                    $btn .= '<button type="button" class="btn btn-sm btn-success btn-approve" data-id="' . $advance->id . '" data-amount="' . $advance->amount . '" data-employee="' . ($advance->employee->name ?? '') . '"><i class="fa fa-check"></i> Approve</button> ';
-                    $btn .= '<button type="button" class="btn btn-sm btn-danger btn-reject" data-id="' . $advance->id . '"><i class="fa fa-times"></i> Reject</button>';
+                    if (auth()->user()->can('employee_advance_approve')) $btn .= '<button type="button" class="btn btn-sm btn-success btn-approve" data-id="' . $advance->id . '" data-amount="' . $advance->amount . '" data-employee="' . ($advance->employee->name ?? '') . '"><i class="fa fa-check"></i> Approve</button> ';
+                    if (auth()->user()->can('employee_advance_reject')) $btn .= '<button type="button" class="btn btn-sm btn-danger btn-reject" data-id="' . $advance->id . '"><i class="fa fa-times"></i> Reject</button>';
                 } else {
                     $btn .= '<span class="badge badge-' . ($advance->status == 'Approved' || $advance->status == 'Paid' ? 'success' : 'danger') . '">' . $advance->status . '</span>';
                 }
@@ -143,6 +143,7 @@ class EmployeeAdvanceController extends Controller
 
     public function approve(Request $request, EmployeeAdvance $employee_advance)
     {
+        abort_unless($employee_advance->sister_concern_id == auth()->user()->activeConcernId(), 403);
         if ($employee_advance->status !== 'Pending') {
             return response()->json(['success' => false, 'message' => 'Transaction is not pending.']);
         }
@@ -166,6 +167,7 @@ class EmployeeAdvanceController extends Controller
 
     public function reject(EmployeeAdvance $employee_advance)
     {
+        abort_unless($employee_advance->sister_concern_id == auth()->user()->activeConcernId(), 403);
         if ($employee_advance->status !== 'Pending') {
             return response()->json(['success' => false, 'message' => 'Transaction is not pending.']);
         }

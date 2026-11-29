@@ -45,6 +45,7 @@ class AreaManagerController extends Controller
         return DataTables::eloquent($query)
             ->addIndexColumn()
             ->addColumn('action', function (Employee $areaManager) {
+                if (!auth()->user()->can('area_manager_view')) return '';
                 $btn = '<a href="' . route('area-manager.show', ['area_manager' => $areaManager->id]) . '" class="btn btn-primary btn-sm mb-1" title="View"><i class="fa fa-eye"></i></a> ';
                 $btn .= '<a href="' . route('employees.edit', ['employee' => $areaManager->id]) . '" class="btn btn-info btn-sm mb-1" title="Edit Employee"><i class="fa fa-edit"></i></a> ';
                 return dropdownMenuContainer($btn);

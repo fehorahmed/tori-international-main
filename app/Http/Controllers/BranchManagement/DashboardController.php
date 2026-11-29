@@ -18,20 +18,22 @@ class DashboardController extends Controller
 
         $totalBranches = SisterConcern::count();
         $activeBranches = SisterConcern::where('status', 1)->count();
-        $recentBranches = SisterConcern::orderBy('created_at', 'desc')->take(5)->get();
+        $recentBranches = auth()->user()->can('branch_view') ? SisterConcern::orderBy('created_at', 'desc')->take(5)->get() : collect();
 
         $activeSisterConcern = SisterConcern::find(auth()->user()->activeConcernId());
         $today = $activeSisterConcern && $activeSisterConcern->business_date 
             ? Carbon::parse($activeSisterConcern->business_date)->format('Y-m-d') 
             : Carbon::now()->format('Y-m-d');
         
+        $canReport = auth()->user()->can('branch_management_reports') && auth()->user()->can('branch_report');
         // Calculate for All Branches
-        $allBranchesData = FinancialService::calculateDailyIncomeStatement($today, $today, null);
+        $allBranchesData = $canReport && \App\Support\ReportBranch::allowed() ? FinancialService::calculateDailyIncomeStatement($today, $today, null) : ['netProfit'=>0];
         $allBranchesProfit = $allBranchesData['netProfit'];
 
         // Calculate for individual branches
         $branchProfits = [];
-        $branches = SisterConcern::where('status', 1)->get();
+        $branches = $canReport ? SisterConcern::where('status', 1)
+            ->when(!\App\Support\ReportBranch::allowed(), fn ($q) => $q->whereKey(auth()->user()->activeConcernId()))->get() : collect();
         foreach ($branches as $branch) {
             $branchData = FinancialService::calculateDailyIncomeStatement($today, $today, $branch->id);
             $branchProfits[] = [

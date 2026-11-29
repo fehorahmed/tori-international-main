@@ -7,7 +7,9 @@
                 <div class="card-header bg-gradient-info">
                     <h3 class="card-title">Loan List</h3>
                     <div class="card-tools">
-                        <a href="{{ route('company_loan.create') }}" class="btn btn-default btn-sm">Request New Loan</a>
+                        @can('company_loan_create')
+<a href="{{ route('company_loan.create') }}" class="btn btn-default btn-sm">Request New Loan</a>
+@endcan
                     </div>
                 </div>
                 <div class="card-body">

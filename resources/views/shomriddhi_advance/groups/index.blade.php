@@ -61,7 +61,9 @@
         <div class="col-12">
             <div class="card card-default">
                 <div class="card-header">
+                    @can('shomriddhi_advance_group_create')
                     <a href="{{ route('shomriddhi-advance.groups.create') }}" class="btn btn-info bg-gradient-info btn-sm">Create Group <i class="fa fa-plus"></i></a>
+                    @endcan
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">

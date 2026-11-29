@@ -15,18 +15,14 @@ class LocationController extends Controller
     public function liveLocation(){
         abort_if(!auth()->user()->hasPermissionTo('live_location'), 403, 'Unauthorized');
         $query = User::where('is_tracking_enabled', 1);
-        if (auth()->user()->activeConcernId()) {
-            $query->where('sister_concern_id', auth()->user()->activeConcernId());
-        }
+        $query->where('sister_concern_id', auth()->user()->activeConcernId());
         $users = $query->get();
         return view('monitoring.location.live_location',compact('users'));
     }
     public function locationHistory(){
         abort_if(!auth()->user()->hasPermissionTo('location_history'), 403, 'Unauthorized');
         $query = User::where('is_tracking_enabled', 1);
-        if (auth()->user()->activeConcernId()) {
-            $query->where('sister_concern_id', auth()->user()->activeConcernId());
-        }
+        $query->where('sister_concern_id', auth()->user()->activeConcernId());
         $users = $query->get();
         return view('monitoring.location.location_history',compact('users'));
     }
@@ -101,9 +97,7 @@ class LocationController extends Controller
     {
         abort_if(!auth()->user()->hasPermissionTo('live_location'), 403, 'Unauthorized');
         $query = User::where('is_tracking_enabled', 1);
-        if (auth()->user()->activeConcernId()) {
-            $query->where('sister_concern_id', auth()->user()->activeConcernId());
-        }
+        $query->where('sister_concern_id', auth()->user()->activeConcernId());
         $users = $query->get();
         
         return response()->json(
@@ -119,7 +113,8 @@ class LocationController extends Controller
     public function userLocationHistory($userId,$date)
     {
         abort_if(!auth()->user()->hasPermissionTo('location_history'), 403, 'Unauthorized');
-        $location = Location::where('user_id', $userId)
+        $target = User::where('is_tracking_enabled', 1)->where('sister_concern_id', auth()->user()->activeConcernId())->findOrFail($userId);
+        $location = Location::where('user_id', $target->id)
             ->where('date', date('Y-m-d',strtotime($date)))
             ->first();
 
@@ -135,9 +130,7 @@ class LocationController extends Controller
                   ->orWhere('email', 'like', "%$query%");
             });
             
-        if (auth()->user()->activeConcernId()) {
-            $queryObj->where('sister_concern_id', auth()->user()->activeConcernId());
-        }
+        $queryObj->where('sister_concern_id', auth()->user()->activeConcernId());
         
         $users = $queryObj->get();
 

@@ -7,9 +7,11 @@
             <div class="card-header">
                 <div class="card-title"><i class="fa fa-sitemap mr-2"></i> Salary Structures</div>
                 <div class="card-tools">
-                    <a href="{{ route('salary-structures.create') }}" class="btn btn-sm btn-info bg-gradient-info">
+                    @can('salary_structure_create')
+<a href="{{ route('salary-structures.create') }}" class="btn btn-sm btn-info bg-gradient-info">
                         <i class="fa fa-plus"></i> Add New Structure
                     </a>
+@endcan
                 </div>
             </div>
             <div class="card-body">

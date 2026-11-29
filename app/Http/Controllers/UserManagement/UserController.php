@@ -30,6 +30,7 @@ class UserController extends Controller
         return DataTables::eloquent($query)
             ->addIndexColumn()
             ->addColumn('tracking_status', function(User $user) {
+                if (!auth()->user()->can('user_edit')) return $user->is_tracking_enabled == 1 ? 'Enabled' : 'Disabled';
                 if ($user->is_tracking_enabled == 1)
                     return '<button class="btn btn-success btn-sm btn-tracking-status" data-id="'.$user->id.'">Enabled</button>';
                 else

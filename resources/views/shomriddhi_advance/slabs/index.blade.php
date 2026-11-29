@@ -5,6 +5,7 @@
 @section('content')
 <div class="container-fluid">
     <div class="row">
+        @can('shomriddhi_advance_slab_create')
         <div class="col-md-4">
             <div class="card card-default">
                 <div class="card-header">
@@ -33,7 +34,8 @@
             </div>
         </div>
 
-        <div class="col-md-8">
+        @endcan
+        <div class="{{ auth()->user()->can('shomriddhi_advance_slab_create') ? 'col-md-8' : 'col-12' }}">
             <div class="card card-default">
                 <div class="card-header">
                     <h5 class="card-title mb-0"><i class="fas fa-list mr-1"></i> Current Interest Slabs</h5>
@@ -70,15 +72,20 @@
                                     </td>
                                     <td><span class="badge badge-info" style="font-size: 14px;">{{ number_format($slab->interest_rate, 2) }}%</span></td>
                                     <td class="text-center">
+                                        @can('shomriddhi_advance_slab_edit')
                                         <button type="button" class="btn btn-sm btn-info" data-toggle="modal" data-target="#editModal{{ $slab->id }}">
                                             <i class="fas fa-edit"></i>
                                         </button>
+                                        @endcan
+                                        @can('shomriddhi_advance_slab_delete')
                                         <form action="{{ route('shomriddhi-advance.slabs.destroy', $slab->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this slab?');">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
                                         </form>
+                                        @endcan
 
+                                        @can('shomriddhi_advance_slab_edit')
                                         <!-- Edit Modal -->
                                         <div class="modal fade text-left" id="editModal{{ $slab->id }}" tabindex="-1" role="dialog" aria-hidden="true">
                                             <div class="modal-dialog modal-md" role="document">
@@ -113,6 +120,7 @@
                                                 </div>
                                             </div>
                                         </div>
+                                        @endcan
                                     </td>
                                 </tr>
                                 @empty

@@ -266,6 +266,15 @@ class PermissionSeeder extends Seeder
                 'name' => 'payroll',
                 'sort' => 6,
                 'children' => [
+                    ['name' => 'salary_structures', 'sort' => 5, 'children' => [
+                        ['name' => 'salary_structure_create', 'sort' => 1],
+                        ['name' => 'salary_structure_edit', 'sort' => 2],
+                    ]],
+                    ['name' => 'employee_advances', 'sort' => 6, 'children' => [
+                        ['name' => 'employee_advance_create', 'sort' => 1],
+                        ['name' => 'employee_advance_approve', 'sort' => 2],
+                        ['name' => 'employee_advance_reject', 'sort' => 3],
+                    ]],
                     [
                         'name' => 'salary_process',
                         'sort' => 1,
@@ -421,6 +430,18 @@ class PermissionSeeder extends Seeder
                             ['name' => 'report_sub_category', 'sort' => 3],
                             ['name' => 'report_product', 'sort' => 4],
                             ['name' => 'report_price_book_history', 'sort' => 5],
+                        ]
+                    ],
+                    // SMS tools belong to the Settings permission tree.
+                    [
+                        'name' => 'sms_management',
+                        'sort' => 9,
+                        'children' => [
+                            ['name' => 'sms_dashboard', 'sort' => 1],
+                            ['name' => 'sms_gateways', 'sort' => 2],
+                            ['name' => 'sms_templates', 'sort' => 3],
+                            ['name' => 'sms_campaign', 'sort' => 4],
+                            ['name' => 'sms_logs', 'sort' => 5],
                         ]
                     ],
                 ]
@@ -1216,7 +1237,31 @@ class PermissionSeeder extends Seeder
                             ['name' => 'shomriddhi_advance_ledger_report', 'sort' => 1],
                             ['name' => 'shomriddhi_advance_summary_report', 'sort' => 2],
                         ]
-                    ]
+                    ],
+                    [
+                        'name' => 'shomriddhi_advance_groups', 'sort' => 4,
+                        'children' => [
+                            ['name' => 'shomriddhi_advance_group_create', 'sort' => 1],
+                            ['name' => 'shomriddhi_advance_group_edit', 'sort' => 2],
+                            ['name' => 'shomriddhi_advance_group_delete', 'sort' => 3],
+                        ],
+                    ],
+                    [
+                        'name' => 'shomriddhi_advance_passbooks', 'sort' => 5,
+                        'children' => [
+                            ['name' => 'shomriddhi_advance_passbook_create', 'sort' => 1],
+                            ['name' => 'shomriddhi_advance_passbook_edit', 'sort' => 2],
+                            ['name' => 'shomriddhi_advance_passbook_print', 'sort' => 3],
+                        ],
+                    ],
+                    [
+                        'name' => 'shomriddhi_advance_settings', 'sort' => 6,
+                        'children' => [
+                            ['name' => 'shomriddhi_advance_slab_create', 'sort' => 1],
+                            ['name' => 'shomriddhi_advance_slab_edit', 'sort' => 2],
+                            ['name' => 'shomriddhi_advance_slab_delete', 'sort' => 3],
+                        ],
+                    ],
                 ]
             ],
 
@@ -1357,19 +1402,6 @@ class PermissionSeeder extends Seeder
                 'children' => [
                     ['name' => 'incentive_settings', 'sort' => 1],
                     ['name' => 'incentive_payment', 'sort' => 2],
-                ]
-            ],
-
-            // 17. SMS Management
-            [
-                'name' => 'sms_management',
-                'sort' => 17,
-                'children' => [
-                    ['name' => 'sms_dashboard', 'sort' => 1],
-                    ['name' => 'sms_gateways', 'sort' => 2],
-                    ['name' => 'sms_templates', 'sort' => 3],
-                    ['name' => 'sms_campaign', 'sort' => 4],
-                    ['name' => 'sms_logs', 'sort' => 5],
                 ]
             ],
 

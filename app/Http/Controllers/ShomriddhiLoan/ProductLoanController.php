@@ -52,7 +52,7 @@ class ProductLoanController extends Controller
                 $btn = '';
                 
                 $hasPaid = \App\Models\ShomriddhiLoan\LoanAccount::where('sale_order_id', $sales_order->id)->where('paid_amount', '>', 0)->exists();
-                if (!$hasPaid) {
+                if (!$hasPaid && auth()->user()->can('product_loans_edit')) {
                     $btn .= ' <a href="' . route('shomriddhi-loan.product-loans.edit', ['emi_sale' => $sales_order->id]) . '" class="btn btn-primary bg-gradient-primary btn-sm"><i class="fa fa-edit"></i></a>';
                 }
                 $btn .= ' <a href="' . route('shomriddhi-loan.product-loans.show', ['emi_sale' => $sales_order->id]) . '" class="btn btn-info bg-gradient-info btn-sm" title="Details"><i class="fa fa-info-circle"></i></a>';

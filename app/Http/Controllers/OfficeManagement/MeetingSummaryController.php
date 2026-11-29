@@ -30,7 +30,7 @@ class MeetingSummaryController extends Controller
      */
     public function create()
     {
-        if (!auth()->user()->hasPermissionTo('notice_create')) {
+        if (!auth()->user()->hasPermissionTo('meeting_create')) {
             abort(403, 'Unauthorized');
         }
         return view('office_management.meeting.create');

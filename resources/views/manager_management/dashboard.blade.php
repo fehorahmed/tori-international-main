@@ -35,10 +35,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('area-manager.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('area_manager')
+<a href="{{ route('area-manager.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Details</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
     
@@ -57,10 +59,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('branch-manager.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('branch_manager')
+<a href="{{ route('branch-manager.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Details</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
     
@@ -79,10 +83,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('area-manager-assignments.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @if(auth()->user()->can('area_manager_assignments') && auth()->user()->can('area_manager_assignment_view'))
+<a href="{{ route('area-manager-assignments.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Details</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endif
         </div>
     </div>
     
@@ -101,10 +107,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('branch-manager-assignments.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @if(auth()->user()->can('branch_manager_assignments') && auth()->user()->can('branch_manager_assignment_view'))
+<a href="{{ route('branch-manager-assignments.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Details</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endif
         </div>
     </div>
 </div>

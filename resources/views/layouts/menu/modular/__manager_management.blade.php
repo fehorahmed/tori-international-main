@@ -1,3 +1,4 @@
+@can('manager_management')
 <li class="nav-header text-uppercase font-weight-bold text-muted" style="font-size: 0.75rem;">Manager Management</li>
 
 @can('manager_management')
@@ -26,23 +27,23 @@
         </li>
     @endcan
 
-    @can('area_manager_assignments')
+    @if(auth()->user()->can('area_manager_assignments') && auth()->user()->can('area_manager_assignment_view'))
         <li class="nav-item">
             <a href="{{ route('area-manager-assignments.index') }}" class="nav-link {{ request()->is('admin/area-manager-assignments*') || (request()->is('admin/manager-assignments*') && request('type') == 'Area_Manager') ? 'active' : '' }}">
                 <i class="nav-icon fas fa-link"></i>
                 <p>AM Assignments</p>
             </a>
         </li>
-    @endcan
+    @endif
 
-    @can('branch_manager_assignments')
+    @if(auth()->user()->can('branch_manager_assignments') && auth()->user()->can('branch_manager_assignment_view'))
         <li class="nav-item">
             <a href="{{ route('branch-manager-assignments.index') }}" class="nav-link {{ request()->is('admin/branch-manager-assignments*') || (request()->is('admin/manager-assignments*') && request('type') == 'Branch_Manager') ? 'active' : '' }}">
                 <i class="nav-icon fas fa-link"></i>
                 <p>BM Assignments</p>
             </a>
         </li>
-    @endcan
+    @endif
 
     @can('area_manager_targets')
         <li class="nav-item">
@@ -109,4 +110,6 @@
         </a>
     </li>
     @endcan
+@endcan
+
 @endcan

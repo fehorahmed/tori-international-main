@@ -41,11 +41,11 @@ class CompanyLoanController extends Controller
             ->addColumn('action', function (CompanyLoan $loan) {
                 $btn = ' <a href="' . route('company_loan.show', ['loan' => $loan->id]) . '" class="btn btn-primary btn-sm"><i class="fa fa-info-circle"></i></a>';
                 
-                if ($loan->status == 1 && $loan->borrower_concern_id == auth()->user()->activeConcernId()) {
+                if (auth()->user()->can('company_loan_edit') && $loan->status == 1 && $loan->borrower_concern_id == auth()->user()->activeConcernId()) {
                     $btn .= ' <a href="' . route('company_loan.edit', ['loan' => $loan->id]) . '" class="btn btn-info btn-sm"><i class="fa fa-edit"></i></a>';
                 }
 
-                if ($loan->status == 1 && $loan->lender_concern_id == auth()->user()->activeConcernId()) {
+                if (auth()->user()->can('company_loan_approve') && $loan->status == 1 && $loan->lender_concern_id == auth()->user()->activeConcernId()) {
                     $btn .= ' <a href="' . route('company_loan.approval_page', ['loan' => $loan->id]) . '" class="btn btn-success btn-sm">Approve</a>';
                 }
                 

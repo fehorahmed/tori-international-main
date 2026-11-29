@@ -44,6 +44,7 @@ class BranchManagerController extends Controller
         return DataTables::eloquent($query)
             ->addIndexColumn()
             ->addColumn('action', function (Employee $branchManager) {
+                if (!auth()->user()->can('branch_manager_view')) return '';
                 $btn = '<a href="' . route('branch-manager.show', ['branch_manager' => $branchManager->id]) . '" class="btn btn-primary btn-sm mb-1" title="View"><i class="fa fa-eye"></i></a> ';
                 $btn .= '<a href="' . route('employees.edit', ['employee' => $branchManager->id]) . '" class="btn btn-info btn-sm mb-1" title="Edit Employee"><i class="fa fa-edit"></i></a> ';
                 return dropdownMenuContainer($btn);

@@ -9,7 +9,9 @@
     <div class="col-12">
         <div class="card card-default">
             <div class="card-header">
-                <a href="{{ route('locations.create', $type) }}" class="btn btn-info bg-gradient-info">Create {{ $config['title'] }}</a>
+                @can('location_setup_create')
+<a href="{{ route('locations.create', $type) }}" class="btn btn-info bg-gradient-info">Create {{ $config['title'] }}</a>
+@endcan
             </div>
             
             @if(count($config['parents']) > 0)

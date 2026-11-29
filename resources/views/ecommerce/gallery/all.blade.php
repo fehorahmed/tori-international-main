@@ -6,8 +6,10 @@
             <div class="card card-outline card-default">
                 <!-- /.card-header -->
                 <div class="card-header">
+                    @can('ecommerce_gallery_create')
                     <a href="{{ route('ecom_gallery.add') }}" class="btn btn-primary bg-gradient-primary btn-sm">Gallery
                         Create <i class="fa fa-plus"></i></a>
+                    @endcan
                 </div>
                 <div class="card-body">
                     <div class="table-responsive-sm">

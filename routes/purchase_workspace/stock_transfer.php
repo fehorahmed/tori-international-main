@@ -11,9 +11,12 @@ Route::middleware('permission:stock_transfer_management')->group(function () {
 
     Route::get('stock-transfers/dashboard', [DashboardController::class, 'index'])->name('stock-transfers.dashboard')->middleware('permission:stock_transfer');
 
-    Route::resource('stock-transfers', StockTransferController::class)->middleware('permission:stock_transfer');
-    Route::post('stock-transfers-dispatch/{stock_transfer}', [StockTransferController::class, 'dispatchStock'])->name('stock-transfers.dispatch')->middleware('permission:stock_transfer');
-    Route::get('stock-transfers-datatable', [StockTransferController::class, 'dataTable'])->name('stock-transfers.datatable');
+    Route::resource('stock-transfers', StockTransferController::class)->except('show')->middleware('permission:stock_transfer')
+        ->middlewareFor(['create','store'],'permission:stock_transfer_create')
+        ->middlewareFor(['edit','update'],'permission:stock_transfer_edit')
+        ->middlewareFor('destroy','permission:stock_transfer_delete');
+    Route::post('stock-transfers-dispatch/{stock_transfer}', [StockTransferController::class, 'dispatchStock'])->name('stock-transfers.dispatch')->middleware('permission:stock_transfer_edit')->middleware('permission:stock_transfer');
+    Route::get('stock-transfers-datatable', [StockTransferController::class, 'dataTable'])->name('stock-transfers.datatable')->middleware('permission:stock_transfer');
     Route::get('stock-transfers-details/{stock_transfer}', [StockTransferController::class, 'details'])->name('stock-transfers.details')->middleware('permission:stock_transfer');
     Route::get('stock-transfers-challan/{stock_transfer}', [StockTransferController::class, 'printChallan'])->name('stock-transfers.print_challan')->middleware('permission:stock_transfer');
     
@@ -45,10 +48,10 @@ Route::middleware('permission:stock_transfer_management')->group(function () {
     Route::get('stock-transfers-pending-dispatch-returns-datatable', [StockTransferController::class, 'pendingDispatchReturnsDatatable'])->name('stock-transfers.pending_dispatch_returns_datatable')->middleware('permission:stock_transfer');
 
     // Manual Return Route
-    Route::get('stock-transfers-manual-return/{stock_transfer}', [StockTransferController::class, 'manualReturnCreate'])->name('stock-transfers.manual_return')->middleware('permission:stock_transfer');
-    Route::post('stock-transfers-manual-return-store/{stock_transfer}', [StockTransferController::class, 'manualReturnStore'])->name('stock-transfers.manual_return_store')->middleware('permission:stock_transfer');
+    Route::get('stock-transfers-manual-return/{stock_transfer}', [StockTransferController::class, 'manualReturnCreate'])->name('stock-transfers.manual_return')->middleware('permission:stock_transfer_create')->middleware('permission:stock_transfer');
+    Route::post('stock-transfers-manual-return-store/{stock_transfer}', [StockTransferController::class, 'manualReturnStore'])->name('stock-transfers.manual_return_store')->middleware('permission:stock_transfer_create')->middleware('permission:stock_transfer');
 
     // Report Route
-    Route::get('stock-transfers-report', [StockTransferReportController::class, 'transferReport'])->name('stock-transfers.report')->middleware('permission:stock_transfer_report');
-    Route::get('stock-transfers-return-report', [StockTransferReportController::class, 'returnReport'])->name('stock-transfers.return_report')->middleware('permission:stock_transfer_report');
+    Route::get('stock-transfers-report', [StockTransferReportController::class, 'transferReport'])->name('stock-transfers.report')->middleware('permission:stock_transfer_reports')->middleware('permission:stock_transfer_report');
+    Route::get('stock-transfers-return-report', [StockTransferReportController::class, 'returnReport'])->name('stock-transfers.return_report')->middleware('permission:stock_transfer_reports')->middleware('permission:stock_transfer_report');
 });

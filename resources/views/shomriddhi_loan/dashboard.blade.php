@@ -36,10 +36,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('shomriddhi-loan.accounts.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @if(auth()->user()->can('shomriddhi_loan_accounts'))
+<a href="{{ route('shomriddhi-loan.accounts.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Loan Accounts</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endif
         </div>
     </div>
 
@@ -58,10 +60,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('shomriddhi-loan.accounts.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @if(auth()->user()->can('shomriddhi_loan_accounts'))
+<a href="{{ route('shomriddhi-loan.accounts.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Accounts</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endif
         </div>
     </div>
 
@@ -80,10 +84,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('shomriddhi-loan.collections.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @if(auth()->user()->can('shomriddhi_loan_collections') && auth()->user()->can('shomriddhi_loan_collection_history'))
+<a href="{{ route('shomriddhi-loan.collections.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Collection History</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endif
         </div>
     </div>
 
@@ -102,14 +108,17 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('shomriddhi-loan.accounts.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @if(auth()->user()->can('shomriddhi_loan_accounts'))
+<a href="{{ route('shomriddhi-loan.accounts.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>Review Now</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endif
         </div>
     </div>
 </div>
 
+@if(auth()->user()->can('shomriddhi_loan_collections') && auth()->user()->can('shomriddhi_loan_collection_history'))
 <!-- Recent Collections & Quick Actions -->
 <div class="row">
     <div class="col-lg-12 mb-4">
@@ -117,7 +126,9 @@
             <div class="card-header border-0">
                 <h3 class="card-title font-weight-bold text-dark"><i class="fas fa-history mr-2 text-secondary"></i> Recent Loan Collections</h3>
                 <div class="card-tools">
-                    <a href="{{ route('shomriddhi-loan.collections.index') }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">View All</a>
+                    @if(auth()->user()->can('shomriddhi_loan_collections') && auth()->user()->can('shomriddhi_loan_collection_history'))
+<a href="{{ route('shomriddhi-loan.collections.index') }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">View All</a>
+@endif
                     <button type="button" class="btn btn-tool" data-card-widget="collapse">
                         <i class="fas fa-minus"></i>
                     </button>
@@ -157,4 +168,5 @@
         </div>
     </div>
 </div>
+@endif
 @endsection

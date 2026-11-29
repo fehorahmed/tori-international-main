@@ -62,15 +62,15 @@ class DashboardController extends Controller
     public function shomriddhiGeneratePrint(Request $request)
     {
         abort_if(!auth()->user()->hasPermissionTo('forms_hub'), 403, 'Unauthorized');
-        $request->validate(['account_id' => 'required']);
-        $account = ShomriddhiAccount::with('customer')->findOrFail($request->account_id);
+        $request->validate(['account_id' => 'required|integer']);
+        $account = ShomriddhiAccount::with('customer')->where('origin_sister_concern_id', auth()->user()->activeConcernId())->findOrFail($request->account_id);
         return view('forms_hub.shomriddhi.print', compact('account'));
     }
 
     public function shomriddhiPrint($id)
     {
         abort_if(!auth()->user()->hasPermissionTo('forms_hub'), 403, 'Unauthorized');
-        $account = ShomriddhiAccount::with('customer')->findOrFail($id);
+        $account = ShomriddhiAccount::with('customer')->where('origin_sister_concern_id', auth()->user()->activeConcernId())->findOrFail($id);
         return view('forms_hub.shomriddhi.print', compact('account'));
     }
 }

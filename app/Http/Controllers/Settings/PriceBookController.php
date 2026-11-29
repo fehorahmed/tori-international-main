@@ -46,12 +46,14 @@ class PriceBookController extends Controller
                 return number_format($product->wholesale_price, 2);
             })
             ->addColumn('new_dp', function (Product $product) {
+                if (!auth()->user()->can('price_book_edit')) return number_format($product->wholesale_price, 2);
                 return '<input type="number" step="0.01" class="form-control form-control-sm wholesale-price-input" name="wholesale_price['.$product->id.']" value="' . $product->wholesale_price . '" style="min-width: 90px;">';
             })
             ->addColumn('current_mrp', function (Product $product) {
                 return number_format($product->selling_price, 2);
             })
             ->addColumn('new_mrp', function (Product $product) {
+                if (!auth()->user()->can('price_book_edit')) return number_format($product->selling_price, 2);
                 return '<input type="number" step="0.01" class="form-control form-control-sm selling-price-input" name="selling_price['.$product->id.']" value="' . $product->selling_price . '" style="min-width: 90px;">';
             })
             ->rawColumns(['current_stock', 'new_dp', 'new_mrp'])

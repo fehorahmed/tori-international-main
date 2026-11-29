@@ -34,10 +34,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('salary-processes.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('salary_process_lists')
+<a href="{{ route('salary-processes.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Processes</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
     
@@ -55,10 +57,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('salary-processes.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('salary_process_lists')
+<a href="{{ route('salary-processes.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Paid</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
     
@@ -76,10 +80,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('salary-processes.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('salary_process_lists')
+<a href="{{ route('salary-processes.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Pending</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
 
@@ -97,14 +103,17 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('salary-processes.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('salary_process_lists')
+<a href="{{ route('salary-processes.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span style="color: #6366f1;">All Salaries</span>
                 <i class="fas fa-arrow-right" style="color: #6366f1;"></i>
             </a>
+@endcan
         </div>
     </div>
 </div>
 
+@can('salary_process_lists')
 <!-- Recent Processes -->
 <div class="row">
     <div class="col-12">
@@ -112,7 +121,9 @@
             <div class="card-header bg-white border-0 py-3">
                 <h3 class="card-title font-weight-bold m-0" style="color: #1e293b; font-family: 'Outfit', sans-serif;"><i class="fas fa-history mr-2 text-info"></i> Recent Salary Processes</h3>
                 <div class="card-tools">
-                    <a href="{{ route('salary-processes.index') }}" class="btn btn-sm btn-light border" style="border-radius: 8px;">View All</a>
+                    @can('salary_process_lists')
+<a href="{{ route('salary-processes.index') }}" class="btn btn-sm btn-light border" style="border-radius: 8px;">View All</a>
+@endcan
                 </div>
             </div>
             <div class="table-responsive">
@@ -144,4 +155,5 @@
         </div>
     </div>
 </div>
+@endcan
 @endsection

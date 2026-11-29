@@ -46,7 +46,8 @@
                     <a href="{{ route('stock-transfers.print_challan', ['stock_transfer' => $stockTransfer->id]) }}" target="_blank" class="btn btn-primary bg-gradient-primary btn-sm ml-2" title="Print Delivery Challan & Gate Pass (No Prices)"> Print Delivery Challan <i class="fa fa-file-invoice"></i></a>
                     
                     @if($stockTransfer->status == 1)
-                        <form action="{{ route('stock-transfers.dispatch', ['stock_transfer' => $stockTransfer->id]) }}" method="POST" class="d-inline ml-2" id="dispatch-form">
+                        @can('stock_transfer_edit')
+<form action="{{ route('stock-transfers.dispatch', ['stock_transfer' => $stockTransfer->id]) }}" method="POST" class="d-inline ml-2" id="dispatch-form">
                             @csrf
                             <input type="hidden" name="vehicle_no" id="dispatch_vehicle_no" value="{{ $stockTransfer->vehicle_no }}">
                             <input type="hidden" name="driver_name" id="dispatch_driver_name" value="{{ $stockTransfer->driver_name }}">
@@ -55,6 +56,7 @@
                                 Dispatch & Issue Gate Pass <i class="fa fa-truck"></i>
                             </button>
                         </form>
+@endcan
                     @else
                         <span class="badge badge-success ml-2 py-2 px-3"><i class="fa fa-check-circle"></i> Dispatched & Gate Pass Issued</span>
                     @endif

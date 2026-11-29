@@ -42,6 +42,7 @@
     </div>
 
     <!-- Details -->
+    @can('sms_logs')
     <div class="col-md-8">
         <div class="card card-default">
             <div class="card-header border-transparent">
@@ -91,23 +92,31 @@
         </div>
     </div>
 
-    <div class="col-md-4">
+    @endcan
+
+    <div class="{{ auth()->user()->can('sms_logs') ? 'col-md-4' : 'col-12' }}">
         <div class="card card-default">
             <div class="card-header">
                 <h3 class="card-title"><i class="fas fa-rocket text-warning mr-2"></i> Quick Actions</h3>
             </div>
             <div class="card-body">
+                @can('sms_campaign')
                 <a href="{{ route('sms_management.campaign.index') }}" class="btn btn-block btn-success bg-gradient-success mb-3 text-left">
                     <i class="fas fa-bullhorn mr-2"></i> Start Bulk Campaign
                 </a>
+                @endcan
                 
+                @can('sms_templates')
                 <a href="{{ route('sms_management.templates.index') }}" class="btn btn-block btn-info bg-gradient-info mb-3 text-left">
                     <i class="fas fa-plus mr-2"></i> Add SMS Template
                 </a>
+                @endcan
                 
+                @can('sms_gateways')
                 <a href="{{ route('sms_management.gateways.index') }}" class="btn btn-block btn-secondary bg-gradient-secondary text-left">
                     <i class="fas fa-cog mr-2"></i> Configure Gateway
                 </a>
+                @endcan
             </div>
             <div class="card-footer">
                 <p class="small text-muted mb-0"><i class="fas fa-info-circle mr-1"></i> All SMS sending is processed via background queues.</p>

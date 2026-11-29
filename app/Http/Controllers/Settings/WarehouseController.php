@@ -40,13 +40,9 @@ class WarehouseController extends Controller
             ->addColumn('action', function(Warehouse $warehouse) {
                 $btn = '';
                 $permissionEdit = 'warehouse_edit';
-                $permissionDelete = 'warehouse_delete1';
 
                 if(auth()->user()->can($permissionEdit)) {
                     $btn .= '<a href="' . route('warehouses.edit', ['warehouse' => $warehouse->id]) . '" class="btn btn-info bg-gradient-info btn-sm btn-edit"><i class="fa fa-edit"></i></a>';
-                }
-                if(auth()->user()->can($permissionDelete)) {
-                    $btn .= ' <a role="button" data-id="' . $warehouse->id . '" class="btn btn-danger btn-sm btn-delete"><i class="fa fa-trash"></i></a>';
                 }
                 return $btn;
 

@@ -5,8 +5,10 @@
         <div class="col-12">
             <div class="card card-default">
                 <div class="card-header">
-                    <a href="{{ route('sub-category.create') }}" class="btn btn-info bg-gradient-info btn-sm">Create
+                    @can('product_category_create')
+<a href="{{ route('sub-category.create') }}" class="btn btn-info bg-gradient-info btn-sm">Create
                         Sub Category <i class="fa fa-plus"></i></a>
+@endcan
                 </div>
                 <!-- /.card-header -->
                 <div class="card-body">

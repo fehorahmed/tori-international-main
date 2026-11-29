@@ -7,6 +7,7 @@
         Stock Conversion
     </li>
 
+    @can('stock_conversion')
     <!-- Dashboard -->
     <li class="nav-item">
         <a href="{{ route('stock-conversions.dashboard') }}"
@@ -16,8 +17,9 @@
         </a>
     </li>
 
+    @endcan
     <!-- 1. Create Conversion -->
-    @if(auth()->user()->can('stock_conversion_create'))
+    @if(auth()->user()->can('stock_conversion') && auth()->user()->can('stock_conversion_create'))
         <li class="nav-item">
             <a href="{{ route('stock-conversions.create') }}"
                class="nav-link {{ $currentRoute == 'stock-conversions.create' ? 'active' : '' }}">

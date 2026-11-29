@@ -34,10 +34,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('user.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('users')
+<a href="{{ route('user.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View All Users</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
     
@@ -55,10 +57,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('user.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('users')
+<a href="{{ route('user.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span class="text-success">Manage Active Users</span>
                 <i class="fas fa-arrow-right text-success"></i>
             </a>
+@endcan
         </div>
     </div>
 
@@ -76,14 +80,17 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('role.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('role_management')
+<a href="{{ route('role.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Roles</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
 </div>
 
+@can('users')
 <!-- Recent Activity / Users -->
 <div class="row">
     <div class="col-12">
@@ -91,7 +98,9 @@
             <div class="card-header bg-white border-0 py-3">
                 <h3 class="card-title font-weight-bold m-0" style="color: #1e293b; font-family: 'Outfit', sans-serif;"><i class="fas fa-user-clock mr-2 text-indigo" style="color: #6366f1;"></i> Recently Added Users</h3>
                 <div class="card-tools">
-                    <a href="{{ route('user.index') }}" class="btn btn-sm btn-light border" style="border-radius: 8px;">View All</a>
+                    @can('users')
+<a href="{{ route('user.index') }}" class="btn btn-sm btn-light border" style="border-radius: 8px;">View All</a>
+@endcan
                 </div>
             </div>
             <div class="table-responsive">
@@ -136,4 +145,5 @@
         </div>
     </div>
 </div>
+@endcan
 @endsection

@@ -73,7 +73,7 @@ class StockConversionController extends Controller
             ->addColumn('action', function (StockConversion $conversion) {
                 $btn = '';
                 if ($conversion->status == 1) {
-                    if (auth()->user()->hasPermissionTo('stock_transfer_create')) {
+                    if (auth()->user()->hasPermissionTo('stock_conversion_edit')) {
                         $btn .= '<a href="' . route('stock-conversions.edit', $conversion->id) . '" class="btn btn-info btn-sm bg-gradient-info"><i class="fa fa-edit"></i></a> ';
                     }
                 }

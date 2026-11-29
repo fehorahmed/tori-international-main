@@ -52,7 +52,9 @@
             <div class="card-header p-2">
                 <ul class="nav nav-pills">
                     <li class="nav-item"><a class="nav-link active" href="#schedule" data-toggle="tab">Amortization Schedule</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#collections" data-toggle="tab">Collection History</a></li>
+                    @if(auth()->user()->can('shomriddhi_loan_collections') && auth()->user()->can('shomriddhi_loan_collection_history'))
+<li class="nav-item"><a class="nav-link" href="#collections" data-toggle="tab">Collection History</a></li>
+@endif
                 </ul>
             </div>
             <div class="card-body p-0">
@@ -97,6 +99,7 @@
                             </table>
                         </div>
                     </div>
+                    @if(auth()->user()->can('shomriddhi_loan_collections') && auth()->user()->can('shomriddhi_loan_collection_history'))
                     <div class="tab-pane p-3" id="collections">
                         <div class="table-responsive">
                             <table class="table table-sm table-bordered">
@@ -127,6 +130,7 @@
                             </table>
                         </div>
                     </div>
+                    @endif
                 </div>
             </div>
         </div>

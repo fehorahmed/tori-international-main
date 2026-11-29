@@ -33,6 +33,7 @@ class LoanTransactionController extends Controller
             })
             ->addColumn('loan_no', function (LoanTransaction $txn) {
                 if ($txn->loanAccount) {
+                    if (!auth()->user()->can('shomriddhi_loan_accounts') || !auth()->user()->can('shomriddhi_loan_account_view')) return e($txn->loanAccount->loan_no);
                     return '<a href="' . route('shomriddhi-loan.accounts.show', $txn->loanAccount->id) . '">' . $txn->loanAccount->loan_no . '</a>';
                 }
                 return 'N/A';

@@ -28,8 +28,12 @@ Route::prefix('shomriddhi-advance')->name('shomriddhi-advance.')->group(function
     Route::post('/field-officer-assignment/transfer', [FieldOfficerAssignmentController::class, 'transfer'])->name('field-officer-assignment.transfer');
 
     // Groups
-    Route::get('groups-datatable', [GroupController::class, 'dataTable'])->name('groups.datatable');
-    Route::resource('groups', GroupController::class);
+    Route::get('groups-datatable', [GroupController::class, 'dataTable'])->name('groups.datatable')->middleware(['permission:shomriddhi_advance', 'permission:shomriddhi_advance_groups']);
+    Route::resource('groups', GroupController::class)
+        ->middleware(['permission:shomriddhi_advance', 'permission:shomriddhi_advance_groups'])
+        ->middlewareFor(['create', 'store'], 'permission:shomriddhi_advance_group_create')
+        ->middlewareFor(['edit', 'update'], 'permission:shomriddhi_advance_group_edit')
+        ->middlewareFor('destroy', 'permission:shomriddhi_advance_group_delete');
 
     // Members (Customers for this module)
     Route::get('members-datatable', [MemberController::class, 'dataTable'])->name('members.datatable');
@@ -70,10 +74,10 @@ Route::prefix('shomriddhi-advance')->name('shomriddhi-advance.')->group(function
     });
 
     // Interest Slabs Settings
-    Route::get('/slabs', [SlabController::class, 'index'])->name('slabs.index');
-    Route::post('/slabs/store', [SlabController::class, 'store'])->name('slabs.store');
-    Route::post('/slabs/{slab}/update', [SlabController::class, 'update'])->name('slabs.update');
-    Route::delete('/slabs/{slab}/delete', [SlabController::class, 'destroy'])->name('slabs.destroy');
+    Route::get('/slabs', [SlabController::class, 'index'])->name('slabs.index')->middleware(['permission:shomriddhi_advance', 'permission:shomriddhi_advance_settings']);
+    Route::post('/slabs/store', [SlabController::class, 'store'])->name('slabs.store')->middleware(['permission:shomriddhi_advance', 'permission:shomriddhi_advance_settings'])->middleware('permission:shomriddhi_advance_slab_create');
+    Route::post('/slabs/{slab}/update', [SlabController::class, 'update'])->name('slabs.update')->middleware(['permission:shomriddhi_advance', 'permission:shomriddhi_advance_settings'])->middleware('permission:shomriddhi_advance_slab_edit');
+    Route::delete('/slabs/{slab}/delete', [SlabController::class, 'destroy'])->name('slabs.destroy')->middleware(['permission:shomriddhi_advance', 'permission:shomriddhi_advance_settings'])->middleware('permission:shomriddhi_advance_slab_delete');
 
     // Accounts List
     Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
@@ -85,13 +89,13 @@ Route::prefix('shomriddhi-advance')->name('shomriddhi-advance.')->group(function
     Route::post('/accounts/store-nominee', [AccountController::class, 'storeNominee'])->name('accounts.store_nominee');
     Route::get('/accounts/customer-details', [AccountController::class, 'getCustomerDetails'])->name('accounts.customer_details');
     Route::get('/accounts/{account}/show', [AccountController::class, 'show'])->name('accounts.show');
-    Route::get('/accounts/{account}/blank-passbook', [AccountController::class, 'blankPassbook'])->name('accounts.blank_passbook');
+    Route::get('/accounts/{account}/blank-passbook', [AccountController::class, 'blankPassbook'])->name('accounts.blank_passbook')->middleware(['permission:shomriddhi_advance', 'permission:shomriddhi_advance_passbooks'])->middleware('permission:shomriddhi_advance_passbook_print');
     
     // Passbook Management
-    Route::get('/passbooks', [PassbookController::class, 'index'])->name('passbooks.index');
-    Route::get('/passbooks/datatable', [PassbookController::class, 'dataTable'])->name('passbooks.datatable');
-    Route::post('/passbooks/store', [PassbookController::class, 'store'])->name('passbooks.store');
-    Route::post('/passbooks/{passbook}/status', [PassbookController::class, 'updateStatus'])->name('passbooks.update_status');
+    Route::get('/passbooks', [PassbookController::class, 'index'])->name('passbooks.index')->middleware(['permission:shomriddhi_advance', 'permission:shomriddhi_advance_passbooks']);
+    Route::get('/passbooks/datatable', [PassbookController::class, 'dataTable'])->name('passbooks.datatable')->middleware(['permission:shomriddhi_advance', 'permission:shomriddhi_advance_passbooks']);
+    Route::post('/passbooks/store', [PassbookController::class, 'store'])->name('passbooks.store')->middleware(['permission:shomriddhi_advance', 'permission:shomriddhi_advance_passbooks'])->middleware('permission:shomriddhi_advance_passbook_create');
+    Route::post('/passbooks/{passbook}/status', [PassbookController::class, 'updateStatus'])->name('passbooks.update_status')->middleware(['permission:shomriddhi_advance', 'permission:shomriddhi_advance_passbooks'])->middleware('permission:shomriddhi_advance_passbook_edit');
     
     // Accounts Opening Balance (Deprecated - Handled during creation)
     // Route::get('/accounts/opening-balance', [AccountController::class, 'openingBalance'])->name('accounts.opening_balance')->middleware('permission:shomriddhi_advance_transaction_create');

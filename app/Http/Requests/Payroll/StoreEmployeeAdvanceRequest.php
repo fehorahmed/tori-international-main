@@ -11,7 +11,7 @@ class StoreEmployeeAdvanceRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return auth()->user()->can('employee_advance_create');
     }
 
     /**
@@ -22,7 +22,7 @@ class StoreEmployeeAdvanceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'employee_id' => 'required',
+            'employee_id' => ['required', \Illuminate\Validation\Rule::exists('employees','id')->where('sister_concern_id', auth()->user()->activeConcernId())],
             'date' => 'required|date',
             'amount' => 'required|numeric|min:1',
             'note' => 'nullable|string',

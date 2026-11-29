@@ -36,10 +36,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('trainee.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('trainee')
+<a href="{{ route('trainee.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Trainees</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
 
@@ -58,10 +60,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('trainee.visits.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('trainee_visits')
+<a href="{{ route('trainee.visits.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View All Visits</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
 
@@ -80,10 +84,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('trainee.visits.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('trainee_visits')
+<a href="{{ route('trainee.visits.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Today's Log</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
 </div>

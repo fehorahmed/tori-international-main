@@ -66,28 +66,34 @@
         Trainee Reports
     </li>
 
-    <li class="nav-item">
+    @can('trainee_visits_report')
+<li class="nav-item">
         <a href="{{ route('report.trainee_visits') }}"
            class="nav-link {{ $currentRoute == 'report.trainee_visits' ? 'active' : '' }}">
             <i class="nav-icon fas fa-clipboard-list"></i>
             <p>Trainee Visits Report</p>
         </a>
     </li>
+@endcan
 
-    <li class="nav-item">
+    @can('trainee_performance_report')
+<li class="nav-item">
         <a href="{{ route('report.trainee_performance') }}"
            class="nav-link {{ $currentRoute == 'report.trainee_performance' ? 'active' : '' }}">
             <i class="nav-icon fas fa-graduation-cap"></i>
             <p>Trainee Performance</p>
         </a>
     </li>
+@endcan
 
-    <li class="nav-item">
+    @can('trainee_performance_summary_report')
+<li class="nav-item">
         <a href="{{ route('report.trainee_performance_summary') }}"
            class="nav-link {{ $currentRoute == 'report.trainee_performance_summary' ? 'active' : '' }}">
             <i class="nav-icon fas fa-user-check"></i>
             <p>Trainee Per. Summary</p>
         </a>
     </li>
+@endcan
 @endif
 @endif

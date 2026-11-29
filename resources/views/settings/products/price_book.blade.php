@@ -58,9 +58,11 @@
                             </table>
                         </div>
                         <div class="mt-3 text-right">
-                            <button type="button" id="btn-save-prices" class="btn btn-info bg-gradient-info btn-sm">
+                            @can('price_book_edit')
+<button type="button" id="btn-save-prices" class="btn btn-info bg-gradient-info btn-sm">
                                 Save
                             </button>
+@endcan
                         </div>
                     </form>
                 </div>
@@ -100,9 +102,11 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-success" id="btn-confirm-save">
+                    @can('price_book_edit')
+<button type="button" class="btn btn-success" id="btn-confirm-save">
                         <i class="fa fa-check"></i> Confirm & Save
                     </button>
+@endcan
                 </div>
             </div>
         </div>

@@ -20,7 +20,9 @@ class SmsDashboardController extends Controller
             'active_templates' => SmsTemplate::where('is_active', true)->count(),
         ];
 
-        $recentLogs = SmsLog::orderBy('id', 'desc')->limit(5)->get();
+        $recentLogs = auth()->user()->can('sms_logs')
+            ? SmsLog::orderBy('id', 'desc')->limit(5)->get()
+            : collect();
 
         return view('sms_management.dashboard.index', compact('stats', 'recentLogs'));
     }

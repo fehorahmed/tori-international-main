@@ -21,7 +21,9 @@ class LoanAccountController extends Controller
 {
     public function index()
     {
-        $paymentModes = AccountHead::where('payment_mode', '>', 0)->where(function($q) { $q->whereNull('sister_concern_id')->orWhere('sister_concern_id', auth()->user()->activeConcernId()); })->get();
+        $paymentModes = auth()->user()->can('shomriddhi_loan_account_approve')
+            ? AccountHead::where('payment_mode', '>', 0)->where(function($q) { $q->whereNull('sister_concern_id')->orWhere('sister_concern_id', auth()->user()->activeConcernId()); })->get()
+            : collect();
         return view('shomriddhi_loan.accounts.index', compact('paymentModes'));
     }
 
@@ -54,8 +56,8 @@ class LoanAccountController extends Controller
                 return '<span class="badge badge-secondary">' . ucfirst($loan->status) . '</span>';
             })
             ->addColumn('action', function (LoanAccount $loan) {
-                $btn = '<a href="' . route('shomriddhi-loan.accounts.show', $loan->id) . '" class="btn btn-info btn-xs m-1"><i class="fas fa-eye"></i> View</a>';
-                if ($loan->status == 'pending' && $loan->type == 'cash') {
+                $btn = auth()->user()->can('shomriddhi_loan_account_view') ? '<a href="' . route('shomriddhi-loan.accounts.show', $loan->id) . '" class="btn btn-info btn-xs m-1"><i class="fas fa-eye"></i> View</a>' : '';
+                if ($loan->status == 'pending' && $loan->type == 'cash' && auth()->user()->can('shomriddhi_loan_account_approve')) {
                     $btn .= ' <button type="button" class="btn btn-success btn-xs btn-approve m-1" data-id="' . $loan->id . '" data-loan="' . $loan->loan_no . '"><i class="fas fa-check"></i> Approve</button>';
                 }
                 return $btn;
@@ -148,7 +150,9 @@ class LoanAccountController extends Controller
 
     public function show($id)
     {
-        $loan = LoanAccount::with(['customer', 'installments', 'transactions'])->findOrFail($id);
+        $relations = ['customer', 'installments'];
+        if (auth()->user()->can('shomriddhi_loan_collections') && auth()->user()->can('shomriddhi_loan_collection_history')) $relations[] = 'transactions';
+        $loan = LoanAccount::with($relations)->findOrFail($id);
         return view('shomriddhi_loan.accounts.show', compact('loan'));
     }
 

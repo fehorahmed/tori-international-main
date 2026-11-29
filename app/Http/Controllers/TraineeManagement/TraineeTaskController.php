@@ -76,7 +76,7 @@ class TraineeTaskController extends Controller
                 $editUrl = route('trainee.tasks.distribute', ['month' => Carbon::parse($row->date)->format('m-Y')]);
                 
                 $btn = '<a href="' . $showUrl . '" class="btn btn-primary btn-sm mr-1" title="Details"><i class="fa fa-eye"></i></a>';
-                $btn .= '<a href="' . $editUrl . '" class="btn btn-info btn-sm" title="Edit Month Targets"><i class="fa fa-edit"></i></a>';
+                if (auth()->user()->can('trainee_tasks_create')) $btn .= '<a href="' . $editUrl . '" class="btn btn-info btn-sm" title="Edit Month Targets"><i class="fa fa-edit"></i></a>';
                 
                 return $btn;
             })

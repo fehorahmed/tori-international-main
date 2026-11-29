@@ -36,6 +36,7 @@
         </li>
     @endif
 
+    @if(auth()->user()->can('sales_return') && auth()->user()->can('purchase_return'))
     <li class="nav-item">
         <a href="{{ route('returns-management.defect-stock.index') }}"
             class="nav-link {{ request()->is('*defect-stock*') ? 'active' : '' }}">
@@ -43,6 +44,7 @@
             <p>Defect / Damage Stock</p>
         </a>
     </li>
+    @endif
 
     <!-- Category 2: Returns Reports -->
     <li class="nav-header text-uppercase font-weight-bold text-muted"
@@ -50,6 +52,7 @@
         Returns Reports
     </li>
 
+    @if(auth()->user()->can('sales_return'))
     <li class="nav-item">
         <a href="{{ route('returns-management.report.sales_returns') }}"
             class="nav-link {{ $currentRoute == 'returns-management.report.sales_returns' ? 'active' : '' }}">
@@ -57,7 +60,9 @@
             <p>Sales Return Report</p>
         </a>
     </li>
+    @endif
 
+    @if(auth()->user()->can('purchase_return'))
     <li class="nav-item">
         <a href="{{ route('returns-management.report.purchase_returns') }}"
             class="nav-link {{ $currentRoute == 'returns-management.report.purchase_returns' ? 'active' : '' }}">
@@ -65,7 +70,9 @@
             <p>Purchase Return Report</p>
         </a>
     </li>
+    @endif
 
+    @if(auth()->user()->can('sales_return') && auth()->user()->can('purchase_return'))
     <li class="nav-item">
         <a href="{{ route('returns-management.report.defect_stock') }}"
             class="nav-link {{ $currentRoute == 'returns-management.report.defect_stock' ? 'active' : '' }}">
@@ -73,7 +80,9 @@
             <p>Defect Stock Report</p>
         </a>
     </li>
+    @endif
 
+    @if(auth()->user()->can('sales_return') && auth()->user()->can('purchase_return'))
     <li class="nav-item">
         <a href="{{ route('returns-management.report.return_summary') }}"
             class="nav-link {{ $currentRoute == 'returns-management.report.return_summary' ? 'active' : '' }}">
@@ -81,4 +90,5 @@
             <p>Return Summary Report</p>
         </a>
     </li>
+    @endif
 @endif

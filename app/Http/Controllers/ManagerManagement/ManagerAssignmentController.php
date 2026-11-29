@@ -14,6 +14,13 @@ use Yajra\DataTables\Facades\DataTables;
 
 class ManagerAssignmentController extends Controller
 {
+    private function authorizeType(string $type, string $action): void
+    {
+        abort_unless(in_array($type, ['Area_Manager', 'Branch_Manager'], true), 422, 'Select a valid manager type.');
+        $prefix = $type === 'Area_Manager' ? 'area_manager' : 'branch_manager';
+        abort_unless(auth()->user()->can($prefix.'_assignments') && auth()->user()->can($prefix.'_assignment_'.$action), 403);
+    }
+
     public function index()
     {
         $type = request()->routeIs('area-manager-assignments.*') ? 'Area_Manager' : 'Branch_Manager';
@@ -24,7 +31,8 @@ class ManagerAssignmentController extends Controller
 
     public function dataTable(Request $request)
     {
-        $query = ManagerAssignment::with(['manager', 'sisterConcern']);
+        $this->authorizeType($request->input('manager_type', 'Branch_Manager'), 'view');
+        $query = ManagerAssignment::with(['manager', 'sisterConcern'])->where('manager_type', $request->input('manager_type', 'Branch_Manager'));
 
         if ($request->status != '') {
             $query->where('status', $request->status);
@@ -49,7 +57,7 @@ class ManagerAssignmentController extends Controller
                     return '<span class="badge badge-danger">Transferred/Inactive</span>';
             })
             ->addColumn('action', function (ManagerAssignment $assignment) {
-                if ($assignment->status == 1) {
+                if ($assignment->status == 1 && auth()->user()->can(($assignment->manager_type === 'Area_Manager' ? 'area_manager' : 'branch_manager').'_assignment_delete')) {
                     $managerName = $assignment->manager->name ?? 'N/A';
                     $branchName = $assignment->sisterConcern->name ?? 'N/A';
                     return '<button class="btn btn-danger btn-sm btn-release" data-id="'.$assignment->id.'" data-name="'.$managerName.'" data-branch="'.$branchName.'">Release</button>';
@@ -63,6 +71,7 @@ class ManagerAssignmentController extends Controller
     public function create(Request $request)
     {
         $type = $request->get('type', 'Branch_Manager');
+        $this->authorizeType($type, 'create');
         
         // Only show branches that DON'T have an active manager of this type
         // AND exclude Head Office (ID: 1)
@@ -74,8 +83,8 @@ class ManagerAssignmentController extends Controller
             ->whereNotIn('id', $occupiedBranchIds)
             ->get();
 
-        $areaManagers = Employee::areaManagers()->where('status', 1)->get();
-        $branchManagers = Employee::branchManagers()->where('status', 1)->get();
+        $areaManagers = auth()->user()->can('area_manager_assignments') && auth()->user()->can('area_manager_assignment_create') ? Employee::areaManagers()->where('status', 1)->get() : collect();
+        $branchManagers = auth()->user()->can('branch_manager_assignments') && auth()->user()->can('branch_manager_assignment_create') ? Employee::branchManagers()->where('status', 1)->get() : collect();
 
         if ($request->ajax()) {
             return response()->json(['branches' => $branches]);
@@ -86,6 +95,7 @@ class ManagerAssignmentController extends Controller
 
     public function store(Request $request)
     {
+        $this->authorizeType($request->input('manager_type', 'Branch_Manager'), 'create');
         $request->validate([
             'manager_type' => 'required|in:Area_Manager,Branch_Manager',
             'manager_id' => 'required',
@@ -158,6 +168,9 @@ class ManagerAssignmentController extends Controller
             'id' => 'required|exists:manager_assignments,id',
             'unassigned_date' => 'required|date',
         ]);
+
+        $existing = ManagerAssignment::findOrFail($request->id);
+        $this->authorizeType($existing->manager_type, 'delete');
 
         DB::beginTransaction();
         try {

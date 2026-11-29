@@ -22,7 +22,7 @@ class ContactController extends Controller{
             ->addIndexColumn()
             ->addColumn('action', function(Contact $contact) {
                 $btn = '';
-                if(auth()->user()->can('contact_edit')) {
+                if(auth()->user()->can('ecommerce_contact_edit')) {
                     // $btn = '<a href="'.route('ecom_contact.edit',['contact'=>$contact->id]).'" class="btn btn-info bg-gradient-info btn-sm btn-edit"><i class="fa fa-edit"></i></a>'.'&nbsp;';
                 }
                 return $btn;
@@ -42,7 +42,7 @@ class ContactController extends Controller{
         return view('ecommerce.contact.add',compact('maxSort'));
     }
     public function addPost(Request $request){
-        abort_if(!auth()->user()->can('ecommerce_contact_create'), 403);
+        abort_if(!auth()->user()->can('ecommerce_contact_edit'), 403);
         $request->validate([
             'type' => 'required',
             'image' => 'required|file',

@@ -18,6 +18,7 @@
     </div>
 </div>
 
+@if(auth()->user()->can('branch_management_reports') && auth()->user()->can('branch_report'))
 <!-- Today's P&L Summary Cards -->
 <div class="row mb-3">
     <div class="col-12">
@@ -28,6 +29,7 @@
 </div>
 
 <div class="row">
+    @can('all_branch_permission')
     <!-- All Branches P&L Card -->
     <div class="col-lg-4 col-md-4 col-sm-6 mb-4">
         <div class="premium-card h-100 {{ $allBranchesProfit >= 0 ? 'border-top-success' : 'border-top-danger' }}">
@@ -43,7 +45,7 @@
                     {{ number_format(abs($allBranchesProfit), 2) }} <small class="text-muted" style="font-size: 14px;">Tk</small>
                 </h3>
             </div>
-            <a href="{{ route('branch_report.daily_income_statement', ['search' => '1', 'sister_concern' => '', 'start_date' => date('d-m-Y', strtotime($today)), 'end_date' => date('d-m-Y', strtotime($today))]) }}" target="_blank" class="premium-footer d-flex justify-content-between align-items-center">
+            <a href="{{ route('branch_report.daily_income_statement', ['search' => '1', 'report_branch_id' => 'all', 'start_date' => date('d-m-Y', strtotime($today)), 'end_date' => date('d-m-Y', strtotime($today))]) }}" target="_blank" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Full Report</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
@@ -51,6 +53,7 @@
     </div>
 
     <!-- Individual Branches P&L Cards -->
+    @endcan
     @foreach($branchProfits as $bp)
     <div class="col-lg-4 col-md-4 col-sm-6 mb-4">
         <div class="premium-card h-100 {{ $bp['profit'] >= 0 ? 'border-top-success' : 'border-top-danger' }}">
@@ -66,7 +69,7 @@
                     {{ number_format(abs($bp['profit']), 2) }} <small class="text-muted" style="font-size: 14px;">Tk</small>
                 </h3>
             </div>
-            <a href="{{ route('branch_report.daily_income_statement', ['search' => '1', 'sister_concern' => $bp['branch']->id, 'start_date' => date('d-m-Y', strtotime($today)), 'end_date' => date('d-m-Y', strtotime($today))]) }}" target="_blank" class="premium-footer d-flex justify-content-between align-items-center">
+            <a href="{{ route('branch_report.daily_income_statement', ['search' => '1', 'report_branch_id' => $bp['branch']->id, 'start_date' => date('d-m-Y', strtotime($today)), 'end_date' => date('d-m-Y', strtotime($today))]) }}" target="_blank" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Full Report</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
@@ -74,6 +77,7 @@
     </div>
     @endforeach
 </div>
+@endif
 
 <!-- Key Metrics Cards -->
 <div class="row">
@@ -91,10 +95,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('sister-concerns.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('branch_view')
+<a href="{{ route('sister-concerns.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View All Branches</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
     
@@ -112,14 +118,17 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('sister-concerns.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('branch_view')
+<a href="{{ route('sister-concerns.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>Manage Branches</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
 </div>
 
+@can('branch_view')
 <!-- Recent Activity / Branches -->
 <div class="row">
     <div class="col-12">
@@ -127,7 +136,9 @@
             <div class="card-header bg-white border-0 py-3">
                 <h3 class="card-title font-weight-bold m-0" style="color: #1e293b; font-family: 'Outfit', sans-serif;"><i class="fas fa-history mr-2" style="color: #ec4899;"></i> Recently Added Branches</h3>
                 <div class="card-tools">
-                    <a href="{{ route('sister-concerns.index') }}" class="btn btn-sm btn-light border" style="border-radius: 8px;">View All</a>
+                    @can('branch_view')
+<a href="{{ route('sister-concerns.index') }}" class="btn btn-sm btn-light border" style="border-radius: 8px;">View All</a>
+@endcan
                 </div>
             </div>
             <div class="table-responsive">
@@ -171,4 +182,5 @@
         </div>
     </div>
 </div>
+@endcan
 @endsection

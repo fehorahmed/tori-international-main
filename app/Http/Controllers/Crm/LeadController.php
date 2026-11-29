@@ -81,7 +81,7 @@ class LeadController extends Controller
                 if (auth()->user()->hasPermissionTo('lead_entry_delete')) {
                     $btn .= ' <a role="button" data-id="' . $lead->id . '" class="btn btn-danger bg-gradient-danger btn-sm btn-delete"><i class="fa fa-trash"></i></a>';
                 }
-                if ($lead->is_converted == 0) {
+                if ($lead->is_converted == 0 && auth()->user()->can('lead_entry_promoted_to_prospect')) {
                     $btn .= ' <a role="button" data-id="' . $lead->id . '" class="btn btn-primary bg-gradient-primary btn-sm btn-convert"><i class="fa fa-exchange-alt"></i> Convert</a>';
                 }
                 return dropdownMenuContainer($btn);

@@ -11,12 +11,16 @@
                         <i class="fa fa-hand-holding-usd mr-2"></i> Employee Advances Summary
                     </h5>
                     <div class="card-tools">
-                        <a href="{{ route('employee-advances.create') }}" class="btn btn-sm btn-success">
+                        @can('employee_advance_create')
+<a href="{{ route('employee-advances.create') }}" class="btn btn-sm btn-success">
                             <i class="fa fa-plus"></i> New Advance
                         </a>
-                        <a href="{{ route('employee-advances.requests') }}" class="btn btn-sm btn-info ml-2">
+@endcan
+                        @can('employee_advances')
+<a href="{{ route('employee-advances.requests') }}" class="btn btn-sm btn-info ml-2">
                             <i class="fa fa-paper-plane"></i> View Requests
                         </a>
+@endcan
                     </div>
                 </div>
                 <div class="card-body">

@@ -1,3 +1,4 @@
+@can('company_loan')
 @php
     $currentRoute = Route::currentRouteName();
 @endphp
@@ -27,6 +28,7 @@
 </li>
 @endcan
 
+@can('company_loan_reports')
 @if(auth()->user()->can('company_loan_report_statement') || auth()->user()->can('company_loan_report_receivable') || auth()->user()->can('company_loan_report_payable') || auth()->user()->can('company_loan_report_due_installments'))
 <li class="nav-header text-uppercase font-weight-bold text-muted" style="font-size: 0.7rem; padding-left: 10px; margin-top: 15px;">
     Loan Reports
@@ -75,4 +77,8 @@
         <p>Due Installments</p>
     </a>
 </li>
+@endcan
+
+@endcan
+
 @endcan

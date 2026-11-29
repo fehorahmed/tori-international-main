@@ -4,6 +4,7 @@ use App\Http\Controllers\Monitoring\LocationController;
 use App\Http\Controllers\Monitoring\DashboardController;
 use Illuminate\Support\Facades\Route;
 
+Route::middleware('permission:monitoring')->group(function () {
 // Dashboard
 Route::get('tracking/dashboard', [DashboardController::class, 'index'])->name('tracking.dashboard');
 
@@ -20,7 +21,8 @@ Route::middleware('permission:location_history')->group(function () {
     Route::get('tracking/user-history/{userId}/{date}', [LocationController::class, 'userLocationHistory'])->name('tracking.user_history');
 });
 
+});
+
 // User Location Updates (No special permission needed, just auth)
-Route::get('tracking/update-location', [LocationController::class, 'updateLocationGet']);
 Route::post('tracking/update-location', [LocationController::class, 'updateLocation'])->name('tracking.update_location');
 Route::post('tracking/set-offline', [LocationController::class, 'setOffline'])->name('tracking.set_offline');

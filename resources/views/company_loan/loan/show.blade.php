@@ -8,10 +8,14 @@
                     <h3 class="card-title">Loan Summary</h3>
                     <div class="card-tools">
                         @if($loan->status == 1 && $loan->borrower_concern_id == auth()->user()->activeConcernId())
-                            <a href="{{ route('company_loan.edit', ['loan' => $loan->id]) }}" class="btn btn-info btn-sm"><i class="fa fa-edit"></i> Edit</a>
+                            @can('company_loan_edit')
+<a href="{{ route('company_loan.edit', ['loan' => $loan->id]) }}" class="btn btn-info btn-sm"><i class="fa fa-edit"></i> Edit</a>
+@endcan
                         @endif
                         @if($loan->status == 1 && $loan->lender_concern_id == auth()->user()->activeConcernId())
-                            <a href="{{ route('company_loan.approval_page', ['loan' => $loan->id]) }}" class="btn btn-success btn-sm"><i class="fa fa-check-circle"></i> Approve</a>
+                            @can('company_loan_approve')
+<a href="{{ route('company_loan.approval_page', ['loan' => $loan->id]) }}" class="btn btn-success btn-sm"><i class="fa fa-check-circle"></i> Approve</a>
+@endcan
                         @endif
                     </div>
                 </div>
@@ -101,12 +105,14 @@
                                     </td>
                                     <td>
                                         @if($installment->status == 1 && $loan->borrower_concern_id == auth()->user()->activeConcernId())
-                                            <button type="button" class="btn btn-primary btn-sm btn-pay" 
-                                                data-id="{{ $installment->id }}" 
+                                            @can('company_loan_payment')
+<button type="button" class="btn btn-primary btn-sm btn-pay"
+                                                data-id="{{ $installment->id }}"
                                                 data-no="{{ $installment->installment_no }}"
                                                 data-amount="{{ number_format($installment->total_amount, 2) }}">
                                                 Pay
                                             </button>
+@endcan
                                         @endif
                                     </td>
                                 </tr>
@@ -123,6 +129,7 @@
         </div>
     </div>
 
+@can('company_loan_payment')
     <!-- Payment Modal -->
     <div class="modal fade" id="paymentModal">
         <div class="modal-dialog">
@@ -162,6 +169,7 @@
             </div>
         </div>
     </div>
+@endcan
 @endsection
 
 @section('script')
@@ -178,21 +186,21 @@
                 var id = $(this).data('id');
                 var no = $(this).data('no');
                 var amount = $(this).data('amount');
-                
+
                 $('#modalInstallmentNo').text(no);
                 $('#modalAmount').val(amount);
-                
+
                 var url = "{{ route('company_loan.pay_installment', ['installment' => ':id']) }}";
                 url = url.replace(':id', id);
                 $('#paymentForm').attr('action', url);
-                
+
                 $('#paymentModal').modal('show');
             });
 
             $('#paymentForm').on('submit', function(e) {
                 e.preventDefault();
                 var form = this;
-                
+
                 Swal.fire({
                     title: 'Are you sure?',
                     text: "You are about to confirm this payment!",

@@ -98,7 +98,7 @@ class StockTransferController extends Controller
                     return '<span class="badge badge-warning"><i class="fa fa-truck"></i> Dispatched / In Transit</span>';
                 } elseif ($transfer->status == 3) {
                     return '<span class="badge badge-info"><i class="fa fa-hourglass-half"></i> Partially Received</span>';
-                } elseif ($transfer->status == 4) {
+                } elseif ($transfer->status == 4 && auth()->user()->can('stock_transfer') && auth()->user()->can('stock_transfer_create')) {
                     return '<span class="badge badge-success"><i class="fa fa-check-circle"></i> Fully Received</span>';
                 }
                 return '<span class="badge badge-secondary">Pending</span>';
@@ -182,7 +182,7 @@ class StockTransferController extends Controller
                 $btn .= ' <a href="' . route('stock-transfers.details', ['stock_transfer' => $transfer->id]) . '" class="btn btn-info btn-sm"><i class="fa fa-eye"></i></a>';
                 
                 // Add Return Stock button if fully received
-                if ($transfer->status == 4) {
+                if ($transfer->status == 4 && auth()->user()->can('stock_transfer') && auth()->user()->can('stock_transfer_create')) {
                     $btn .= ' <a href="' . route('stock-transfers.manual_return', ['stock_transfer' => $transfer->id]) . '" class="btn btn-warning btn-sm"><i class="fa fa-undo"></i> Return Stock</a>';
                 }
                 
@@ -290,7 +290,7 @@ class StockTransferController extends Controller
             ->addColumn('parent_order', fn(StockTransfer $t) => $t->parentTransfer->order_no ?? 'â€”')
             ->addColumn('items_count', fn(StockTransfer $t) => $t->stockTransferItems->count() . ' item(s)')
             ->addColumn('status_label', function (StockTransfer $t) {
-                if ($t->status == 1) {
+                if ($t->status == 1 && auth()->user()->can('stock_transfer_edit')) {
                     return '<span class="badge badge-warning">Pending Dispatch</span>';
                 } elseif ($t->status == 2) {
                     return '<span class="badge badge-primary">Dispatched / In Transit</span>';
@@ -301,7 +301,7 @@ class StockTransferController extends Controller
             })
             ->addColumn('action', function (StockTransfer $t) {
                 $btn = '';
-                if ($t->status == 1) {
+                if ($t->status == 1 && auth()->user()->can('stock_transfer_edit')) {
                     $btn .= '<form action="' . route('stock-transfers.dispatch', ['stock_transfer' => $t->id]) . '" method="post" class="d-inline dispatch-return-form">';
                     $btn .= csrf_field();
                     $btn .= '<button type="submit" class="btn btn-primary btn-sm btn-dispatch-return mr-1"><i class="fa fa-truck"></i> Dispatch</button>';

@@ -180,7 +180,7 @@ class LocationController extends Controller
 
         $request->validate($rules);
 
-        $data = $request->except('_token');
+        $data = $request->only(array_keys($rules));
         if ($type === 'roads') {
             $data['sister_concern_id'] = auth()->user()->activeConcernId();
         }
@@ -194,7 +194,7 @@ class LocationController extends Controller
         $config = $this->getModelConfig($type);
         if (!$config) abort(404);
 
-        $item = $config['model']::findOrFail($id);
+        $item = $config['model']::when($type === 'roads', fn ($q) => $q->where('sister_concern_id', auth()->user()->activeConcernId()))->findOrFail($id);
         
         $parentsData = [];
         foreach ($config['parents'] as $parent) {
@@ -209,7 +209,7 @@ class LocationController extends Controller
         $config = $this->getModelConfig($type);
         if (!$config) abort(404);
 
-        $item = $config['model']::findOrFail($id);
+        $item = $config['model']::when($type === 'roads', fn ($q) => $q->where('sister_concern_id', auth()->user()->activeConcernId()))->findOrFail($id);
         
         $rules = [
             'name' => 'required|string|max:255',
@@ -233,7 +233,7 @@ class LocationController extends Controller
 
         $request->validate($rules);
 
-        $data = $request->except('_token', '_method');
+        $data = $request->only(array_keys($rules));
         $item->update($data);
 
         return redirect()->route('locations.index', $type)->with('success', $config['title'] . ' Updated Successfully!');
@@ -244,7 +244,7 @@ class LocationController extends Controller
         $config = $this->getModelConfig($type);
         if (!$config) abort(404);
 
-        $item = $config['model']::findOrFail($id);
+        $item = $config['model']::when($type === 'roads', fn ($q) => $q->where('sister_concern_id', auth()->user()->activeConcernId()))->findOrFail($id);
         $item->delete();
 
         return redirect()->back()->with('success', $config['title'] . ' Deleted Successfully!');

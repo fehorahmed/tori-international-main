@@ -11,9 +11,11 @@
                         <i class="fa fa-list mr-2"></i> Employee Advances
                     </h5>
                     <div class="card-tools">
-                        <a href="{{ route('employee-advances.create') }}" class="btn btn-sm btn-success">
+                        @can('employee_advance_create')
+<a href="{{ route('employee-advances.create') }}" class="btn btn-sm btn-success">
                             <i class="fa fa-plus"></i> New Advance
                         </a>
+@endcan
                     </div>
                 </div>
                 <div class="card-body">
@@ -71,6 +73,7 @@
     </div>
 </div>
 
+@can('employee_advance_approve')
 <!-- Approve Modal -->
 <div class="modal fade" id="approveModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog" role="document">
@@ -101,6 +104,7 @@
         </div>
     </div>
 </div>
+@endcan
 @endsection
 
 @section('script')

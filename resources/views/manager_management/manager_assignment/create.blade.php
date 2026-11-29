@@ -15,8 +15,12 @@
                             <div class="col-sm-10">
                                 <select name="manager_type" id="manager_type" class="form-control select2">
                                     <option value="">Select Type</option>
-                                    <option value="Area_Manager" {{ old('manager_type') == 'Area_Manager' ? 'selected' : '' }}>Area Manager</option>
-                                    <option value="Branch_Manager" {{ old('manager_type') == 'Branch_Manager' ? 'selected' : '' }}>Branch Manager</option>
+                                    @if(auth()->user()->can('area_manager_assignments') && auth()->user()->can('area_manager_assignment_create'))
+<option value="Area_Manager" {{ old('manager_type') == 'Area_Manager' ? 'selected' : '' }}>Area Manager</option>
+@endif
+                                    @if(auth()->user()->can('branch_manager_assignments') && auth()->user()->can('branch_manager_assignment_create'))
+<option value="Branch_Manager" {{ old('manager_type') == 'Branch_Manager' ? 'selected' : '' }}>Branch Manager</option>
+@endif
                                 </select>
                                 @error('manager_type')
                                 <span class="help-block text-danger">{{ $message }}</span>

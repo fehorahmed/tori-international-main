@@ -19,12 +19,12 @@ class DashboardController extends Controller
         $totalLeads = Lead::where('sister_concern_id', $activeConcernId)->count();
         $todaysLeads = Lead::where('sister_concern_id', $activeConcernId)->whereDate('date', now()->toDateString())->count();
         
-        $recentLeads = Lead::where('sister_concern_id', $activeConcernId)
+        $recentLeads = auth()->user()->can('lead_entry') ? Lead::where('sister_concern_id', $activeConcernId)
             ->whereDate('date', auth()->user()->business_date)
             ->with(['crmClient'])
             ->orderBy('created_at', 'desc')
             ->take(5)
-            ->get();
+            ->get() : collect();
 
         return view('crm.dashboard', compact(
             'totalLeads', 

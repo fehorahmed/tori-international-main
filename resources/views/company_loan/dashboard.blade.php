@@ -36,7 +36,8 @@
                     </div>
                 </div>
             </div>
-            @can('company_loan_report_receivable')
+            @can('company_loan_reports')
+@can('company_loan_report_receivable')
             <a href="{{ route('company_loan.reports.receivable_summary') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Receivables</span>
                 <i class="fas fa-arrow-right"></i>
@@ -46,6 +47,7 @@
                 <span>Receivables Overview</span>
             </div>
             @endcan
+@endcan
         </div>
     </div>
 
@@ -64,7 +66,8 @@
                     </div>
                 </div>
             </div>
-            @can('company_loan_report_payable')
+            @can('company_loan_reports')
+@can('company_loan_report_payable')
             <a href="{{ route('company_loan.reports.payable_summary') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Payables</span>
                 <i class="fas fa-arrow-right"></i>
@@ -74,6 +77,7 @@
                 <span>Payables Overview</span>
             </div>
             @endcan
+@endcan
         </div>
     </div>
 

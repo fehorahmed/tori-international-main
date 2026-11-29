@@ -11,7 +11,9 @@
                     <i class="fa fa-layer-group mr-2"></i>Group Information
                 </h3>
                 <div class="card-tools">
+                    @can('shomriddhi_advance_group_edit')
                     <a href="{{ route('shomriddhi-advance.groups.edit', $group->id) }}" class="btn btn-info btn-sm bg-gradient-info"><i class="fa fa-edit"></i> Edit Group</a>
+                    @endcan
                 </div>
             </div>
             <div class="card-body">

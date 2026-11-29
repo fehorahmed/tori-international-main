@@ -20,20 +20,24 @@
 
     <!-- Employee Advance -->
     <li class="nav-item">
-        <a href="{{ route('employee-advances.index') }}"
+        @can('employee_advances')
+<a href="{{ route('employee-advances.index') }}"
            class="nav-link {{ in_array($currentRoute, ['employee-advances.index']) ? 'active' : '' }}">
             <i class="nav-icon fas fa-hand-holding-usd"></i>
             <p>Employee Advance</p>
         </a>
+@endcan
     </li>
     
     <!-- Advance Requests -->
     <li class="nav-item">
-        <a href="{{ route('employee-advances.requests') }}"
+        @can('employee_advances')
+<a href="{{ route('employee-advances.requests') }}"
            class="nav-link {{ in_array($currentRoute, ['employee-advances.requests', 'employee-advances.create']) ? 'active' : '' }}">
             <i class="nav-icon fas fa-paper-plane"></i>
             <p>Advance Requests</p>
         </a>
+@endcan
     </li>
 
     <li class="nav-header text-uppercase font-weight-bold text-muted" style="font-size: 0.7rem; padding-left: 10px; margin-top: 10px;">
@@ -42,11 +46,13 @@
 
     <!-- Salary Structures -->
     <li class="nav-item">
-        <a href="{{ route('salary-structures.index') }}"
+        @can('salary_structures')
+<a href="{{ route('salary-structures.index') }}"
            class="nav-link {{ in_array($currentRoute, ['salary-structures.index', 'salary-structures.create', 'salary-structures.edit']) ? 'active' : '' }}">
             <i class="nav-icon fas fa-sitemap"></i>
             <p>Salary Structures</p>
         </a>
+@endcan
     </li>
 
     <!-- Category 1: Salary Operations -->
@@ -95,11 +101,13 @@
         
         <!-- 4. Employee Advance Report -->
         <li class="nav-item">
-            <a href="{{ route('report.employee-advance') }}"
+            @can('employee_advances')
+<a href="{{ route('report.employee-advance') }}"
                class="nav-link {{ $currentRoute == 'report.employee-advance' ? 'active' : '' }}">
                 <i class="nav-icon fas fa-list-alt"></i>
                 <p>Employee Advance</p>
             </a>
+@endcan
         </li>
     @endif
 @endif

@@ -36,10 +36,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('returns-management.sales-returns.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('sales_return')
+<a href="{{ route('returns-management.sales-returns.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Details</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
     
@@ -58,10 +60,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('returns-management.purchase-returns.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('purchase_return')
+<a href="{{ route('returns-management.purchase-returns.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Details</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
 
@@ -80,10 +84,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('returns-management.sales-returns.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('sales_return')
+<a href="{{ route('returns-management.sales-returns.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Pending</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
 
@@ -102,15 +108,18 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('returns-management.purchase-returns.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('purchase_return')
+<a href="{{ route('returns-management.purchase-returns.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Pending</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
 </div>
 
 <div class="row">
+    @can('sales_return')
     <!-- Recent Customer Returns -->
     <div class="col-md-6 mb-4">
         <div class="card shadow-sm border-0 h-100" style="border-radius: 12px; overflow: hidden;">
@@ -163,11 +172,15 @@
                 </div>
             </div>
             <div class="card-footer bg-white text-right border-top border-light py-3">
-                <a href="{{ route('returns-management.sales-returns.index') }}" class="btn btn-sm btn-outline-primary rounded-pill px-4 font-weight-bold">View All</a>
+                @can('sales_return')
+<a href="{{ route('returns-management.sales-returns.index') }}" class="btn btn-sm btn-outline-primary rounded-pill px-4 font-weight-bold">View All</a>
+@endcan
             </div>
         </div>
     </div>
+    @endcan
     
+    @can('purchase_return')
     <!-- Recent Supplier Returns -->
     <div class="col-md-6 mb-4">
         <div class="card shadow-sm border-0 h-100" style="border-radius: 12px; overflow: hidden;">
@@ -220,9 +233,12 @@
                 </div>
             </div>
             <div class="card-footer bg-white text-right border-top border-light py-3">
-                <a href="{{ route('returns-management.purchase-returns.index') }}" class="btn btn-sm btn-outline-primary rounded-pill px-4 font-weight-bold">View All</a>
+                @can('purchase_return')
+<a href="{{ route('returns-management.purchase-returns.index') }}" class="btn btn-sm btn-outline-primary rounded-pill px-4 font-weight-bold">View All</a>
+@endcan
             </div>
         </div>
     </div>
+    @endcan
 </div>
 @endsection

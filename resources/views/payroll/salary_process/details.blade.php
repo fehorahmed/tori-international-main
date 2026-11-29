@@ -52,6 +52,7 @@
                 </div>
                 <!-- /.card-header -->
                 <div class="card-body">
+                    @can('salary_process_item_edit')
                     <form id="disburse-form">
                         <div class="row mb-4 p-3 bg-light rounded border">
                             <div class="col-md-12">
@@ -90,6 +91,7 @@
                             </div>
                         </div>
                     </form>
+                    @endcan
 
                     <div class="table-responsive">
                         <table id="table" class="table table-bordered">

@@ -1,3 +1,4 @@
+@can('user_management')
 <li class="nav-header text-uppercase font-weight-bold text-muted" style="font-size: 0.75rem;">Access Management</li>
 <li class="nav-item">
     <a href="{{ route('user_management.dashboard') }}" class="nav-link {{ Route::currentRouteName() == 'user_management.dashboard' ? 'active' : '' }}">
@@ -23,7 +24,7 @@
     </li>
 @endcan
 
-@can('users')
+@if(auth()->user()->can('user_management_reports') && auth()->user()->can('users_report'))
     <li class="nav-header text-uppercase font-weight-bold text-muted" style="font-size: 0.7rem; padding-top: 10px;">User Reports</li>
 
     <li class="nav-item">
@@ -32,4 +33,6 @@
             <p>Users Report</p>
         </a>
     </li>
+@endif
+
 @endcan

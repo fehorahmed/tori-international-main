@@ -10,19 +10,19 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['permission:manager_management'])->group(function () {
     Route::get('managers-dashboard', [DashboardController::class, 'index'])->name('manager_management.dashboard');
 
-    Route::resource('area-manager', AreaManagerController::class)->only(['index', 'show'])->middleware('permission:area_manager');
+    Route::resource('area-manager', AreaManagerController::class)->only(['index', 'show'])->middleware('permission:area_manager')->middlewareFor('show','permission:area_manager_view');
     Route::get('area-manager-datatable', [AreaManagerController::class, 'dataTable'])->name('area-manager.datatable')->middleware('permission:area_manager');
 
-    Route::resource('branch-manager', BranchManagerController::class)->only(['index', 'show'])->middleware('permission:branch_manager');
+    Route::resource('branch-manager', BranchManagerController::class)->only(['index', 'show'])->middleware('permission:branch_manager')->middlewareFor('show','permission:branch_manager_view');
     Route::get('branch-manager-datatable', [BranchManagerController::class, 'dataTable'])->name('branch-manager.datatable')->middleware('permission:branch_manager');
 
-    Route::get('area-manager-assignments', [ManagerAssignmentController::class, 'index'])->name('area-manager-assignments.index')->middleware('permission:area_manager_assignments');
-    Route::get('branch-manager-assignments', [ManagerAssignmentController::class, 'index'])->name('branch-manager-assignments.index')->middleware('permission:branch_manager_assignments');
+    Route::get('area-manager-assignments', [ManagerAssignmentController::class, 'index'])->name('area-manager-assignments.index')->middleware(['permission:area_manager_assignments','permission:area_manager_assignment_view']);
+    Route::get('branch-manager-assignments', [ManagerAssignmentController::class, 'index'])->name('branch-manager-assignments.index')->middleware(['permission:branch_manager_assignments','permission:branch_manager_assignment_view']);
 
-    Route::get('manager-assignments-datatable', [ManagerAssignmentController::class, 'dataTable'])->name('manager-assignments.datatable');
-    Route::get('manager-assignments/create', [ManagerAssignmentController::class, 'create'])->name('manager-assignments.create');
-    Route::post('manager-assignments', [ManagerAssignmentController::class, 'store'])->name('manager-assignments.store');
-    Route::post('manager-assignments/release', [ManagerAssignmentController::class, 'release'])->name('manager-assignments.release');
+    Route::get('manager-assignments-datatable', [ManagerAssignmentController::class, 'dataTable'])->name('manager-assignments.datatable')->middleware('permission:area_manager_assignment_view|branch_manager_assignment_view');
+    Route::get('manager-assignments/create', [ManagerAssignmentController::class, 'create'])->name('manager-assignments.create')->middleware('permission:area_manager_assignment_create|branch_manager_assignment_create');
+    Route::post('manager-assignments', [ManagerAssignmentController::class, 'store'])->name('manager-assignments.store')->middleware('permission:area_manager_assignment_create|branch_manager_assignment_create');
+    Route::post('manager-assignments/release', [ManagerAssignmentController::class, 'release'])->name('manager-assignments.release')->middleware('permission:area_manager_assignment_delete|branch_manager_assignment_delete');
 
     // Manager Reports
     Route::middleware('permission:manager_management_reports')->group(function () {

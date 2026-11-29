@@ -24,29 +24,35 @@
 @endif
 
 @if(auth()->user()->can('shomriddhi_loan_collections'))
+@can('shomriddhi_loan_collection_create')
 <li class="nav-item">
     <a href="{{ route('shomriddhi-loan.collections.create') }}" class="nav-link {{ $currentRoute == 'shomriddhi-loan.collections.create' ? 'active' : '' }}">
         <i class="nav-icon fas fa-hand-holding-usd"></i>
         <p>Collect Installment</p>
     </a>
 </li>
+@endcan
 
+@can('shomriddhi_loan_collection_history')
 <li class="nav-item">
     <a href="{{ route('shomriddhi-loan.collections.index') }}" class="nav-link {{ in_array($currentRoute, ['shomriddhi-loan.collections.index', 'shomriddhi-loan.collections.show']) ? 'active' : '' }}">
         <i class="nav-icon fas fa-history"></i>
         <p>Collection History</p>
     </a>
 </li>
+@endcan
 @endif
 
 @if(auth()->user()->can('product_loans'))
 <li class="nav-header text-uppercase font-weight-bold text-muted mt-2" style="font-size: 0.75rem;">Product Loan (EMI)</li>
+@can('product_loans_create')
 <li class="nav-item">
     <a href="{{ route('shomriddhi-loan.product-loans.create') }}" class="nav-link {{ $currentRoute == 'shomriddhi-loan.product-loans.create' ? 'active' : '' }}">
         <i class="nav-icon fas fa-cart-plus"></i>
         <p>New Product Loan</p>
     </a>
 </li>
+@endcan
 <li class="nav-item">
     <a href="{{ route('shomriddhi-loan.product-loans.index') }}" class="nav-link {{ in_array($currentRoute, ['shomriddhi-loan.product-loans.index', 'shomriddhi-loan.product-loans.edit', 'shomriddhi-loan.product-loans.show']) ? 'active' : '' }}">
         <i class="nav-icon fas fa-list"></i>
@@ -69,25 +75,31 @@
     Reports
 </li>
 
+@can('shomriddhi_loan_ledger_report')
 <li class="nav-item">
     <a href="{{ route('shomriddhi-loan.reports.loan_ledger') }}" class="nav-link {{ $currentRoute == 'shomriddhi-loan.reports.loan_ledger' ? 'active' : '' }}">
         <i class="nav-icon fas fa-book"></i>
         <p>Loan Ledger</p>
     </a>
 </li>
+@endcan
 
+@can('shomriddhi_loan_collection_summary_report')
 <li class="nav-item">
     <a href="{{ route('shomriddhi-loan.reports.collection_summary') }}" class="nav-link {{ $currentRoute == 'shomriddhi-loan.reports.collection_summary' ? 'active' : '' }}">
         <i class="nav-icon fas fa-chart-bar"></i>
         <p>Collection Summary</p>
     </a>
 </li>
+@endcan
 
+@can('shomriddhi_loan_overdue_report')
 <li class="nav-item">
     <a href="{{ route('shomriddhi-loan.reports.overdue_installments') }}" class="nav-link {{ $currentRoute == 'shomriddhi-loan.reports.overdue_installments' ? 'active' : '' }}">
         <i class="nav-icon fas fa-exclamation-triangle"></i>
         <p>Overdue Installments</p>
     </a>
 </li>
+@endcan
 @endif
 @endif

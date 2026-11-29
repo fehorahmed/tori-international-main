@@ -18,7 +18,7 @@ class DashboardController extends Controller
         $activeUsers = User::where('status', 1)->where('sister_concern_id', auth()->user()->activeConcernId())->count();
         $totalRoles = Role::count();
         
-        $recentUsers = User::where('sister_concern_id', auth()->user()->activeConcernId())->orderBy('created_at', 'desc')->take(5)->get();
+        $recentUsers = auth()->user()->can('users') ? User::where('sister_concern_id', auth()->user()->activeConcernId())->orderBy('created_at', 'desc')->take(5)->get() : collect();
 
         return view('user_management.dashboard', compact('totalUsers', 'activeUsers', 'totalRoles', 'recentUsers'));
     }

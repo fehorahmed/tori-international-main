@@ -1,3 +1,4 @@
+@can('branch_management')
 <li class="nav-header text-uppercase font-weight-bold text-muted" style="font-size: 0.75rem;">Branches Workspace</li>
 <li class="nav-item">
     <a href="{{ route('branch_management.dashboard') }}" class="nav-link {{ Route::currentRouteName() == 'branch_management.dashboard' ? 'active' : '' }}">
@@ -13,7 +14,7 @@
             </a>
         </li>
     @endif
-    @if(auth()->user()->can('branch_report'))
+    @if(auth()->user()->can('branch_management_reports') && auth()->user()->can('branch_report'))
         <li class="nav-header text-uppercase font-weight-bold text-muted" style="font-size: 0.7rem; padding-top: 10px;">Branch Reports</li>
 
         <li class="nav-item">
@@ -78,3 +79,5 @@
             </a>
         </li>
     @endif
+
+@endcan

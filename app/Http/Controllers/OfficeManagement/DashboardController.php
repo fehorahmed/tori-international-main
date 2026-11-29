@@ -20,7 +20,7 @@ class DashboardController extends Controller
         $totalMeetings = Meeting::count();
         $upcomingMeetings = Meeting::where('meeting_date', '>=', now()->toDateString())->count();
 
-        $recentNotices = Notice::whereDate('created_at', auth()->user()->business_date)->orderBy('created_at', 'desc')->take(5)->get();
+        $recentNotices = auth()->user()->can('notice_management') && auth()->user()->can('notice_view') ? Notice::whereDate('created_at', auth()->user()->business_date)->orderBy('created_at', 'desc')->take(5)->get() : collect();
 
         return view('office_management.dashboard', compact(
             'totalNotices', 

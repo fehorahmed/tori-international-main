@@ -34,10 +34,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('leads.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('lead_entry')
+<a href="{{ route('leads.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Leads</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
     
@@ -55,16 +57,19 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('leads.index', ['start_date' => date('d-m-Y'), 'end_date' => date('d-m-Y')]) }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('lead_entry')
+<a href="{{ route('leads.index', ['start_date' => date('d-m-Y'), 'end_date' => date('d-m-Y')]) }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span class="text-danger">Review Today</span>
                 <i class="fas fa-arrow-right text-danger"></i>
             </a>
+@endcan
         </div>
     </div>
     
 
 </div>
 
+@can('lead_entry')
 <!-- Recent Leads -->
 <div class="row">
     <div class="col-12">
@@ -72,7 +77,9 @@
             <div class="card-header bg-white border-0 py-3">
                 <h3 class="card-title font-weight-bold m-0" style="color: #1e293b; font-family: 'Outfit', sans-serif;"><i class="fas fa-history mr-2 text-info"></i> Recent Leads</h3>
                 <div class="card-tools">
-                    <a href="{{ route('leads.index') }}" class="btn btn-sm btn-light border" style="border-radius: 8px;">View All</a>
+                    @can('lead_entry')
+<a href="{{ route('leads.index') }}" class="btn btn-sm btn-light border" style="border-radius: 8px;">View All</a>
+@endcan
                 </div>
             </div>
             <div class="table-responsive">
@@ -106,4 +113,5 @@
         </div>
     </div>
 </div>
+@endcan
 @endsection

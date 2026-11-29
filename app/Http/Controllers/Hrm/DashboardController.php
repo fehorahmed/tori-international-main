@@ -32,12 +32,12 @@ class DashboardController extends Controller
             ->count();
 
         // Recent Employees
-        $recentEmployees = Employee::with(['department', 'designation'])
+        $recentEmployees = auth()->user()->can('employee') ? Employee::with(['department', 'designation'])
             ->where('sister_concern_id', $concernId)
             ->whereDate('created_at', auth()->user()->business_date)
             ->orderBy('id', 'desc')
             ->take(5)
-            ->get();
+            ->get() : collect();
 
         $typeName = 'HRM Dashboard';
 

@@ -21,12 +21,12 @@ class DashboardController extends Controller
             ->whereDate('date', Carbon::today())
             ->count();
             
-        $recentUtilizes = ProductUtilize::where('sister_concern_id', $concernId)
+        $recentUtilizes = auth()->user()->can('product_utilize_list') ? ProductUtilize::where('sister_concern_id', $concernId)
             ->whereDate('date', auth()->user()->business_date)
             ->with('user', 'warehouse')
             ->orderBy('id', 'desc')
             ->limit(5)
-            ->get();
+            ->get() : collect();
 
         return view('product_utilize.dashboard', compact(
             'totalUtilize',

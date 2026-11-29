@@ -5,7 +5,7 @@
     <div class="col-12">
         <div class="card card-default">
             <div class="card-header">
-                @if (auth()->user()->can('sales_return'))
+                @if (auth()->user()->can('sales_return_create') && auth()->user()->can('sales_return_approve'))
                 <a href="{{ route('returns-management.sales-returns.create') }}" class="btn btn-info bg-gradient-info btn-sm">Create Sales Return <i class="fa fa-plus"></i></a>
                 @endif
             </div>

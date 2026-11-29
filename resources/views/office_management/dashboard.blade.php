@@ -34,10 +34,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('notices.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('notice_management')
+<a href="{{ route('notices.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View All</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
     
@@ -55,10 +57,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('notices.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('notice_management')
+<a href="{{ route('notices.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span class="text-danger">Review Urgent</span>
                 <i class="fas fa-arrow-right text-danger"></i>
             </a>
+@endcan
         </div>
     </div>
     
@@ -76,10 +80,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('meetings.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('meeting_management')
+<a href="{{ route('meetings.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Summaries</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
 
@@ -97,14 +103,17 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('meetings.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @can('meeting_management')
+<a href="{{ route('meetings.index') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>Review Schedule</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endcan
         </div>
     </div>
 </div>
 
+@if(auth()->user()->can('notice_management') && auth()->user()->can('notice_view'))
 <!-- Recent Activity / Notices -->
 <div class="row">
     <div class="col-12">
@@ -112,7 +121,9 @@
             <div class="card-header bg-white border-0 py-3">
                 <h3 class="card-title font-weight-bold m-0" style="color: #1e293b; font-family: 'Outfit', sans-serif;"><i class="fas fa-history mr-2 text-info"></i> Recent Notices</h3>
                 <div class="card-tools">
-                    <a href="{{ route('notices.index') }}" class="btn btn-sm btn-light border" style="border-radius: 8px;">View All</a>
+                    @can('notice_management')
+<a href="{{ route('notices.index') }}" class="btn btn-sm btn-light border" style="border-radius: 8px;">View All</a>
+@endcan
                 </div>
             </div>
             <div class="table-responsive">
@@ -158,4 +169,5 @@
         </div>
     </div>
 </div>
+@endif
 @endsection

@@ -32,14 +32,15 @@ class SubCategoryController extends Controller
             })
             ->addColumn('action', function(SubCategory $subCategory) {
                 $btn = '';
-                $btn .= '<a href="' . route('sub-category.edit', ['sub_category' => $subCategory->id]) . '" class="btn btn-primary bg-gradient-primary btn-sm btn-edit"><i class="fa fa-edit"></i></a>';
-                $btn .= ' <a role="button" data-id="' . $subCategory->id . '" class="btn btn-danger btn-sm btn-delete"><i class="fa fa-trash"></i></a>';
+                if (auth()->user()->can('product_category_edit')) $btn .= '<a href="' . route('sub-category.edit', ['sub_category' => $subCategory->id]) . '" class="btn btn-primary bg-gradient-primary btn-sm btn-edit"><i class="fa fa-edit"></i></a>';
+                if (auth()->user()->can('product_category_delete')) $btn .= ' <a role="button" data-id="' . $subCategory->id . '" class="btn btn-danger btn-sm btn-delete"><i class="fa fa-trash"></i></a>';
                 return dropdownMenuContainer($btn);
             })
             ->addColumn('status', function (SubCategory $subCategory) {
                 $route = route('sub-category.toggle_status', $subCategory->id);
                 $badgeClass = $subCategory->status ? 'badge-success' : 'badge-danger';
                 $label = $subCategory->status ? 'Active' : 'Inactive';
+                if (!auth()->user()->can('product_category_edit')) return '<span class="badge ' . $badgeClass . '">' . $label . '</span>';
                 return '<a href="' . $route . '" class="badge ' . $badgeClass . '">' . $label . '</a>';
             })
             ->rawColumns(['action','status'])

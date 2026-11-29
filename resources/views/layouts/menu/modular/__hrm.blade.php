@@ -112,6 +112,15 @@
         </li>
     @endif
 
+    @can('employee_movement')
+    <li class="nav-item">
+        <a href="{{ route('employee-movements.index') }}" class="nav-link {{ request()->routeIs('employee-movements.*') ? 'active' : '' }}">
+            <i class="nav-icon fas fa-route"></i>
+            <p>Employee Movement</p>
+        </a>
+    </li>
+    @endcan
+
     <!-- 9. Employee Attendance -->
     @can('employee_attendance')
     <li class="nav-item">
@@ -210,6 +219,8 @@
                     <p>Attendance Summary</p>
                 </a>
             </li>
+
+        @endif
             @can('attendance_reminder')
                 <li class="nav-item">
                     <a href="{{ route('report.attendance-reminder') }}" 
@@ -219,7 +230,6 @@
                     </a>
                 </li>
             @endcan
-        @endif
 
 
 

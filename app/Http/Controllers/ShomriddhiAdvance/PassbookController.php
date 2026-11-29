@@ -73,9 +73,11 @@ class PassbookController extends Controller
                 if ($passbook->status == 'Active') {
                     $blankUrl = route('shomriddhi-advance.accounts.blank_passbook', $passbook->shomriddhi_account_id);
                     
+                    if (auth()->user()->can('shomriddhi_advance_passbook_print'))
                     $btn .= '<a href="' . $blankUrl . '" target="_blank" class="btn btn-sm btn-info" title="Print Passbook"><i class="fas fa-print"></i> Print Passbook</a> ';
                     
                     $statusUrl = route('shomriddhi-advance.passbooks.update_status', $passbook->id);
+                    if (auth()->user()->can('shomriddhi_advance_passbook_edit'))
                     $btn .= '<button type="button" class="btn btn-sm btn-warning change-status-btn" data-url="'.$statusUrl.'" title="Change Status"><i class="fas fa-sync"></i> Void/Replace</button>';
                 }
                 return $btn;

@@ -65,6 +65,7 @@ class EmployeeMovementController extends Controller
     }
     public function create()
     {
+        abort_unless(auth()->user()->can('employee_movement_create'), 403);
         try {
             if (!auth()->user()->hasPermissionTo('employee_movement_create')) {
                 abort(403, 'Unauthorized');
@@ -83,7 +84,7 @@ class EmployeeMovementController extends Controller
             abort(403, 'Unauthorized');
         }
         $validatedData = $request->validate([
-            'employee' => 'required|exists:employees,id',
+            'employee' => ['required', \Illuminate\Validation\Rule::exists('employees', 'id')->where('sister_concern_id', auth()->user()->activeConcernId())],
             'from_location' => 'required|max:255',
             'to_location' => 'required|max:255',
             'start_date' => 'required|date',
@@ -108,6 +109,7 @@ class EmployeeMovementController extends Controller
 
     public function edit(EmployeeMovement $employee_movement)
     {
+        abort_unless(auth()->user()->can('employee_movement_edit') && $employee_movement->sister_concern_id == auth()->user()->activeConcernId(), 403);
         try {
             if (!auth()->user()->hasPermissionTo('employee_movement_edit')) {
                 abort(403, 'Unauthorized');
@@ -133,7 +135,7 @@ class EmployeeMovementController extends Controller
             }
         }
         $validatedData = $request->validate([
-            'employee' => 'required|exists:employees,id',
+            'employee' => ['required', \Illuminate\Validation\Rule::exists('employees', 'id')->where('sister_concern_id', auth()->user()->activeConcernId())],
             'from_location' => 'required|max:255',
             'to_location' => 'required|max:255',
             'start_date' => 'required|date',
@@ -158,6 +160,7 @@ class EmployeeMovementController extends Controller
 
     public function destroy(EmployeeMovement $employee_movement)
     {
+        abort_unless(auth()->user()->can('employee_movement_delete') && $employee_movement->sister_concern_id == auth()->user()->activeConcernId(), 403);
         try {
             if (!auth()->user()->hasPermissionTo('employee_movement_delete')) {
                 abort(403, 'Unauthorized');

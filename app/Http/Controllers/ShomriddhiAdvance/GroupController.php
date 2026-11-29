@@ -50,14 +50,18 @@ class GroupController extends Controller
             })
             ->addColumn('action', function (ShomriddhiGroup $group) {
                 $btn = '<a href="' . route('shomriddhi-advance.groups.show', $group->id) . '" class="btn btn-primary bg-gradient-primary btn-sm"><i class="fa fa-eye"></i></a>';
-                $btn .= ' <a href="' . route('shomriddhi-advance.groups.edit', $group->id) . '" class="btn btn-info btn-sm"><i class="fa fa-edit"></i></a>';
-                
-                if ($group->members()->count() > 0) {
-                    $btn .= ' <button type="button" class="btn btn-secondary btn-sm" disabled title="Locked: Group has members"><i class="fa fa-lock"></i></button>';
-                } else {
-                    $btn .= ' <a role="button" data-id="' . $group->id . '" class="btn btn-danger btn-sm btn-delete"><i class="fa fa-trash"></i></a>';
+                if (auth()->user()->can('shomriddhi_advance_group_edit')) {
+                    $btn .= ' <a href="' . route('shomriddhi-advance.groups.edit', $group->id) . '" class="btn btn-info btn-sm"><i class="fa fa-edit"></i></a>';
                 }
                 
+                if (auth()->user()->can('shomriddhi_advance_group_delete')) {
+                    if ($group->members()->count() > 0) {
+                        $btn .= ' <button type="button" class="btn btn-secondary btn-sm" disabled title="Locked: Group has members"><i class="fa fa-lock"></i></button>';
+                    } else {
+                        $btn .= ' <a role="button" data-id="' . $group->id . '" class="btn btn-danger btn-sm btn-delete"><i class="fa fa-trash"></i></a>';
+                    }
+                }
+
                 return dropdownMenuContainer($btn);
             })
             ->addColumn('status', function (ShomriddhiGroup $group) {
