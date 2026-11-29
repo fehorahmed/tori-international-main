@@ -1,0 +1,623 @@
+{
+  "total_routes": 1326,
+  "admin_routes": 1209,
+  "database_permissions": 611,
+  "roles": 10,
+  "literal_permission_names_referenced": 515,
+  "missing_permission_references": {
+    "advance_from_customer": [
+      "app/Http/Controllers/Sales/SalesController.php:500",
+      "routes/sales_workspace/sales.php:60",
+      "resources/views/layouts/menu/__sales.blade.php:43"
+    ],
+    "blog_edit": [
+      "app/Http/Controllers/Ecommerce/BlogController.php:53"
+    ],
+    "contact_edit": [
+      "app/Http/Controllers/Ecommerce/ContactController.php:25"
+    ],
+    "crm_status": [
+      "resources/views/layouts/menu/__crm.blade.php:31"
+    ],
+    "ecom_order_confirm": [
+      "app/Http/Controllers/Ecommerce/OrderController.php:109"
+    ],
+    "ecom_order_delete": [
+      "app/Http/Controllers/Ecommerce/OrderController.php:118"
+    ],
+    "ecom_order_status": [
+      "app/Http/Controllers/Ecommerce/OrderController.php:112",
+      "app/Http/Controllers/Ecommerce/OrderController.php:115"
+    ],
+    "ecommerce_contact_create": [
+      "app/Http/Controllers/Ecommerce/ContactController.php:45"
+    ],
+    "ecommerce_order_status": [
+      "app/Http/Controllers/Ecommerce/OrderController.php:452"
+    ],
+    "flat_sales_create": [
+      "resources/views/sales/flat/index.blade.php:8"
+    ],
+    "gallery_edit": [
+      "app/Http/Controllers/Ecommerce/GalleryController.php:41"
+    ],
+    "incentive_payment_create": [
+      "app/Http/Controllers/IncentiveManagement/IncentivePaymentController.php:41"
+    ],
+    "lead_manage": [
+      "resources/views/layouts/menu/__crm.blade.php:59"
+    ],
+    "lead_type_create": [
+      "resources/views/crm/status/index.blade.php:8"
+    ],
+    "mf_collection_sheet": [
+      "app/Http/Controllers/Microfinance/CollectionController.php:46",
+      "app/Http/Controllers/Microfinance/CollectionController.php:54",
+      "app/Http/Controllers/Microfinance/CollectionController.php:95",
+      "routes/microfinance.php:72",
+      "routes/microfinance.php:73",
+      "routes/microfinance.php:74",
+      "resources/views/microfinance/dashboard.blade.php:123",
+      "resources/views/layouts/menu/modular/__microfinance.blade.php:132"
+    ],
+    "mf_day_closing_execute": [
+      "app/Http/Controllers/Microfinance/DayClosingController.php:118"
+    ],
+    "pos": [
+      "app/Http/Controllers/ShomriddhiAdvance/MemberController.php:297",
+      "app/Http/Controllers/Sales/SalesController.php:161",
+      "app/Http/Controllers/Sales/CustomerController.php:298",
+      "resources/views/layouts/partial/__navbar.blade.php:83",
+      "resources/views/layouts/menu/__sales.blade.php:55",
+      "resources/views/sales/return/index.blade.php:8"
+    ],
+    "purchase_settings": [
+      "resources/views/dashboard_modular.blade.php:670",
+      "resources/views/layouts/menu/__purchase.blade.php:39"
+    ],
+    "sales_list": [
+      "resources/views/layouts/menu/__sales.blade.php:67",
+      "resources/views/layouts/menu/__sales.blade.php:79",
+      "resources/views/layouts/menu/__sales.blade.php:91",
+      "resources/views/layouts/menu/__sales.blade.php:138",
+      "resources/views/layouts/menu/__corporate_management.blade.php:26",
+      "resources/views/layouts/menu/__dealer_management.blade.php:26"
+    ],
+    "service_approval": [
+      "resources/views/sales/service/request/details.blade.php:10"
+    ],
+    "shomriddhi_advance_settings": [
+      "resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php:141"
+    ]
+  },
+  "missing_route_permissions": {
+    "advance_from_customer": [
+      "customer.advance"
+    ]
+  },
+  "unreferenced_database_permissions": [
+    "account_head_delete",
+    "account_head_edit",
+    "all_branch_permission",
+    "area_manager_assignment_create",
+    "area_manager_assignment_delete",
+    "area_manager_assignment_view",
+    "area_manager_create",
+    "area_manager_delete",
+    "area_manager_edit",
+    "area_manager_view",
+    "branch_business_date_change",
+    "branch_manager_assignment_create",
+    "branch_manager_assignment_delete",
+    "branch_manager_assignment_view",
+    "branch_manager_create",
+    "branch_manager_delete",
+    "branch_manager_edit",
+    "branch_manager_view",
+    "branches",
+    "card_management_reports",
+    "cashbook",
+    "company_loan",
+    "company_loan_reports",
+    "contra_voucher_delete",
+    "contra_voucher_edit",
+    "contractor",
+    "contractor_bill",
+    "contractor_bill_create",
+    "contractor_bill_delete",
+    "contractor_bill_edit",
+    "contractor_create",
+    "contractor_delete",
+    "contractor_edit",
+    "contractor_payment",
+    "contractor_payment_create",
+    "contractor_payment_delete",
+    "contractor_payment_edit",
+    "contractor_type",
+    "contractor_type_create",
+    "contractor_type_delete",
+    "contractor_type_edit",
+    "ecommerce_banner_delete",
+    "ecommerce_blog_delete",
+    "ecommerce_contact_delete",
+    "ecommerce_gallery_delete",
+    "ecommerce_page_delete",
+    "fixed_asset_report",
+    "journal_voucher_delete",
+    "journal_voucher_edit",
+    "lead_entry_promoted_to_prospect",
+    "location_setup_create",
+    "location_setup_delete",
+    "location_setup_edit",
+    "mf_collection_collect",
+    "mf_field_officer_delete",
+    "mf_loan_delete",
+    "mf_loan_product_delete",
+    "mf_member_delete",
+    "mf_savings_account_delete",
+    "mf_savings_product_delete",
+    "notice_publish",
+    "payment_modes_delete",
+    "payment_modes_edit",
+    "payment_voucher_create",
+    "payment_voucher_delete",
+    "payment_voucher_edit",
+    "price_book_edit",
+    "product_loans_delete",
+    "purchase_return_approve",
+    "purchase_return_create",
+    "purchase_return_edit",
+    "receipt_voucher_delete",
+    "receipt_voucher_edit",
+    "role_view",
+    "sales_return_approve",
+    "sales_return_create",
+    "sales_return_edit",
+    "sales_settings",
+    "schedule_of_accounts",
+    "service_request_delete",
+    "service_request_edit",
+    "shomriddhi_advance_transactions",
+    "shomriddhi_dps_account_create",
+    "shomriddhi_dps_active_accounts_report",
+    "shomriddhi_dps_closed_accounts_report",
+    "shomriddhi_dps_defaulted_accounts_report",
+    "shomriddhi_dps_ledger_report",
+    "shomriddhi_dps_matured_accounts_report",
+    "shomriddhi_dps_scheme_create",
+    "shomriddhi_dps_scheme_summary_report",
+    "shomriddhi_dps_transaction_report",
+    "shomriddhi_fdr_account_reject",
+    "shomriddhi_loan_account_approve",
+    "shomriddhi_loan_account_create",
+    "shomriddhi_loan_account_delete",
+    "shomriddhi_loan_account_edit",
+    "shomriddhi_loan_account_view",
+    "shomriddhi_loan_collection_create",
+    "shomriddhi_loan_collection_history",
+    "shomriddhi_loan_collection_summary_report",
+    "shomriddhi_loan_ledger_report",
+    "shomriddhi_loan_overdue_report",
+    "sms_management",
+    "sr_lead_collection_create",
+    "sr_tasks_create",
+    "sr_tasks_delete",
+    "sr_tasks_edit",
+    "sr_visits_delete",
+    "sr_visits_edit",
+    "technician_create",
+    "technician_delete",
+    "trainee_create",
+    "trainee_delete",
+    "trainee_tasks_delete",
+    "trainee_visits_delete",
+    "user_view",
+    "warehouse_delete"
+  ],
+  "menu_links": 500,
+  "unresolved_menu_routes": [
+    {
+      "file": "resources/views/layouts/menu/__crm.blade.php",
+      "line": 33,
+      "route": "crm-statuses.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__sales.blade.php",
+      "line": 69,
+      "route": "advance-sales.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__sales.blade.php",
+      "line": 93,
+      "route": "emi-sales.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__sales.blade.php",
+      "line": 128,
+      "route": "sales-return.create",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__sales.blade.php",
+      "line": 140,
+      "route": "sales-return.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__reports.blade.php",
+      "line": 44,
+      "route": "report.purchase",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__reports.blade.php",
+      "line": 51,
+      "route": "report.purchase_details",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__microfinance.blade.php",
+      "line": 27,
+      "route": "microfinance.field-officer.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__microfinance.blade.php",
+      "line": 34,
+      "route": "microfinance.field-officer-assignment.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__microfinance.blade.php",
+      "line": 41,
+      "route": "microfinance.somiti.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__microfinance.blade.php",
+      "line": 48,
+      "route": "microfinance.member.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__microfinance.blade.php",
+      "line": 55,
+      "route": "microfinance.savings-product.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__microfinance.blade.php",
+      "line": 63,
+      "route": "microfinance.savings-account.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__microfinance.blade.php",
+      "line": 71,
+      "route": "microfinance.loan-product.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__microfinance.blade.php",
+      "line": 79,
+      "route": "microfinance.loan.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__microfinance.blade.php",
+      "line": 87,
+      "route": "microfinance.collection.sheet",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__microfinance.blade.php",
+      "line": 95,
+      "route": "microfinance.collection.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__microfinance.blade.php",
+      "line": 103,
+      "route": "microfinance.report.member-ledger",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__microfinance.blade.php",
+      "line": 111,
+      "route": "microfinance.report.collection-sheet",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__microfinance.blade.php",
+      "line": 119,
+      "route": "microfinance.report.loan-portfolio",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__microfinance.blade.php",
+      "line": 127,
+      "route": "microfinance.report.savings-portfolio",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__microfinance.blade.php",
+      "line": 135,
+      "route": "microfinance.day-closing.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/__purchase.blade.php",
+      "line": 174,
+      "route": "supplier.advance",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 8,
+      "route": "microfinance.dashboard",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 17,
+      "route": "microfinance.field-officer.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 24,
+      "route": "microfinance.field-officer-assignment.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 33,
+      "route": "microfinance.somiti.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 42,
+      "route": "microfinance.member.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 54,
+      "route": "microfinance.savings-product.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 63,
+      "route": "microfinance.savings-account.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 72,
+      "route": "microfinance.loan-product.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 81,
+      "route": "microfinance.loan.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 100,
+      "route": "microfinance.member.print_empty_form",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 108,
+      "route": "microfinance.loan.print_empty_form",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 116,
+      "route": "microfinance.savings-account.print_empty_dps_form",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 122,
+      "route": "microfinance.savings-account.print_empty_fdr_form",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 134,
+      "route": "microfinance.collection.sheet",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 143,
+      "route": "microfinance.collection.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 152,
+      "route": "microfinance.day-closing.index",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 169,
+      "route": "microfinance.opening-balance.general-savings",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 176,
+      "route": "microfinance.opening-balance.dps",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 183,
+      "route": "microfinance.opening-balance.fdr",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 190,
+      "route": "microfinance.opening-balance.loan",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 206,
+      "route": "microfinance.report.member-ledger",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 215,
+      "route": "microfinance.report.collection-sheet",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 224,
+      "route": "microfinance.report.loan-portfolio",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 233,
+      "route": "microfinance.report.savings-portfolio",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 242,
+      "route": "microfinance.report.due-overdue",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    },
+    {
+      "file": "resources/views/layouts/menu/modular/__microfinance.blade.php",
+      "line": 251,
+      "route": "microfinance.report.loan-disbursement",
+      "route_exists": false,
+      "backend_permissions": "",
+      "backend_status": "unresolved"
+    }
+  ],
+  "route_statuses": {
+    "permission middleware": 842,
+    "disabled by unconditional 403": 5,
+    "controller method unresolved (review)": 66,
+    "no explicit permission found (review)": 180,
+    "controller checks (review)": 116
+  },
+  "mutation_routes": 374,
+  "mutation_no_explicit_permission": 57,
+  "direct_assignments": 2154,
+  "role_assignments": 26
+}

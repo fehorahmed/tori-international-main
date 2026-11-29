@@ -254,12 +254,13 @@ class AccountHeadController extends Controller
     public function edit(AccountHead $account_head,Request $request)
     {
 
-        $permission = $request->query('payment_mode') == 1 ? 'payment_modes_edit' : 'account_head_edit';
-        abort_if(!auth()->user()->hasPermissionTo($permission) && !$account_head->is_editable, 403, 'Unauthorized');
+        // Authorize using the stored account type, never a caller-controlled query flag.
+        $paymentMode = $account_head->payment_mode > 0 ? 1 : 0;
+        $permission = $paymentMode === 1 ? 'payment_modes_edit' : 'account_head_edit';
+        abort_if(!auth()->user()->hasPermissionTo($permission) || !$account_head->is_editable, 403, 'Unauthorized');
         abort_if($account_head->sister_concern_id !== null && $account_head->sister_concern_id != auth()->user()->activeConcernId(), 403, 'Unauthorized');
 
-        $paymentMode = $request->payment_mode;
-        if ($request->payment_mode == 0){
+        if ($paymentMode === 0){
             $accountHeadTitle = 'Account Head';
         }else{
             $accountHeadTitle = 'Payment Mode';
@@ -285,8 +286,10 @@ class AccountHeadController extends Controller
     public function update(Request $request, AccountHead $account_head)
     {
 
-        $permission = $request->query('payment_mode') == 1 ? 'payment_modes_edit' : 'account_head_edit';
-        abort_if(!auth()->user()->hasPermissionTo($permission) && !$account_head->is_editable, 403, 'Unauthorized');
+        // Authorize using the stored account type, never a caller-controlled query flag.
+        $paymentMode = $account_head->payment_mode > 0 ? 1 : 0;
+        $permission = $paymentMode === 1 ? 'payment_modes_edit' : 'account_head_edit';
+        abort_if(!auth()->user()->hasPermissionTo($permission) || !$account_head->is_editable, 403, 'Unauthorized');
         abort_if($account_head->sister_concern_id !== null && $account_head->sister_concern_id != auth()->user()->activeConcernId(), 403, 'Unauthorized');
 
         // Validate the request data
@@ -299,8 +302,8 @@ class AccountHeadController extends Controller
             'account_group'=>'required',
             'opening_balance'=>'required|numeric|min:0',
         ];
-        if ($request->payment_mode == 1){
-            $rules['payment_mode_type'] = 'required';
+        if ($paymentMode === 1){
+            $rules['payment_mode_type'] = 'required|in:1,2,3';
             $rules['bank_commission_percent'] = 'required|numeric|min:0';
         }
         $validatedData = $request->validate($rules);
@@ -319,14 +322,14 @@ class AccountHeadController extends Controller
                 $validatedData['nature'] = 'Credit';
             }
 
-            if ($request->payment_mode == 1) {
+            if ($paymentMode === 1) {
                 $validatedData['sister_concern_id'] = $request->sister_concern_id ?: null;
             } else {
                 $validatedData['sister_concern_id'] = null;
             }
             
             $validatedData['account_group_id'] = $request->account_group;
-            $validatedData['payment_mode'] = $request->payment_mode_type == '' ? 0 : $request->payment_mode_type;
+            $validatedData['payment_mode'] = $paymentMode === 1 ? $request->payment_mode_type : 0;
             
             unset($validatedData['account_group']);
             unset($validatedData['payment_mode_type']);
@@ -428,13 +431,13 @@ class AccountHeadController extends Controller
             DB::commit();
 
             // Redirect to the index page with a success message
-            return redirect()->route('account-head.index',['payment_mode'=>$request->payment_mode])->withInput()->with('success', 'Account head updated successfully');
+            return redirect()->route('account-head.index',['payment_mode'=>$paymentMode])->withInput()->with('success', 'Account head updated successfully');
         } catch (\Exception $e) {
             // Roll back the transaction in case of an error
             DB::rollback();
 
             // Handle the error and redirect with an error message
-            return redirect()->route('account-head.edit',['account_head'=>$account_head->id,'payment_mode'=>$request->payment_mode])->withInput()
+            return redirect()->route('account-head.edit',['account_head'=>$account_head->id,'payment_mode'=>$paymentMode])->withInput()
                 ->with('error', 'An error occurred while updating the Account head: '.$e->getMessage());
         }
 
