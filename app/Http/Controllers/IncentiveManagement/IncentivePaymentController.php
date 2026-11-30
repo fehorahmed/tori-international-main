@@ -119,7 +119,7 @@ class IncentivePaymentController extends Controller
                 $ledgerUrl = route('incentive-payments.ledger-page', $p->employee_id);
                 $ledgerBtn = '<a href="'.$ledgerUrl.'" class="btn btn-sm btn-info"><i class="fas fa-list"></i> Ledger</a>';
                 
-                if ($due > 0) {
+                if ($due > 0 && auth()->user()->can('incentive_payment_create')) {
                     return '<button class="btn btn-sm btn-success pay-btn" data-emp="'.$p->employee_id.'" data-due="'.$due.'"><i class="fas fa-money-bill"></i> Pay</button> ' . $ledgerBtn;
                 }
                 return $ledgerBtn;

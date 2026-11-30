@@ -14,7 +14,7 @@ use App\Http\Controllers\ShomriddhiAdvance\MemberController;
 use App\Http\Controllers\ShomriddhiAdvance\FieldOfficerController;
 use App\Http\Controllers\ShomriddhiAdvance\FieldOfficerAssignmentController;
 
-Route::prefix('shomriddhi-advance')->name('shomriddhi-advance.')->group(function () {
+Route::prefix('shomriddhi-advance')->name('shomriddhi-advance.')->middleware('permission:shomriddhi_advance')->group(function () {
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard')->middleware('permission:shomriddhi_advance_dashboard');
 
@@ -36,8 +36,11 @@ Route::prefix('shomriddhi-advance')->name('shomriddhi-advance.')->group(function
         ->middlewareFor('destroy', 'permission:shomriddhi_advance_group_delete');
 
     // Members (Customers for this module)
-    Route::get('members-datatable', [MemberController::class, 'dataTable'])->name('members.datatable');
-    Route::resource('members', MemberController::class);
+    Route::get('members-datatable', [MemberController::class, 'dataTable'])->name('members.datatable')->middleware('permission:customer');
+    Route::resource('members', MemberController::class)->middleware('permission:customer')
+        ->middlewareFor(['create', 'store'], 'permission:customer_create')
+        ->middlewareFor(['edit', 'update'], 'permission:customer_edit')
+        ->middlewareFor('destroy', 'permission:customer_delete');
 
     // Deposit/Withdraw Entry
     Route::middleware('permission:shomriddhi_advance_transaction_create')->group(function () {
@@ -54,7 +57,7 @@ Route::prefix('shomriddhi-advance')->name('shomriddhi-advance.')->group(function
     });
     
     Route::post('/{advance}/reject', [AdvanceController::class, 'reject'])->name('reject')->middleware('permission:shomriddhi_advance_transaction_reject');
-    Route::delete('/{advance}/delete', [AdvanceController::class, 'destroy'])->name('destroy');
+    Route::delete('/{advance}/delete', [AdvanceController::class, 'destroy'])->name('destroy')->middleware(['permission:shomriddhi_advance_transactions', 'permission:shomriddhi_advance_transaction_delete']);
 
     // Reports
     Route::prefix('reports')->name('reports.')->middleware('permission:shomriddhi_advance_reports')->group(function () {
@@ -86,8 +89,8 @@ Route::prefix('shomriddhi-advance')->name('shomriddhi-advance.')->group(function
     Route::post('/accounts/store', [AccountController::class, 'store'])->name('accounts.store')->middleware('permission:shomriddhi_advance_transaction_create');
     Route::get('/accounts/{account}/edit', [AccountController::class, 'edit'])->name('accounts.edit')->middleware('permission:shomriddhi_advance_transaction_create');
     Route::put('/accounts/{account}', [AccountController::class, 'update'])->name('accounts.update')->middleware('permission:shomriddhi_advance_transaction_create');
-    Route::post('/accounts/store-nominee', [AccountController::class, 'storeNominee'])->name('accounts.store_nominee');
-    Route::get('/accounts/customer-details', [AccountController::class, 'getCustomerDetails'])->name('accounts.customer_details');
+    Route::post('/accounts/store-nominee', [AccountController::class, 'storeNominee'])->name('accounts.store_nominee')->middleware('permission:shomriddhi_advance_transaction_create');
+    Route::get('/accounts/customer-details', [AccountController::class, 'getCustomerDetails'])->name('accounts.customer_details')->middleware('permission:shomriddhi_advance_transaction_create');
     Route::get('/accounts/{account}/show', [AccountController::class, 'show'])->name('accounts.show');
     Route::get('/accounts/{account}/blank-passbook', [AccountController::class, 'blankPassbook'])->name('accounts.blank_passbook')->middleware(['permission:shomriddhi_advance', 'permission:shomriddhi_advance_passbooks'])->middleware('permission:shomriddhi_advance_passbook_print');
     

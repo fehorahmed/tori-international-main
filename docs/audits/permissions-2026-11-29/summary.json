@@ -1,48 +1,15 @@
 {
-  "total_routes": 1326,
-  "admin_routes": 1209,
-  "database_permissions": 611,
+  "total_routes": 1273,
+  "admin_routes": 1156,
+  "database_permissions": 646,
   "roles": 10,
-  "literal_permission_names_referenced": 515,
+  "literal_permission_names_referenced": 581,
   "missing_permission_references": {
-    "advance_from_customer": [
-      "app/Http/Controllers/Sales/SalesController.php:500",
-      "routes/sales_workspace/sales.php:60",
-      "resources/views/layouts/menu/__sales.blade.php:43"
-    ],
-    "blog_edit": [
-      "app/Http/Controllers/Ecommerce/BlogController.php:53"
-    ],
-    "contact_edit": [
-      "app/Http/Controllers/Ecommerce/ContactController.php:25"
-    ],
     "crm_status": [
       "resources/views/layouts/menu/__crm.blade.php:31"
     ],
-    "ecom_order_confirm": [
-      "app/Http/Controllers/Ecommerce/OrderController.php:109"
-    ],
-    "ecom_order_delete": [
-      "app/Http/Controllers/Ecommerce/OrderController.php:118"
-    ],
-    "ecom_order_status": [
-      "app/Http/Controllers/Ecommerce/OrderController.php:112",
-      "app/Http/Controllers/Ecommerce/OrderController.php:115"
-    ],
-    "ecommerce_contact_create": [
-      "app/Http/Controllers/Ecommerce/ContactController.php:45"
-    ],
-    "ecommerce_order_status": [
-      "app/Http/Controllers/Ecommerce/OrderController.php:452"
-    ],
     "flat_sales_create": [
       "resources/views/sales/flat/index.blade.php:8"
-    ],
-    "gallery_edit": [
-      "app/Http/Controllers/Ecommerce/GalleryController.php:41"
-    ],
-    "incentive_payment_create": [
-      "app/Http/Controllers/IncentiveManagement/IncentivePaymentController.php:41"
     ],
     "lead_manage": [
       "resources/views/layouts/menu/__crm.blade.php:59"
@@ -50,29 +17,15 @@
     "lead_type_create": [
       "resources/views/crm/status/index.blade.php:8"
     ],
-    "mf_collection_sheet": [
-      "app/Http/Controllers/Microfinance/CollectionController.php:46",
-      "app/Http/Controllers/Microfinance/CollectionController.php:54",
-      "app/Http/Controllers/Microfinance/CollectionController.php:95",
-      "routes/microfinance.php:72",
-      "routes/microfinance.php:73",
-      "routes/microfinance.php:74",
-      "resources/views/microfinance/dashboard.blade.php:123",
-      "resources/views/layouts/menu/modular/__microfinance.blade.php:132"
-    ],
-    "mf_day_closing_execute": [
-      "app/Http/Controllers/Microfinance/DayClosingController.php:118"
-    ],
     "pos": [
-      "app/Http/Controllers/ShomriddhiAdvance/MemberController.php:297",
-      "app/Http/Controllers/Sales/SalesController.php:161",
-      "app/Http/Controllers/Sales/CustomerController.php:298",
       "resources/views/layouts/partial/__navbar.blade.php:83",
       "resources/views/layouts/menu/__sales.blade.php:55",
       "resources/views/sales/return/index.blade.php:8"
     ],
+    "purchase_management": [
+      "resources/views/dashboard_modular.blade.php:670"
+    ],
     "purchase_settings": [
-      "resources/views/dashboard_modular.blade.php:670",
       "resources/views/layouts/menu/__purchase.blade.php:39"
     ],
     "sales_list": [
@@ -82,43 +35,20 @@
       "resources/views/layouts/menu/__sales.blade.php:138",
       "resources/views/layouts/menu/__corporate_management.blade.php:26",
       "resources/views/layouts/menu/__dealer_management.blade.php:26"
-    ],
-    "service_approval": [
-      "resources/views/sales/service/request/details.blade.php:10"
-    ],
-    "shomriddhi_advance_settings": [
-      "resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php:141"
     ]
   },
-  "missing_route_permissions": {
-    "advance_from_customer": [
-      "customer.advance"
-    ]
-  },
+  "missing_route_permissions": {},
   "unreferenced_database_permissions": [
     "account_head_delete",
     "account_head_edit",
-    "all_branch_permission",
-    "area_manager_assignment_create",
-    "area_manager_assignment_delete",
-    "area_manager_assignment_view",
     "area_manager_create",
     "area_manager_delete",
     "area_manager_edit",
-    "area_manager_view",
-    "branch_business_date_change",
-    "branch_manager_assignment_create",
-    "branch_manager_assignment_delete",
-    "branch_manager_assignment_view",
     "branch_manager_create",
     "branch_manager_delete",
     "branch_manager_edit",
-    "branch_manager_view",
     "branches",
-    "card_management_reports",
     "cashbook",
-    "company_loan",
-    "company_loan_reports",
     "contra_voucher_delete",
     "contra_voucher_edit",
     "contractor",
@@ -145,11 +75,6 @@
     "fixed_asset_report",
     "journal_voucher_delete",
     "journal_voucher_edit",
-    "lead_entry_promoted_to_prospect",
-    "location_setup_create",
-    "location_setup_delete",
-    "location_setup_edit",
-    "mf_collection_collect",
     "mf_field_officer_delete",
     "mf_loan_delete",
     "mf_loan_product_delete",
@@ -162,47 +87,21 @@
     "payment_voucher_create",
     "payment_voucher_delete",
     "payment_voucher_edit",
-    "price_book_edit",
     "product_loans_delete",
-    "purchase_return_approve",
-    "purchase_return_create",
     "purchase_return_edit",
     "receipt_voucher_delete",
     "receipt_voucher_edit",
     "role_view",
-    "sales_return_approve",
-    "sales_return_create",
     "sales_return_edit",
     "sales_settings",
     "schedule_of_accounts",
     "service_request_delete",
     "service_request_edit",
-    "shomriddhi_advance_transactions",
-    "shomriddhi_dps_account_create",
-    "shomriddhi_dps_active_accounts_report",
-    "shomriddhi_dps_closed_accounts_report",
-    "shomriddhi_dps_defaulted_accounts_report",
-    "shomriddhi_dps_ledger_report",
-    "shomriddhi_dps_matured_accounts_report",
-    "shomriddhi_dps_scheme_create",
-    "shomriddhi_dps_scheme_summary_report",
-    "shomriddhi_dps_transaction_report",
-    "shomriddhi_fdr_account_reject",
-    "shomriddhi_loan_account_approve",
-    "shomriddhi_loan_account_create",
     "shomriddhi_loan_account_delete",
     "shomriddhi_loan_account_edit",
-    "shomriddhi_loan_account_view",
-    "shomriddhi_loan_collection_create",
-    "shomriddhi_loan_collection_history",
-    "shomriddhi_loan_collection_summary_report",
-    "shomriddhi_loan_ledger_report",
-    "shomriddhi_loan_overdue_report",
     "sms_management",
     "sr_lead_collection_create",
-    "sr_tasks_create",
     "sr_tasks_delete",
-    "sr_tasks_edit",
     "sr_visits_delete",
     "sr_visits_edit",
     "technician_create",
@@ -214,7 +113,7 @@
     "user_view",
     "warehouse_delete"
   ],
-  "menu_links": 500,
+  "menu_links": 501,
   "unresolved_menu_routes": [
     {
       "file": "resources/views/layouts/menu/__crm.blade.php",
@@ -610,14 +509,14 @@
     }
   ],
   "route_statuses": {
-    "permission middleware": 842,
+    "permission middleware": 1022,
     "disabled by unconditional 403": 5,
-    "controller method unresolved (review)": 66,
-    "no explicit permission found (review)": 180,
-    "controller checks (review)": 116
+    "controller method unresolved (review)": 17,
+    "no explicit permission found (review)": 70,
+    "controller checks (review)": 42
   },
-  "mutation_routes": 374,
-  "mutation_no_explicit_permission": 57,
-  "direct_assignments": 2154,
+  "mutation_routes": 358,
+  "mutation_no_explicit_permission": 25,
+  "direct_assignments": 1575,
   "role_assignments": 26
 }

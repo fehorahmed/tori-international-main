@@ -103,22 +103,26 @@
     @endif
 
     <!-- Send Branch Payment -->
-    <li class="nav-item">
+    @can('inter_company_settlements')
+<li class="nav-item">
         <a href="{{ route('inter_company_settlements.index') }}"
            class="nav-link {{ in_array(Route::currentRouteName(), ['inter_company_settlements.index','inter_company_settlements.create']) ? 'active' : '' }}">
             <i class="nav-icon fa fa-paper-plane"></i>
             <p>Send Branch Payment</p>
         </a>
     </li>
+@endcan
     
     <!-- Receive Branch Payment -->
-    <li class="nav-item">
+    @can('inter_company_settlements')
+<li class="nav-item">
         <a href="{{ route('inter_company_settlements.receive_list') }}"
            class="nav-link {{ Route::currentRouteName() == 'inter_company_settlements.receive_list' ? 'active' : '' }}">
             <i class="nav-icon fa fa-download"></i>
             <p>Receive Branch Payment</p>
         </a>
     </li>
+@endcan
 
     <!-- Category 3: Financial Reports -->
     @if(auth()->user()->can('accounts_reports'))
@@ -167,13 +171,15 @@
             
             <li class="nav-item"><a href="{{ route('report.accounts_customer_ledger') }}" class="nav-link {{ $currentRoute == 'report.accounts_customer_ledger' ? 'active' : '' }}"><i class="nav-icon fas fa-users"></i><p>Customer Ledger</p></a></li>
             <li class="nav-item"><a href="{{ route('report.accounts_supplier_ledger') }}" class="nav-link {{ $currentRoute == 'report.accounts_supplier_ledger' ? 'active' : '' }}"><i class="nav-icon fas fa-truck"></i><p>Supplier Ledger</p></a></li>
-            <li class="nav-item">
+            @can('ledger')
+<li class="nav-item">
                 <a href="{{ route('report.inter_company_ledger') }}"
                    class="nav-link {{ Route::currentRouteName() == 'report.inter_company_ledger' ? 'active' : '' }}">
                     <i class="nav-icon fas fa-project-diagram"></i>
                     <p>Inter-Company Ledger</p>
                 </a>
             </li>
+@endcan
         @endif
 
 

@@ -44,54 +44,54 @@ Route::prefix('card-management')->name('card-management.')->group(function () {
     Route::get('kyc/{kyc}/documents/{kind}', [KycReviewController::class, 'document'])->name('kyc.document');
     Route::post('kyc/{kyc}/review', [KycReviewController::class, 'review'])->name('kyc.review');
     // Collection Group
-    Route::prefix('collection')->name('collection.')->group(function () {
+    Route::prefix('collection')->name('collection.')->middleware(['permission:card_management', 'permission:card_collection'])->group(function () {
         Route::get('/', [CardCollectionController::class, 'index'])->name('index');
         Route::get('/datatable', [CardCollectionController::class, 'dataTable'])->name('datatable');
-        Route::post('/receive', [CardCollectionController::class, 'receivePayment'])->name('receive');
+        Route::post('/receive', [CardCollectionController::class, 'receivePayment'])->name('receive')->middleware('permission:card_collection_receive');
     });
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Settings
-    Route::prefix('settings')->name('settings.')->group(function () {
+    Route::prefix('settings')->name('settings.')->middleware(['permission:card_management', 'permission:card_management_settings'])->group(function () {
         Route::get('/', [CardSettingController::class, 'index'])->name('index');
-        Route::post('/update', [CardSettingController::class, 'update'])->name('update');
+        Route::post('/update', [CardSettingController::class, 'update'])->name('update')->middleware('permission:card_management_settings_edit');
     });
 
     // Member Cards Group
-    Route::prefix('member')->name('member.')->group(function () {
+    Route::prefix('member')->name('member.')->middleware(['permission:card_management', 'permission:member_card'])->group(function () {
         Route::get('/', [MemberCardController::class, 'index'])->name('index');
         Route::get('/datatable', [MemberCardController::class, 'dataTable'])->name('datatable');
-        Route::get('/create', [MemberCardController::class, 'create'])->name('create');
-        Route::post('/store', [MemberCardController::class, 'store'])->name('store');
-        Route::get('/{card}/print-preview', [MemberCardController::class, 'printPreview'])->name('print_preview');
-        Route::post('/{card}/log-print', [MemberCardController::class, 'logPrint'])->name('log_print');
-        Route::post('/{card}/update-status', [MemberCardController::class, 'updateStatus'])->name('update_status');
-        Route::delete('/{card}/destroy', [MemberCardController::class, 'destroy'])->name('destroy');
-        Route::get('/logs', [MemberCardController::class, 'printLogs'])->name('logs');
-        Route::get('/logs/datatable', [MemberCardController::class, 'printLogsDataTable'])->name('logs.datatable');
-        Route::post('/bulk-log-print', [MemberCardController::class, 'bulkLogPrint'])->name('bulk_log_print');
-        Route::get('/bulk-print-preview', [MemberCardController::class, 'bulkPrintPreview'])->name('bulk_print_preview');
+        Route::get('/create', [MemberCardController::class, 'create'])->name('create')->middleware('permission:member_card_issue');
+        Route::post('/store', [MemberCardController::class, 'store'])->name('store')->middleware('permission:member_card_issue');
+        Route::get('/{card}/print-preview', [MemberCardController::class, 'printPreview'])->name('print_preview')->middleware('permission:member_card_print');
+        Route::post('/{card}/log-print', [MemberCardController::class, 'logPrint'])->name('log_print')->middleware('permission:member_card_print');
+        Route::post('/{card}/update-status', [MemberCardController::class, 'updateStatus'])->name('update_status')->middleware('permission:member_card_status');
+        Route::delete('/{card}/destroy', [MemberCardController::class, 'destroy'])->name('destroy')->middleware('permission:member_card_issue');
+        Route::get('/logs', [MemberCardController::class, 'printLogs'])->name('logs')->middleware('permission:member_card_logs');
+        Route::get('/logs/datatable', [MemberCardController::class, 'printLogsDataTable'])->name('logs.datatable')->middleware('permission:member_card_logs');
+        Route::post('/bulk-log-print', [MemberCardController::class, 'bulkLogPrint'])->name('bulk_log_print')->middleware('permission:member_card_print');
+        Route::get('/bulk-print-preview', [MemberCardController::class, 'bulkPrintPreview'])->name('bulk_print_preview')->middleware('permission:member_card_print');
     });
 
     // Employee Cards Group
-    Route::prefix('employee')->name('employee.')->group(function () {
+    Route::prefix('employee')->name('employee.')->middleware(['permission:card_management', 'permission:employee_card'])->group(function () {
         Route::get('/', [EmployeeCardController::class, 'index'])->name('index');
         Route::get('/datatable', [EmployeeCardController::class, 'dataTable'])->name('datatable');
-        Route::get('/create', [EmployeeCardController::class, 'create'])->name('create');
-        Route::post('/store', [EmployeeCardController::class, 'store'])->name('store');
-        Route::get('/{card}/print-preview', [EmployeeCardController::class, 'printPreview'])->name('print_preview');
-        Route::post('/{card}/log-print', [EmployeeCardController::class, 'logPrint'])->name('log_print');
-        Route::post('/{card}/update-status', [EmployeeCardController::class, 'updateStatus'])->name('update_status');
-        Route::get('/logs', [EmployeeCardController::class, 'printLogs'])->name('logs');
-        Route::get('/logs/datatable', [EmployeeCardController::class, 'printLogsDataTable'])->name('logs.datatable');
-        Route::post('/bulk-log-print', [EmployeeCardController::class, 'bulkLogPrint'])->name('bulk_log_print');
-        Route::get('/bulk-print-preview', [EmployeeCardController::class, 'bulkPrintPreview'])->name('bulk_print_preview');
+        Route::get('/create', [EmployeeCardController::class, 'create'])->name('create')->middleware('permission:employee_card_issue');
+        Route::post('/store', [EmployeeCardController::class, 'store'])->name('store')->middleware('permission:employee_card_issue');
+        Route::get('/{card}/print-preview', [EmployeeCardController::class, 'printPreview'])->name('print_preview')->middleware('permission:employee_card_print');
+        Route::post('/{card}/log-print', [EmployeeCardController::class, 'logPrint'])->name('log_print')->middleware('permission:employee_card_print');
+        Route::post('/{card}/update-status', [EmployeeCardController::class, 'updateStatus'])->name('update_status')->middleware('permission:employee_card_status');
+        Route::get('/logs', [EmployeeCardController::class, 'printLogs'])->name('logs')->middleware('permission:employee_card_logs');
+        Route::get('/logs/datatable', [EmployeeCardController::class, 'printLogsDataTable'])->name('logs.datatable')->middleware('permission:employee_card_logs');
+        Route::post('/bulk-log-print', [EmployeeCardController::class, 'bulkLogPrint'])->name('bulk_log_print')->middleware('permission:employee_card_print');
+        Route::get('/bulk-print-preview', [EmployeeCardController::class, 'bulkPrintPreview'])->name('bulk_print_preview')->middleware('permission:employee_card_print');
     });
 
     // Reports Group
-    Route::prefix('reports')->name('reports.')->group(function () {
+    Route::prefix('reports')->name('reports.')->middleware(['permission:card_management', 'permission:card_management_reports'])->group(function () {
 
         // Collection Report
         Route::get('/collection', [ReportController::class, 'collectionReport'])->name('collection');

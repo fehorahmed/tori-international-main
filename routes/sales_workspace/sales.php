@@ -47,30 +47,30 @@ Route::prefix('tasks/{role}')->group(function () {
 // Main Sales
 Route::middleware('permission:sales')->group(function () {
     Route::get('sales-dashboard', [DashboardController::class, 'index'])->name('sales.dashboard');
-    Route::get('pos/{saleOrder?}', [SalesController::class, 'pos'])->name('pos');
+    Route::get('pos/{saleOrder?}', [SalesController::class, 'pos'])->name('pos')->middleware('permission:sales_create|sales_edit');
     Route::get('sales-datatable', [SalesController::class, 'dataTable'])->name('sales.datatable');
     Route::get('sales-details/{sale}', [SalesController::class, 'details'])->name('sales.details');
     Route::get('sales-sm-details/{sale}', [SalesController::class, 'smDetails'])->name('sales.sm_details');
     Route::get('sales/{sale}/print', [SalesController::class, 'printInvoice'])->name('sales.print');
-    Route::resource('sales', SalesController::class);
+    Route::resource('sales', SalesController::class)->except('show')->middlewareFor(['create','store'],'permission:sales_create')->middlewareFor(['edit','update'],'permission:sales_edit')->middlewareFor('destroy','permission:sales_delete');
 });
 
 // Pre-Orders
 Route::middleware('permission:pre_orders')->group(function () {
     Route::get('pre-orders/datatable', [PreOrderController::class, 'dataTable'])->name('pre-orders.datatable');
-    Route::get('pre-orders/{pre_order}/delivery', [PreOrderController::class, 'delivery'])->name('pre-orders.delivery');
-    Route::post('pre-orders/{pre_order}/delivery', [PreOrderController::class, 'deliveryStore'])->name('pre-orders.delivery_store');
+    Route::get('pre-orders/{pre_order}/delivery', [PreOrderController::class, 'delivery'])->name('pre-orders.delivery')->middleware('permission:pre_orders_edit');
+    Route::post('pre-orders/{pre_order}/delivery', [PreOrderController::class, 'deliveryStore'])->name('pre-orders.delivery_store')->middleware('permission:pre_orders_edit');
     Route::get('pre-orders/{pre_order}/print', [PreOrderController::class, 'printInvoice'])->name('pre-orders.print');
-    Route::resource('pre-orders', PreOrderController::class);
+    Route::resource('pre-orders', PreOrderController::class)->middlewareFor(['create','store'],'permission:pre_orders_create')->middlewareFor(['edit','update'],'permission:pre_orders_edit')->middlewareFor('destroy','permission:pre_orders_delete');
 });
 
 // Customer Management
 Route::middleware('permission:customer')->group(function () {
 
     Route::get('customer-datatable', [CustomerController::class, 'dataTable'])->name('customer.datatable');
-    Route::resource('customer', CustomerController::class);
+    Route::resource('customer', CustomerController::class)->middlewareFor(['create','store'],'permission:customer_create')->middlewareFor(['edit','update'],'permission:customer_edit')->middlewareFor('destroy','permission:customer_delete');
 });
-Route::post('customer-store-direct', [CustomerController::class, 'storeDirect'])->name('customer.store-direct');
+Route::post('customer-store-direct', [CustomerController::class, 'storeDirect'])->name('customer.store-direct')->middleware('permission:customer_create');
 Route::get('customer-advance', [CustomerController::class, 'advance'])->name('customer.advance')->middleware('permission:advance_from_customer');
 
 // Customer Payment Receive
@@ -88,24 +88,24 @@ Route::middleware('permission:sales_payment_receive')->group(function () {
 // Corporate Management
 Route::middleware('permission:corporate_customer')->group(function () {
     Route::get('corporate-customer-datatable', [CorporateCustomerController::class, 'dataTable'])->name('corporate-customer.datatable');
-    Route::resource('corporate-customer', CorporateCustomerController::class);
+    Route::resource('corporate-customer', CorporateCustomerController::class)->middlewareFor(['create','store'],'permission:corporate_customer_create')->middlewareFor(['edit','update'],'permission:corporate_customer_edit')->middlewareFor('destroy','permission:corporate_customer_delete');
 });
 Route::middleware('permission:corporate_sales')->group(function () {
     Route::get('corporate-sales-datatable', [CorporateSaleController::class, 'dataTable'])->name('corporate-sales.datatable');
     Route::get('corporate-sales/{corporate_sale}/print', [CorporateSaleController::class, 'printInvoice'])->name('corporate-sales.print');
-    Route::resource('corporate-sales', CorporateSaleController::class);
+    Route::resource('corporate-sales', CorporateSaleController::class)->middlewareFor(['create','store'],'permission:corporate_sales_create')->middlewareFor(['edit','update'],'permission:corporate_sales_edit')->middlewareFor('destroy','permission:corporate_sales_delete');
 });
 
 // Dealer Management
 Route::middleware('permission:dealer')->group(function () {
     Route::get('dealer-datatable', [DealerController::class, 'dataTable'])->name('dealer.datatable');
-    Route::resource('dealer', DealerController::class);
+    Route::resource('dealer', DealerController::class)->middlewareFor(['create','store'],'permission:dealer_create')->middlewareFor(['edit','update'],'permission:dealer_edit')->middlewareFor('destroy','permission:dealer_delete');
 });
 
 Route::middleware('permission:dealer_sales')->group(function () {
     Route::get('dealer-sales-datatable', [DealerSaleController::class, 'dataTable'])->name('dealer-sales.datatable');
     Route::get('dealer-sales/{dealer_sale}/print', [DealerSaleController::class, 'printInvoice'])->name('dealer-sales.print');
-    Route::resource('dealer-sales', DealerSaleController::class);
+    Route::resource('dealer-sales', DealerSaleController::class)->middlewareFor(['create','store'],'permission:dealer_sales_create')->middlewareFor(['edit','update'],'permission:dealer_sales_edit')->middlewareFor('destroy','permission:dealer_sales_delete');
 });
 
 // Service Management
@@ -119,11 +119,11 @@ Route::middleware(['auth'])->prefix('service')->name('service.')->group(function
     // Service Request
     Route::middleware('permission:service_request')->group(function () {
         Route::get('request/datatable', [ServiceController::class, 'dataTable'])->name('request.datatable');
-        Route::get('request/get-orders', [ServiceController::class, 'getOrders'])->name('request.get_orders');
-        Route::get('request/get-order-products', [ServiceController::class, 'getOrderProducts'])->name('request.get_order_products');
+        Route::get('request/get-orders', [ServiceController::class, 'getOrders'])->name('request.get_orders')->middleware('permission:service_request_create');
+        Route::get('request/get-order-products', [ServiceController::class, 'getOrderProducts'])->name('request.get_order_products')->middleware('permission:service_request_create');
         Route::get('request/{service}/details', [ServiceController::class, 'details'])->name('request.details');
-        Route::post('request/{service}/approve', [ServiceController::class, 'approve'])->name('request.approve');
-        Route::resource('request', ServiceController::class);
+        Route::post('request/{service}/approve', [ServiceController::class, 'approve'])->name('request.approve')->middleware('permission:service_request_approve');
+        Route::resource('request', ServiceController::class)->only(['index','create','store'])->middlewareFor(['create','store'],'permission:service_request_create');
     });
 
     // Technician Panel
@@ -147,10 +147,10 @@ Route::middleware('permission:sales_reports')->group(function () {
 });
 
 // Utilities & AJAX Calls
-Route::get('search-barcode-autocomplete', [SalesController::class,'searchBarcodeAutocomplete'])->name('search-barcode-autocomplete');
-Route::get('pos_product_search', [SalesController::class, 'posProductSearch'])->name('pos_product_search');
-Route::get('party-json', [SalesController::class,'partyJson'])->name('party_json');
-Route::get('customer-validation-check', [SalesController::class,'customerValidationCheck'])->name('customer_validation_check');
+Route::get('search-barcode-autocomplete', [SalesController::class,'searchBarcodeAutocomplete'])->name('search-barcode-autocomplete')->middleware('permission:sales_create|sales_edit|corporate_sales_create|corporate_sales_edit|dealer_sales_create|dealer_sales_edit');
+Route::get('pos_product_search', [SalesController::class, 'posProductSearch'])->name('pos_product_search')->middleware('permission:sales_create|sales_edit');
+Route::get('party-json', [SalesController::class,'partyJson'])->name('party_json')->middleware('permission:sales|corporate_sales|dealer_sales');
+Route::get('customer-validation-check', [SalesController::class,'customerValidationCheck'])->name('customer_validation_check')->middleware('permission:sales_create|sales_edit|corporate_sales_create|corporate_sales_edit|dealer_sales_create|dealer_sales_edit');
 
 // CommonController
 Route::get('get_product_batch', [CommonController::class, 'getProductBatch'])->name('get_product_batch');

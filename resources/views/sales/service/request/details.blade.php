@@ -7,7 +7,7 @@
                 <div class="card-header bg-gradient-info">
                     <h3 class="card-title">Service Details: {{ $service->service_no }}</h3>
                     <div class="card-tools">
-                        @if($service->status == 3 && auth()->user()->hasPermissionTo('service_approval'))
+                        @if($service->status == 3 && auth()->user()->hasPermissionTo('service_request_approve'))
                             <form action="{{ route('service.request.approve', ['service' => $service->id]) }}" method="post" style="display: inline;">
                                 @csrf
                                 <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Are you sure you want to approve this service?')">Approve & Finalize</button>

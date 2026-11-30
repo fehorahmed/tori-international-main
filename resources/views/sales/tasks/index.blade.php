@@ -7,9 +7,11 @@
                 <div class="card-header">
                     <h3 class="card-title">{{ str_replace('_', ' ', $context['child_label']) }} Management</h3>
                     <div class="card-tools">
+                        @if($role !== 'sr' || auth()->user()->can('sr_tasks_create'))
                         <a href="{{ route('tasks.distribute', $role) }}" class="btn btn-success bg-gradient-success btn-sm">
                             Distribute Sales Targets <i class="fa fa-share-alt"></i>
                         </a>
+                        @endif
                     </div>
                 </div>
                 <div class="card-header">

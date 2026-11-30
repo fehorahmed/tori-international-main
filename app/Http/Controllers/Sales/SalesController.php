@@ -129,7 +129,7 @@ class SalesController extends Controller
                 if (auth()->user()->hasPermissionTo('sales')) {
                     $btn .= ' <a href="' . route('sales.details', ['sale' => $sales_order->id]) . '" class="btn btn-primary bg-gradient-primary btn-sm"><i class="fa fa-info-circle"></i></a>';
                 }
-                if ($sales_order->hasActiveWarrantyItems()) {
+                if ($sales_order->hasActiveWarrantyItems() && auth()->user()->can('service_request') && auth()->user()->can('service_request_create')) {
                     $btn .= ' <a href="' . route('service.request.create', ['sale_type' => \App\Enumeration\SaleType::$GENERAL, 'sale_order_id' => $sales_order->id]) . '" class="btn btn-warning bg-gradient-warning btn-sm" title="Service Request"><i class="fa fa-cogs text-white"></i> Service</a>';
                 }
                 if (auth()->user()->can('sales_delete')) {
@@ -158,9 +158,10 @@ class SalesController extends Controller
 
     public function pos(SaleOrder $saleOrder)
     {
-        if (!auth()->user()->hasPermissionTo('pos')) {
+        if (!auth()->user()->can('sales_create') && !auth()->user()->can('sales_edit')) {
             abort(403, 'Unauthorized');
         }
+        abort_unless(auth()->user()->can($saleOrder->exists ? 'sales_edit' : 'sales_create'), 403);
         $saleOrder->load('saleOrderItems');
         $warehouses = Warehouse::where('sister_concern_id', auth()->user()->activeConcernId())->where('type', 'main')->where('status', 1)->get();
 

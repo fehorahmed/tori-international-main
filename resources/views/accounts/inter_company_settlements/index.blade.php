@@ -29,7 +29,9 @@
         </div>
         <div class="card">
             <div class="card-header">
-                <a href="{{ route('inter_company_settlements.create') }}" class="btn btn-info bg-gradient-info btn-sm"><i class="fa fa-plus"></i> Send Payment</a>
+                @can('inter_company_settlement_create')
+<a href="{{ route('inter_company_settlements.create') }}" class="btn btn-info bg-gradient-info btn-sm"><i class="fa fa-plus"></i> Send Payment</a>
+@endcan
             </div>
             <div class="card-body">
                 <table id="table" class="table table-bordered table-striped">

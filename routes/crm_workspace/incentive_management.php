@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['permission:incentive_management'])->group(function () {
 
     // ─── Settings ─────────────────────────────────────────────────
-    Route::prefix('incentive-settings')->name('incentive-settings.')->group(function () {
+    Route::prefix('incentive-settings')->name('incentive-settings.')->middleware('permission:incentive_settings')->group(function () {
         Route::get('/', [IncentiveSettingController::class, 'index'])->name('index');
         Route::get('/create', [IncentiveSettingController::class, 'create'])->name('create');
         Route::get('/datatable', [IncentiveSettingController::class, 'dataTable'])->name('datatable');
@@ -19,9 +19,9 @@ Route::middleware(['permission:incentive_management'])->group(function () {
     });
 
     // ─── Payments ─────────────────────────────────────────────────
-    Route::prefix('incentive-payments')->name('incentive-payments.')->group(function () {
+    Route::prefix('incentive-payments')->name('incentive-payments.')->middleware('permission:incentive_payment')->group(function () {
         Route::get('/', [IncentivePaymentController::class, 'index'])->name('index');
-        Route::post('/', [IncentivePaymentController::class, 'store'])->name('store');
+        Route::post('/', [IncentivePaymentController::class, 'store'])->name('store')->middleware('permission:incentive_payment_create');
         Route::get('/datatable', [IncentivePaymentController::class, 'dataTable'])->name('datatable');
         Route::get('/employee-balance', [IncentivePaymentController::class, 'getEmployeeBalance'])->name('employee-balance');
         Route::get('/employee-ledger', [IncentivePaymentController::class, 'employeeLedger'])->name('employee-ledger');

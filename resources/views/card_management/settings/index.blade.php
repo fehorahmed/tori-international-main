@@ -33,6 +33,7 @@
                 @endif
 
                 <form action="{{ route('card-management.settings.update') }}" method="POST" id="cardSettingForm">
+                <fieldset @disabled(!auth()->user()->can('card_management_settings_edit'))>
                     @csrf
                     <div class="card-body">
                         <div class="form-group row">
@@ -124,6 +125,7 @@
                     <div class="card-footer">
                         <button type="submit" class="btn btn-primary" id="btn-save" {{ $pendingCardsCount > 0 ? 'disabled' : '' }}>Save Settings</button>
                     </div>
+                </fieldset>
                 </form>
             </div>
         </div>

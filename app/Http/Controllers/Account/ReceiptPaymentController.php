@@ -164,6 +164,14 @@ class ReceiptPaymentController extends Controller
 
     public function dataTable()
     {
+        $permission = match ((string) request('voucher_type')) {
+            (string) VoucherType::$JOURNAL_VOUCHER => 'journal_voucher',
+            (string) VoucherType::$PAYMENT_VOUCHER => 'payment_voucher',
+            (string) VoucherType::$COLLECTION_VOUCHER => 'receipt_voucher',
+            (string) VoucherType::$CONTRA_VOUCHER => 'contra_voucher',
+            default => null,
+        };
+        abort_unless($permission && auth()->user()->can($permission), 403);
 
         $query = Voucher::where('sister_concern_id',auth()->user()->activeConcernId())->where('voucher_type', request('voucher_type'))
             ->with('paymentAccountHead', 'payeeDepositorAccountHead', 'transactions', 'salesReturn', 'purchaseReturn', 'shomriddhiTransaction', 'employeeAdvance');

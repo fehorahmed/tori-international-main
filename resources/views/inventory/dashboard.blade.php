@@ -58,10 +58,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('report.stock_valuation') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @if(auth()->user()->can('inventory_reports') && auth()->user()->can('stock_valuation_report'))
+<a href="{{ route('report.stock_valuation') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>Valuation Report</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endif
         </div>
     </div>
     
@@ -80,10 +82,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('report.stock') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @if(auth()->user()->can('inventory_reports') && auth()->user()->can('stock_report'))
+<a href="{{ route('report.stock') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>Stock Report</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endif
         </div>
     </div>
     
@@ -102,10 +106,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('report.stock') }}" class="premium-footer d-flex justify-content-between align-items-center">
+            @if(auth()->user()->can('inventory_reports') && auth()->user()->can('stock_report'))
+<a href="{{ route('report.stock') }}" class="premium-footer d-flex justify-content-between align-items-center">
                 <span>View Alerts</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+@endif
         </div>
     </div>
 </div>

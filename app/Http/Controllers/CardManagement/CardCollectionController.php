@@ -67,6 +67,7 @@ class CardCollectionController extends Controller
                 return '<span class="badge badge-danger">৳ ' . number_format($row->pending_amount_sum, 2) . '</span>';
             })
             ->addColumn('action', function ($row) {
+                if (!auth()->user()->can('card_collection_receive')) return '';
                 return '<button type="button" class="btn btn-sm btn-success receive-btn" 
                             data-id="' . $row->id . '" 
                             data-name="' . $row->name . '" 

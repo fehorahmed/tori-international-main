@@ -15,7 +15,7 @@ Route::middleware('permission:accounts')->group(function () {
 
     //Account Group
     Route::resource('account-group', AccountGroupController::class)->middleware('permission:account_group');
-    Route::get('account-group-datatable', [AccountGroupController::class, 'dataTable'])->name('account-group.datatable');
+    Route::get('account-group-datatable', [AccountGroupController::class, 'dataTable'])->name('account-group.datatable')->middleware('permission:account_group');
 
     //Account Head
     Route::resource('account-head', AccountHeadController::class);
@@ -48,19 +48,19 @@ Route::middleware('auth')->group(function () {
     Route::get('report/daily-transactions/details', [ReportController::class, 'dailyTransactionsDetails'])->name('report.daily_transactions.details')->middleware('permission:daily_transactions_report');
 
     // Inter-Company Ledger Report
-    Route::get('report/inter-company-ledger', [ReportController::class, 'interCompanyLedger'])->name('report.inter_company_ledger');
+    Route::get('report/inter-company-ledger', [ReportController::class, 'interCompanyLedger'])->name('report.inter_company_ledger')->middleware(['permission:accounts_reports', 'permission:ledger']);
 
     // Inter-Company Settlements (Payments & Receipts)
-    Route::get('inter-company-settlements', [InterCompanySettlementController::class, 'index'])->name('inter_company_settlements.index');
-    Route::get('inter-company-settlements/datatable', [InterCompanySettlementController::class, 'dataTable'])->name('inter_company_settlements.datatable');
-    Route::get('inter-company-settlements/create', [InterCompanySettlementController::class, 'create'])->name('inter_company_settlements.create');
-    Route::post('inter-company-settlements/store', [InterCompanySettlementController::class, 'store'])->name('inter_company_settlements.store');
-    Route::get('inter-company-settlements/get-payable-balance', [InterCompanySettlementController::class, 'getPayableBalance'])->name('inter_company_settlements.get_payable_balance');
-    Route::get('inter-company-settlements/receive-list', [InterCompanySettlementController::class, 'receiveList'])->name('inter_company_settlements.receive_list');
-    Route::get('inter-company-settlements/receive-datatable', [InterCompanySettlementController::class, 'receiveDataTable'])->name('inter_company_settlements.receive_datatable');
-    Route::post('inter-company-settlements/receive-store', [InterCompanySettlementController::class, 'receiveStore'])->name('inter_company_settlements.receive_store');
-    Route::post('inter-company-settlements/reject', [InterCompanySettlementController::class, 'rejectStore'])->name('inter_company_settlements.reject');
-    Route::post('inter-company-settlements/cancel/{id}', [InterCompanySettlementController::class, 'cancel'])->name('inter_company_settlements.cancel');
+    Route::get('inter-company-settlements', [InterCompanySettlementController::class, 'index'])->name('inter_company_settlements.index')->middleware(['permission:accounts', 'permission:inter_company_settlements']);
+    Route::get('inter-company-settlements/datatable', [InterCompanySettlementController::class, 'dataTable'])->name('inter_company_settlements.datatable')->middleware(['permission:accounts', 'permission:inter_company_settlements']);
+    Route::get('inter-company-settlements/create', [InterCompanySettlementController::class, 'create'])->name('inter_company_settlements.create')->middleware(['permission:accounts', 'permission:inter_company_settlements', 'permission:inter_company_settlement_create']);
+    Route::post('inter-company-settlements/store', [InterCompanySettlementController::class, 'store'])->name('inter_company_settlements.store')->middleware(['permission:accounts', 'permission:inter_company_settlements', 'permission:inter_company_settlement_create']);
+    Route::get('inter-company-settlements/get-payable-balance', [InterCompanySettlementController::class, 'getPayableBalance'])->name('inter_company_settlements.get_payable_balance')->middleware(['permission:accounts', 'permission:inter_company_settlements', 'permission:inter_company_settlement_create']);
+    Route::get('inter-company-settlements/receive-list', [InterCompanySettlementController::class, 'receiveList'])->name('inter_company_settlements.receive_list')->middleware(['permission:accounts', 'permission:inter_company_settlements']);
+    Route::get('inter-company-settlements/receive-datatable', [InterCompanySettlementController::class, 'receiveDataTable'])->name('inter_company_settlements.receive_datatable')->middleware(['permission:accounts', 'permission:inter_company_settlements']);
+    Route::post('inter-company-settlements/receive-store', [InterCompanySettlementController::class, 'receiveStore'])->name('inter_company_settlements.receive_store')->middleware(['permission:accounts', 'permission:inter_company_settlements', 'permission:inter_company_settlement_receive']);
+    Route::post('inter-company-settlements/reject', [InterCompanySettlementController::class, 'rejectStore'])->name('inter_company_settlements.reject')->middleware(['permission:accounts', 'permission:inter_company_settlements', 'permission:inter_company_settlement_receive']);
+    Route::post('inter-company-settlements/cancel/{id}', [InterCompanySettlementController::class, 'cancel'])->name('inter_company_settlements.cancel')->middleware(['permission:accounts', 'permission:inter_company_settlements', 'permission:inter_company_settlement_cancel']);
 
 });
 

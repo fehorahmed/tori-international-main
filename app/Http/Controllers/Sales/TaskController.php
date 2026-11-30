@@ -20,20 +20,36 @@ class TaskController extends Controller
      */
     private function getTargetContext($role)
     {
+        $basePermission = match ($role) {
+            'area_manager' => 'area_manager_targets',
+            'branch_manager' => 'branch_manager_targets',
+            'sr' => 'sr_tasks',
+            default => abort(404),
+        };
+        $modulePermission = $role === 'sr' ? 'sr_management' : 'manager_management';
+        abort_unless(auth()->user()->can($modulePermission) && auth()->user()->can($basePermission), 403);
+        if ($role === 'sr') {
+            $action = request()->route()?->getActionMethod();
+            if (in_array($action, ['distribute', 'storeDistribute'], true)) {
+                abort_unless(auth()->user()->can('sr_tasks_create'), 403);
+            } elseif (in_array($action, ['manageTasks', 'updateTasks'], true)) {
+                abort_unless(auth()->user()->can('sr_tasks_edit'), 403);
+            }
+        }
         switch ($role) {
             case 'area_manager':
                 return [
                     'child_type' => RoleType::$AREA_MANAGER,
                     'child_label' => 'Area_Manager',
                     'parent_role' => null, // Admin is parent
-                    'permission' => 'area_manager_tasks'
+                    'permission' => 'area_manager_targets'
                 ];
             case 'branch_manager':
                 return [
                     'child_type' => RoleType::$BRANCH_MANAGER,
                     'child_label' => 'Branch_Manager',
                     'parent_role' => 'Area_Manager',
-                    'permission' => 'branch_manager_tasks'
+                    'permission' => 'branch_manager_targets'
                 ];
             case 'sr':
                 return [
@@ -109,9 +125,9 @@ class TaskController extends Controller
                 $editUrl = route('tasks.distribute', ['role' => $role, 'month' => Carbon::parse($row->date)->format('Y-m')]);
                 
                 $btn = '<a href="' . $showUrl . '" class="btn btn-primary btn-sm mr-1" title="Details"><i class="fa fa-eye"></i></a>';
-                $btn .= '<a href="' . $editUrl . '" class="btn btn-info btn-sm mr-1" title="Distribute Targets"><i class="fa fa-share-alt"></i></a>';
+                if ($role !== 'sr' || auth()->user()->can('sr_tasks_create')) $btn .= '<a href="' . $editUrl . '" class="btn btn-info btn-sm mr-1" title="Distribute Targets"><i class="fa fa-share-alt"></i></a>';
                 
-                if ($role == 'sr') {
+                if ($role == 'sr' && auth()->user()->can('sr_tasks_edit')) {
                     $manageUrl = route('tasks.manage', ['role' => $role, 'id' => $row->id]); 
                     $btn .= '<a href="' . $manageUrl . '" class="btn btn-success btn-sm" title="Manage All Tasks"><i class="fa fa-tasks"></i></a>';
                 }

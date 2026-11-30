@@ -8,19 +8,19 @@ use App\Http\Controllers\FixedAsset\DisposalController;
 use App\Http\Controllers\FixedAsset\DepreciationController;
 use App\Http\Controllers\FixedAsset\FixedAssetReportController;
 
-Route::prefix('fixed-assets')->name('fixed-assets.')->group(function () {
+Route::prefix('fixed-assets')->name('fixed-assets.')->middleware('permission:fixed_asset')->group(function () {
     // Dashboard
     Route::get('/dashboard', [FixedAssetDashboardController::class, 'index'])->name('dashboard');
 
     // Categories
     Route::prefix('categories')->name('categories.')->group(function () {
-        Route::get('/', [FixedAssetCategoryController::class, 'index'])->name('index');
-        Route::get('/datatable', [FixedAssetCategoryController::class, 'dataTable'])->name('datatable');
-        Route::get('/create', [FixedAssetCategoryController::class, 'create'])->name('create');
-        Route::post('/store', [FixedAssetCategoryController::class, 'store'])->name('store');
-        Route::get('/{category}/edit', [FixedAssetCategoryController::class, 'edit'])->name('edit');
-        Route::post('/{category}/update', [FixedAssetCategoryController::class, 'update'])->name('update');
-        Route::delete('/{category}/delete', [FixedAssetCategoryController::class, 'destroy'])->name('destroy');
+        Route::get('/', [FixedAssetCategoryController::class, 'index'])->name('index')->middleware('permission:fixed_asset_category_view');
+        Route::get('/datatable', [FixedAssetCategoryController::class, 'dataTable'])->name('datatable')->middleware('permission:fixed_asset_category_view');
+        Route::get('/create', [FixedAssetCategoryController::class, 'create'])->name('create')->middleware('permission:fixed_asset_category_create');
+        Route::post('/store', [FixedAssetCategoryController::class, 'store'])->name('store')->middleware('permission:fixed_asset_category_create');
+        Route::get('/{category}/edit', [FixedAssetCategoryController::class, 'edit'])->name('edit')->middleware('permission:fixed_asset_category_edit');
+        Route::post('/{category}/update', [FixedAssetCategoryController::class, 'update'])->name('update')->middleware('permission:fixed_asset_category_edit');
+        Route::delete('/{category}/delete', [FixedAssetCategoryController::class, 'destroy'])->name('destroy')->middleware('permission:fixed_asset_category_delete');
     });
 
     // Assets

@@ -60,7 +60,7 @@ class PreOrderController extends Controller
         return DataTables::eloquent($query)
             ->addColumn('action', function (SaleOrder $sales_order) {
                 $btn = '';
-                if ($sales_order->is_delivered == 0) {
+                if ($sales_order->is_delivered == 0 && auth()->user()->can('pre_orders_edit')) {
                     $btn .= ' <a href="' . route('pre-orders.delivery', ['pre_order' => $sales_order->id]) . '" class="btn btn-success bg-gradient-success btn-sm">Delivery</a>';
                     // $btn .= ' <a href="' . route('pre-orders.edit', ['pre_order' => $sales_order->id]) . '" class="btn btn-primary bg-gradient-primary btn-sm"><i class="fa fa-edit"></i></a>';
                 } else {

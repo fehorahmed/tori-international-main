@@ -489,6 +489,10 @@ class PermissionSeeder extends Seeder
                 'name' => 'inventory',
                 'sort' => 9,
                 'children' => [
+                    ['name' => 'opening_stock', 'sort' => 4, 'children' => [
+                        ['name' => 'opening_stock_create', 'sort' => 1],
+                        ['name' => 'opening_stock_delete', 'sort' => 2],
+                    ]],
                     ['name' => 'inventory_log', 'sort' => 1],
                     ['name' => 'stock_utilized', 'sort' => 2],
                     [
@@ -526,6 +530,7 @@ class PermissionSeeder extends Seeder
                             ['name' => 'customer_create', 'sort' => 1],
                             ['name' => 'customer_edit', 'sort' => 2],
                             ['name' => 'customer_delete', 'sort' => 3],
+                            ['name' => 'advance_from_customer', 'sort' => 4],
                         ]
                     ],
                     ['name' => 'sales_settings', 'sort' => 3],
@@ -1001,6 +1006,7 @@ class PermissionSeeder extends Seeder
                         'children' => [
                             ['name' => 'mf_collection_view', 'sort' => 1],
                             ['name' => 'mf_collection_collect', 'sort' => 2],
+                            ['name' => 'mf_collection_sheet', 'sort' => 3],
                         ]
                     ],
                     [
@@ -1018,6 +1024,7 @@ class PermissionSeeder extends Seeder
                     [
                         'name' => 'mf_day_closing',
                         'sort' => 10,
+                        'children' => [['name' => 'mf_day_closing_execute', 'sort' => 1]],
                     ],
                     [
                         'name' => 'mf_opening_balance',
@@ -1089,6 +1096,12 @@ class PermissionSeeder extends Seeder
                 'name' => 'card_management',
                 'sort' => 21,
                 'children' => [
+                    ['name' => 'card_collection', 'sort' => 4, 'children' => [
+                        ['name' => 'card_collection_receive', 'sort' => 1],
+                    ]],
+                    ['name' => 'card_management_settings', 'sort' => 5, 'children' => [
+                        ['name' => 'card_management_settings_edit', 'sort' => 1],
+                    ]],
                     [
                         'name' => 'member_card',
                         'sort' => 1,
@@ -1125,6 +1138,11 @@ class PermissionSeeder extends Seeder
                 'name' => 'accounts',
                 'sort' => 22,
                 'children' => [
+                    ['name' => 'inter_company_settlements', 'sort' => 10, 'children' => [
+                        ['name' => 'inter_company_settlement_create', 'sort' => 1],
+                        ['name' => 'inter_company_settlement_receive', 'sort' => 2],
+                        ['name' => 'inter_company_settlement_cancel', 'sort' => 3],
+                    ]],
                     [
                         'name' => 'account_group',
                         'sort' => 1,
@@ -1228,6 +1246,7 @@ class PermissionSeeder extends Seeder
                             ['name' => 'shomriddhi_advance_transaction_create', 'sort' => 1],
                             ['name' => 'shomriddhi_advance_transaction_approve', 'sort' => 2],
                             ['name' => 'shomriddhi_advance_transaction_reject', 'sort' => 3],
+                            ['name' => 'shomriddhi_advance_transaction_delete', 'sort' => 4],
                         ]
                     ],
                     [
@@ -1401,7 +1420,9 @@ class PermissionSeeder extends Seeder
                 'sort' => 16,
                 'children' => [
                     ['name' => 'incentive_settings', 'sort' => 1],
-                    ['name' => 'incentive_payment', 'sort' => 2],
+                    ['name' => 'incentive_payment', 'sort' => 2, 'children' => [
+                        ['name' => 'incentive_payment_create', 'sort' => 1],
+                    ]],
                 ]
             ],
 

@@ -10,9 +10,11 @@
                 @endphp
                 @if(!$hasPurchaseOrSale) 
                     <div class="card-header">
-                        <a href="{{ route('inventory.opening_stock.create') }}" class="btn btn-dark btn-sm">
+                        @if(auth()->user()->can('opening_stock') && auth()->user()->can('opening_stock_create'))
+<a href="{{ route('inventory.opening_stock.create') }}" class="btn btn-dark btn-sm">
                             <i class="fas fa-boxes mr-1"></i> Opening Stock Entry
                         </a>
+@endif
                     </div>
                 @else
                     <div class="card-header">

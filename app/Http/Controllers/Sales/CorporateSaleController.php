@@ -77,7 +77,7 @@ class CorporateSaleController extends Controller
                 //     $btn .= ' <a href="' . route('corporate-sales.edit', ['corporate_sale' => $sales_order->id]) . '" class="btn btn-warning bg-gradient-warning btn-sm"><i class="fa fa-edit"></i></a>';
                 // }
                 // $btn .= ' <a href="' . route('corporate-sales.print', ['corporate_sale' => $sales_order->id]) . '" target="_blank" class="btn btn-default btn-sm" title="Print"><i class="fa fa-print"></i></a>';
-                if ($sales_order->hasActiveWarrantyItems()) {
+                if ($sales_order->hasActiveWarrantyItems() && auth()->user()->can('service_request') && auth()->user()->can('service_request_create')) {
                     $btn .= ' <a href="' . route('service.request.create', ['sale_type' => \App\Enumeration\SaleType::$CORPORATE, 'sale_order_id' => $sales_order->id]) . '" class="btn btn-warning bg-gradient-warning btn-sm" title="Service Request"><i class="fa fa-cogs text-white"></i> Service</a>';
                 }
 

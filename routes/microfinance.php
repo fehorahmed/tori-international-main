@@ -78,12 +78,12 @@ Route::prefix('microfinance')->name('microfinance.')->middleware(['permission:mi
     // ── Collection ────────────────────────────────────────────────
     Route::get('collection', [CollectionController::class, 'index'])->name('collection.index')->middleware('permission:mf_collection|mf_collection_view');
     Route::get('collection-datatable', [CollectionController::class, 'dueInstallmentsDataTable'])->name('collection.datatable')->middleware('permission:mf_collection|mf_collection_view');
-    Route::post('collection/collect', [CollectionController::class, 'collect'])->name('collection.collect')->middleware('permission:mf_collection|mf_collection_view');
+    Route::post('collection/collect', [CollectionController::class, 'collect'])->name('collection.collect')->middleware(['permission:mf_collection', 'permission:mf_collection_collect']);
 
     // Collection Sheet (Unified)
     Route::get('collection-sheet', [CollectionController::class, 'sheet'])->name('collection.sheet')->middleware('permission:mf_collection_sheet');
     Route::get('collection-sheet/fetch', [CollectionController::class, 'fetchSheet'])->name('collection.fetch_sheet')->middleware('permission:mf_collection_sheet');
-    Route::post('collection-sheet/save', [CollectionController::class, 'saveSheet'])->name('collection.save_sheet')->middleware('permission:mf_collection_sheet');
+    Route::post('collection-sheet/save', [CollectionController::class, 'saveSheet'])->name('collection.save_sheet')->middleware(['permission:mf_collection_sheet', 'permission:mf_collection_collect']);
 
     // ── Reports ───────────────────────────────────────────────────
     Route::get('report/member-ledger', [ReportController::class, 'memberLedger'])->name('report.member-ledger')->middleware('permission:mf_report_member_ledger');
@@ -95,7 +95,7 @@ Route::prefix('microfinance')->name('microfinance.')->middleware(['permission:mi
 
     // ── Day Closing ────────────────────────────────────────────────
     Route::get('day-closing', [DayClosingController::class, 'index'])->name('day-closing.index')->middleware('permission:mf_day_closing');
-    Route::post('day-closing', [DayClosingController::class, 'store'])->name('day-closing.store')->middleware('permission:mf_day_closing');
+    Route::post('day-closing', [DayClosingController::class, 'store'])->name('day-closing.store')->middleware(['permission:mf_day_closing', 'permission:mf_day_closing_execute']);
 
     // ── Opening Balance (Migration) ────────────────────────────────
     Route::get('opening-balance/general-savings', [OpeningBalanceController::class, 'generalSavingsForm'])->name('opening-balance.general-savings')->middleware('permission:mf_opening_balance');

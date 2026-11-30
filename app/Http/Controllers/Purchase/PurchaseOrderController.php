@@ -1015,7 +1015,7 @@ class PurchaseOrderController extends Controller
 
     public function supplierPayments()
     {
-        if (!auth()->user()->hasPermissionTo('purchase_payment')) abort(403);
+        if (!auth()->user()->hasPermissionTo('supplier_payment')) abort(403);
         $paymentModes = AccountHead::where('payment_mode', '>', 0)
             ->get();
         $divisions = Division::orderBy('name')->get();
@@ -1024,7 +1024,7 @@ class PurchaseOrderController extends Controller
 
     public function supplierPaymentsDatatable(Request $request)
     {
-        if (!auth()->user()->hasPermissionTo('purchase_payment')) abort(403);
+        if (!auth()->user()->hasPermissionTo('supplier_payment')) abort(403);
         $query = Supplier::where('type', SupplierType::$SUPPLIER)
             ->where('origin_sister_concern_id', auth()->user()->activeConcernId())
             ->withSum('purchaseOrders', 'total')
@@ -1085,8 +1085,8 @@ class PurchaseOrderController extends Controller
             })
             ->addColumn('action', function (Supplier $supplier) {
                 $html = '';
-                $html .= '<button class="btn btn-info bg-gradient-info btn-sm supplier-pay mr-1 mb-1" data-id="' . $supplier->id . '" data-name="' . $supplier->name . '">Payment</button>';
-                $html .= '<button class="btn btn-success bg-gradient-success btn-sm supplier-receipt mr-1" data-id="' . $supplier->id . '" data-name="' . $supplier->name . '" title="Receive from Supplier"><i class="fas fa-hand-holding-usd"></i> Receive</button> ';
+                if (auth()->user()->can('purchase_payment')) $html .= '<button class="btn btn-info bg-gradient-info btn-sm supplier-pay mr-1 mb-1" data-id="' . $supplier->id . '" data-name="' . $supplier->name . '">Payment</button>';
+                if (auth()->user()->can('purchase_payment')) $html .= '<button class="btn btn-success bg-gradient-success btn-sm supplier-receipt mr-1" data-id="' . $supplier->id . '" data-name="' . $supplier->name . '" title="Receive from Supplier"><i class="fas fa-hand-holding-usd"></i> Receive</button> ';
                 $html .= '<a href="' . route('purchase.supplier_payment_history', $supplier->id) . '" class="btn btn-info bg-gradient-info btn-sm" title="Payment History"><i class="fa fa-info-circle"></i></a>';
                 return dropdownMenuContainer($html);
             })
@@ -1386,13 +1386,13 @@ class PurchaseOrderController extends Controller
 
     public function supplierPaymentHistory(Supplier $supplier)
     {
-        if (!auth()->user()->hasPermissionTo('purchase_payment')) abort(403);
+        if (!auth()->user()->hasPermissionTo('supplier_payment')) abort(403);
         return view('purchase.supplier_payment_history', compact('supplier'));
     }
 
     public function supplierPaymentHistoryDatatable(Request $request)
     {
-        if (!auth()->user()->hasPermissionTo('purchase_payment')) abort(403);
+        if (!auth()->user()->hasPermissionTo('supplier_payment')) abort(403);
         $supplierId = $request->supplier_id;
         
         $query = Transaction::with(['accountHead.supplier', 'voucher.purchaseOrder', 'voucher.paymentAccountHead'])

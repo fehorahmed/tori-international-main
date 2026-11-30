@@ -1,17 +1,17 @@
 file,line,route,route_exists,backend_permissions,backend_status
-resources/views/layouts/menu/__monitoring.blade.php,20,tracking.live_location,True,live_location,permission middleware
-resources/views/layouts/menu/__monitoring.blade.php,34,tracking.location_history,True,location_history,permission middleware
+resources/views/layouts/menu/__monitoring.blade.php,20,tracking.live_location,True,monitoring & live_location,permission middleware
+resources/views/layouts/menu/__monitoring.blade.php,34,tracking.location_history,True,monitoring & location_history,permission middleware
 resources/views/layouts/menu/__crm.blade.php,33,crm-statuses.index,False,,unresolved
-resources/views/layouts/menu/__crm.blade.php,45,leads.create,True,crm,permission middleware
-resources/views/layouts/menu/__crm.blade.php,61,leads.index,True,crm,permission middleware
+resources/views/layouts/menu/__crm.blade.php,45,leads.create,True,crm & lead_entry,permission middleware
+resources/views/layouts/menu/__crm.blade.php,61,leads.index,True,crm & lead_entry,permission middleware
 resources/views/layouts/menu/__trainee_management.blade.php,21,trainee.index,True,trainee_management & trainee,permission middleware
 resources/views/layouts/menu/__trainee_management.blade.php,28,trainee.tasks.index,True,trainee_management & trainee_tasks,permission middleware
 resources/views/layouts/menu/__trainee_management.blade.php,35,trainee.visit_type.index,True,trainee_management & trainee_visits,permission middleware
 resources/views/layouts/menu/__trainee_management.blade.php,42,trainee.visits.index,True,trainee_management & trainee_visits,permission middleware
-resources/views/layouts/menu/__shomriddhi_advance.blade.php,11,shomriddhi-advance.create,True,shomriddhi_advance_transaction_create,permission middleware
-resources/views/layouts/menu/__shomriddhi_advance.blade.php,17,shomriddhi-advance.accounts.index,True,,no explicit permission found (review)
-resources/views/layouts/menu/__shomriddhi_advance.blade.php,24,shomriddhi-advance.index,True,shomriddhi_advance_transaction_approve,permission middleware
-resources/views/layouts/menu/__shomriddhi_advance.blade.php,30,shomriddhi-advance.slabs.index,True,,no explicit permission found (review)
+resources/views/layouts/menu/__shomriddhi_advance.blade.php,11,shomriddhi-advance.create,True,shomriddhi_advance & shomriddhi_advance_transaction_create,permission middleware
+resources/views/layouts/menu/__shomriddhi_advance.blade.php,17,shomriddhi-advance.accounts.index,True,shomriddhi_advance,permission middleware
+resources/views/layouts/menu/__shomriddhi_advance.blade.php,24,shomriddhi-advance.index,True,shomriddhi_advance & shomriddhi_advance_transaction_approve,permission middleware
+resources/views/layouts/menu/__shomriddhi_advance.blade.php,30,shomriddhi-advance.slabs.index,True,shomriddhi_advance & shomriddhi_advance_settings,permission middleware
 resources/views/layouts/menu/__service.blade.php,19,service.request.index,True,service_request,permission middleware
 resources/views/layouts/menu/__service.blade.php,29,service.technician.index,True,technician,permission middleware
 resources/views/layouts/menu/__service.blade.php,39,service.panel.index,True,service_panel,permission middleware
@@ -31,42 +31,42 @@ resources/views/layouts/menu/__hrm.blade.php,208,report.attendance-sheet,True,hr
 resources/views/layouts/menu/__hrm.blade.php,217,report.attendance-summary,True,hrm & hrm_reports & attendance_summary,permission middleware
 resources/views/layouts/menu/__hrm.blade.php,224,report.attendance-reminder,True,hrm & hrm_reports & attendance_reminder,permission middleware
 resources/views/layouts/menu/__hrm.blade.php,237,hrm-settings.index,True,hrm & hrm_settings,permission middleware
-resources/views/layouts/menu/__company_loan.blade.php,17,company_loan.index,True,manage_company_loan,permission middleware
-resources/views/layouts/menu/__company_loan.blade.php,24,company_loan.reports.statement,True,company_loan_report_statement,permission middleware
-resources/views/layouts/menu/__company_loan.blade.php,31,company_loan.reports.receivable_summary,True,company_loan_report_receivable,permission middleware
-resources/views/layouts/menu/__company_loan.blade.php,38,company_loan.reports.payable_summary,True,company_loan_report_payable,permission middleware
-resources/views/layouts/menu/__company_loan.blade.php,45,company_loan.reports.due_installments,True,company_loan_report_due_installments,permission middleware
+resources/views/layouts/menu/__company_loan.blade.php,17,company_loan.index,True,company_loan & manage_company_loan,permission middleware
+resources/views/layouts/menu/__company_loan.blade.php,24,company_loan.reports.statement,True,company_loan & company_loan_reports & company_loan_report_statement,permission middleware
+resources/views/layouts/menu/__company_loan.blade.php,31,company_loan.reports.receivable_summary,True,company_loan & company_loan_reports & company_loan_report_receivable,permission middleware
+resources/views/layouts/menu/__company_loan.blade.php,38,company_loan.reports.payable_summary,True,company_loan & company_loan_reports & company_loan_report_payable,permission middleware
+resources/views/layouts/menu/__company_loan.blade.php,45,company_loan.reports.due_installments,True,company_loan & company_loan_reports & company_loan_report_due_installments,permission middleware
 resources/views/layouts/menu/__sr_management.blade.php,22,sr.index,True,sr_management & sr,permission middleware
-resources/views/layouts/menu/__sr_management.blade.php,30,tasks.index,True,,no explicit permission found (review)
+resources/views/layouts/menu/__sr_management.blade.php,30,tasks.index,True,,controller checks (review)
 resources/views/layouts/menu/__sr_management.blade.php,41,sr-visits.index,True,sr_management & sr_visits,permission middleware
 resources/views/layouts/menu/__notice.blade.php,7,notices.index,True,office_management & notice_management,permission middleware
-resources/views/layouts/menu/__product_utilize.blade.php,27,product-utilizes.create,True,product_utilize,permission middleware
-resources/views/layouts/menu/__product_utilize.blade.php,43,product-utilizes.index,True,product_utilize,permission middleware
-resources/views/layouts/menu/__payroll.blade.php,47,salary-processes.create,True,payroll,permission middleware
-resources/views/layouts/menu/__payroll.blade.php,64,salary-processes.index,True,payroll,permission middleware
+resources/views/layouts/menu/__product_utilize.blade.php,27,product-utilizes.create,True,product_utilize & product_utilize_create,permission middleware
+resources/views/layouts/menu/__product_utilize.blade.php,43,product-utilizes.index,True,product_utilize & product_utilize_list,permission middleware
+resources/views/layouts/menu/__payroll.blade.php,47,salary-processes.create,True,payroll & salary_process,permission middleware
+resources/views/layouts/menu/__payroll.blade.php,64,salary-processes.index,True,payroll & salary_process_lists,permission middleware
 resources/views/layouts/menu/__payroll.blade.php,93,report.salary-sheet,True,payroll & payroll_reports & salary_sheet,permission middleware
 resources/views/layouts/menu/__sales.blade.php,36,customer.index,True,customer,permission middleware
 resources/views/layouts/menu/__sales.blade.php,45,customer.advance,True,advance_from_customer,permission middleware
-resources/views/layouts/menu/__sales.blade.php,57,pos,True,sales,permission middleware
+resources/views/layouts/menu/__sales.blade.php,57,pos,True,sales & sales_create|sales_edit,permission middleware
 resources/views/layouts/menu/__sales.blade.php,69,advance-sales.index,False,,unresolved
 resources/views/layouts/menu/__sales.blade.php,81,sales.index,True,sales,permission middleware
 resources/views/layouts/menu/__sales.blade.php,93,emi-sales.index,False,,unresolved
 resources/views/layouts/menu/__sales.blade.php,128,sales-return.create,False,,unresolved
 resources/views/layouts/menu/__sales.blade.php,140,sales-return.index,False,,unresolved
-resources/views/layouts/menu/__stock_conversion.blade.php,22,stock-conversions.create,True,stock_conversion,permission middleware
-resources/views/layouts/menu/__stock_conversion.blade.php,30,stock-conversions.index,True,stock_conversion,permission middleware
+resources/views/layouts/menu/__stock_conversion.blade.php,22,stock-conversions.create,True,stock_conversion_management & stock_conversion & stock_conversion_create,permission middleware
+resources/views/layouts/menu/__stock_conversion.blade.php,30,stock-conversions.index,True,stock_conversion_management & stock_conversion,permission middleware
 resources/views/layouts/menu/__stock_transfer.blade.php,33,stock-transfers.index,True,stock_transfer_management & stock_transfer,permission middleware
 resources/views/layouts/menu/__stock_transfer.blade.php,47,stock-transfers.receive_list,True,stock_transfer_management & stock_transfer_receive,permission middleware
 resources/views/layouts/menu/__stock_transfer.blade.php,59,stock-transfers.pending_returns,True,stock_transfer_management & stock_transfer_receive,permission middleware
 resources/views/layouts/menu/__stock_transfer.blade.php,71,stock-transfers.incoming_history,True,stock_transfer_management & stock_transfer_receive,permission middleware
-resources/views/layouts/menu/__stock_transfer.blade.php,81,stock-transfers.report,True,stock_transfer_management & stock_transfer_report,permission middleware
-resources/views/layouts/menu/__stock_transfer.blade.php,90,stock-transfers.return_report,True,stock_transfer_management & stock_transfer_report,permission middleware
+resources/views/layouts/menu/__stock_transfer.blade.php,81,stock-transfers.report,True,stock_transfer_management & stock_transfer_reports & stock_transfer_report,permission middleware
+resources/views/layouts/menu/__stock_transfer.blade.php,90,stock-transfers.return_report,True,stock_transfer_management & stock_transfer_reports & stock_transfer_report,permission middleware
 resources/views/layouts/menu/__reports.blade.php,44,report.purchase,False,,unresolved
 resources/views/layouts/menu/__reports.blade.php,51,report.purchase_details,False,,unresolved
 resources/views/layouts/menu/__reports.blade.php,58,report.sale,True,sales_reports & sale_report,permission middleware
-resources/views/layouts/menu/__reports.blade.php,65,report.stock,True,inventory_reports & stock_report,permission middleware
-resources/views/layouts/menu/__reports.blade.php,72,report.product_ledger,True,inventory_reports,permission middleware
-resources/views/layouts/menu/__reports.blade.php,79,report.batch_stock,True,inventory_reports & batch_stock_report,permission middleware
+resources/views/layouts/menu/__reports.blade.php,65,report.stock,True,inventory & inventory_reports & stock_report,permission middleware
+resources/views/layouts/menu/__reports.blade.php,72,report.product_ledger,True,inventory & inventory_reports & stock_report,permission middleware
+resources/views/layouts/menu/__reports.blade.php,79,report.batch_stock,True,inventory & inventory_reports & batch_stock_report,permission middleware
 resources/views/layouts/menu/__reports.blade.php,87,report.cash_or_bank_book,True,accounts_reports & cash_book,permission middleware
 resources/views/layouts/menu/__reports.blade.php,94,report.cash_or_bank_transaction_details,True,accounts_reports & cash_book,permission middleware
 resources/views/layouts/menu/__reports.blade.php,103,report.receipt_and_payment,True,accounts_reports & receipt_and_payment,permission middleware
@@ -81,28 +81,28 @@ resources/views/layouts/menu/__reports.blade.php,169,report.outlet_types,True,cr
 resources/views/layouts/menu/__reports.blade.php,176,report.markets,True,crm & crm_reports & leads_report,permission middleware
 resources/views/layouts/menu/__reports.blade.php,183,report.sr_tasks,True,sr_management & sr_reports,permission middleware
 resources/views/layouts/menu/__reports.blade.php,190,report.sr_visits,True,sr_management & sr_reports,permission middleware
-resources/views/layouts/menu/__reports.blade.php,197,report.trainee_visits,True,trainee_management & trainee_reports,permission middleware
-resources/views/layouts/menu/__reports.blade.php,204,report.trainee_performance,True,trainee_management & trainee_reports,permission middleware
-resources/views/layouts/menu/__reports.blade.php,211,report.trainee_performance_summary,True,trainee_management & trainee_reports,permission middleware
+resources/views/layouts/menu/__reports.blade.php,197,report.trainee_visits,True,trainee_management & trainee_reports & trainee_visits_report,permission middleware
+resources/views/layouts/menu/__reports.blade.php,204,report.trainee_performance,True,trainee_management & trainee_reports & trainee_performance_report,permission middleware
+resources/views/layouts/menu/__reports.blade.php,211,report.trainee_performance_summary,True,trainee_management & trainee_reports & trainee_performance_summary_report,permission middleware
 resources/views/layouts/menu/__reports.blade.php,218,report.live_attendance,True,hrm & hrm_reports & live_attendance,permission middleware
 resources/views/layouts/menu/__reports.blade.php,225,report.area_manager_history,True,manager_management & manager_management_reports & area_manager_history_report,permission middleware
 resources/views/layouts/menu/__reports.blade.php,232,report.branch_manager_history,True,manager_management & manager_management_reports & branch_manager_history_report,permission middleware
 resources/views/layouts/menu/__card_management.blade.php,14,card-management.cashout.index,True,,controller checks (review)
 resources/views/layouts/menu/__card_management.blade.php,21,card-management.transfers.index,True,,controller checks (review)
 resources/views/layouts/menu/__card_management.blade.php,24,card-management.referrals.index,True,,controller checks (review)
-resources/views/layouts/menu/__card_management.blade.php,28,card-management.member.index,True,,controller checks (review)
-resources/views/layouts/menu/__card_management.blade.php,36,card-management.member.logs,True,,controller checks (review)
-resources/views/layouts/menu/__card_management.blade.php,44,card-management.employee.index,True,,controller checks (review)
-resources/views/layouts/menu/__card_management.blade.php,52,card-management.employee.logs,True,,controller checks (review)
-resources/views/layouts/menu/__card_management.blade.php,59,card-management.collection.index,True,,no explicit permission found (review)
-resources/views/layouts/menu/__card_management.blade.php,65,card-management.settings.index,True,,no explicit permission found (review)
+resources/views/layouts/menu/__card_management.blade.php,28,card-management.member.index,True,card_management & member_card,permission middleware
+resources/views/layouts/menu/__card_management.blade.php,36,card-management.member.logs,True,card_management & member_card & member_card_logs,permission middleware
+resources/views/layouts/menu/__card_management.blade.php,44,card-management.employee.index,True,card_management & employee_card,permission middleware
+resources/views/layouts/menu/__card_management.blade.php,52,card-management.employee.logs,True,card_management & employee_card & employee_card_logs,permission middleware
+resources/views/layouts/menu/__card_management.blade.php,59,card-management.collection.index,True,card_management & card_collection,permission middleware
+resources/views/layouts/menu/__card_management.blade.php,65,card-management.settings.index,True,card_management & card_management_settings,permission middleware
 resources/views/layouts/menu/__card_management.blade.php,72,card-management.transaction-settings.index,True,,controller checks (review)
-resources/views/layouts/menu/__card_management.blade.php,97,card-management.reports.member.status_summary,True,,controller checks (review)
-resources/views/layouts/menu/__card_management.blade.php,103,card-management.reports.member.print_history,True,,controller checks (review)
-resources/views/layouts/menu/__card_management.blade.php,109,card-management.reports.member.lost_damaged,True,,controller checks (review)
-resources/views/layouts/menu/__card_management.blade.php,129,card-management.reports.employee.status_summary,True,,controller checks (review)
-resources/views/layouts/menu/__card_management.blade.php,135,card-management.reports.employee.print_history,True,,controller checks (review)
-resources/views/layouts/menu/__card_management.blade.php,141,card-management.reports.employee.lost_damaged,True,,controller checks (review)
+resources/views/layouts/menu/__card_management.blade.php,97,card-management.reports.member.status_summary,True,card_management & card_management_reports,permission middleware
+resources/views/layouts/menu/__card_management.blade.php,103,card-management.reports.member.print_history,True,card_management & card_management_reports,permission middleware
+resources/views/layouts/menu/__card_management.blade.php,109,card-management.reports.member.lost_damaged,True,card_management & card_management_reports,permission middleware
+resources/views/layouts/menu/__card_management.blade.php,129,card-management.reports.employee.status_summary,True,card_management & card_management_reports,permission middleware
+resources/views/layouts/menu/__card_management.blade.php,135,card-management.reports.employee.print_history,True,card_management & card_management_reports,permission middleware
+resources/views/layouts/menu/__card_management.blade.php,141,card-management.reports.employee.lost_damaged,True,card_management & card_management_reports,permission middleware
 resources/views/layouts/menu/__corporate_management.blade.php,20,corporate-customer.index,True,corporate_customer,permission middleware
 resources/views/layouts/menu/__corporate_management.blade.php,33,corporate-sales.index,True,corporate_sales,permission middleware
 resources/views/layouts/menu/__accounts.blade.php,40,account-group.create,True,accounts & account_group,disabled by unconditional 403
@@ -143,31 +143,31 @@ resources/views/layouts/menu/__purchase.blade.php,80,brand.index,True,settings &
 resources/views/layouts/menu/__purchase.blade.php,92,product-categories.index,True,settings & product_category,permission middleware
 resources/views/layouts/menu/__purchase.blade.php,104,sub-category.index,True,settings & product_category,permission middleware
 resources/views/layouts/menu/__purchase.blade.php,116,product.index,True,settings & product,permission middleware
-resources/views/layouts/menu/__purchase.blade.php,131,purchase.create,True,purchase,permission middleware
-resources/views/layouts/menu/__purchase.blade.php,146,purchase.index,True,purchase,permission middleware
+resources/views/layouts/menu/__purchase.blade.php,131,purchase.create,True,purchase & purchase_create,permission middleware
+resources/views/layouts/menu/__purchase.blade.php,146,purchase.index,True,purchase & purchase_list,permission middleware
 resources/views/layouts/menu/__purchase.blade.php,160,purchase.supplier_payments_list,True,purchase & supplier_payment,permission middleware
 resources/views/layouts/menu/__purchase.blade.php,174,supplier.advance,False,,unresolved
-resources/views/layouts/menu/__purchase.blade.php,189,inventory.index,True,,controller checks (review)
-resources/views/layouts/menu/modular/__monitoring.blade.php,12,tracking.dashboard,True,,controller checks (review)
-resources/views/layouts/menu/modular/__monitoring.blade.php,23,tracking.live_location,True,live_location,permission middleware
-resources/views/layouts/menu/modular/__monitoring.blade.php,34,tracking.location_history,True,location_history,permission middleware
-resources/views/layouts/menu/modular/__crm.blade.php,3,crm.dashboard,True,crm,permission middleware
-resources/views/layouts/menu/modular/__crm.blade.php,9,leads.index,True,crm,permission middleware
-resources/views/layouts/menu/modular/__crm.blade.php,17,customer-types.index,True,crm & customer_type,permission middleware
-resources/views/layouts/menu/modular/__crm.blade.php,25,markets.index,True,crm & manage_markets,permission middleware
-resources/views/layouts/menu/modular/__crm.blade.php,37,report.leads,True,crm & crm_reports & leads_report,permission middleware
-resources/views/layouts/menu/modular/__crm.blade.php,43,report.outlet_types,True,crm & crm_reports & leads_report,permission middleware
-resources/views/layouts/menu/modular/__crm.blade.php,49,report.markets,True,crm & crm_reports & leads_report,permission middleware
-resources/views/layouts/menu/modular/__returns_management.blade.php,12,returns-management.dashboard,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__returns_management.blade.php,21,returns-management.sales-returns.index,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__returns_management.blade.php,31,returns-management.purchase-returns.index,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__returns_management.blade.php,40,returns-management.defect-stock.index,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__returns_management.blade.php,54,returns-management.report.sales_returns,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__returns_management.blade.php,62,returns-management.report.purchase_returns,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__returns_management.blade.php,70,returns-management.report.defect_stock,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__returns_management.blade.php,78,returns-management.report.return_summary,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__incentive_management.blade.php,5,incentive-settings.index,True,incentive_management,permission middleware
-resources/views/layouts/menu/modular/__incentive_management.blade.php,14,incentive-payments.index,True,incentive_management,permission middleware
+resources/views/layouts/menu/__purchase.blade.php,189,inventory.index,True,inventory,permission middleware
+resources/views/layouts/menu/modular/__monitoring.blade.php,13,tracking.dashboard,True,monitoring,permission middleware
+resources/views/layouts/menu/modular/__monitoring.blade.php,24,tracking.live_location,True,monitoring & live_location,permission middleware
+resources/views/layouts/menu/modular/__monitoring.blade.php,35,tracking.location_history,True,monitoring & location_history,permission middleware
+resources/views/layouts/menu/modular/__crm.blade.php,4,crm.dashboard,True,crm,permission middleware
+resources/views/layouts/menu/modular/__crm.blade.php,11,leads.index,True,crm & lead_entry,permission middleware
+resources/views/layouts/menu/modular/__crm.blade.php,20,customer-types.index,True,crm & customer_type,permission middleware
+resources/views/layouts/menu/modular/__crm.blade.php,28,markets.index,True,crm & manage_markets,permission middleware
+resources/views/layouts/menu/modular/__crm.blade.php,40,report.leads,True,crm & crm_reports & leads_report,permission middleware
+resources/views/layouts/menu/modular/__crm.blade.php,46,report.outlet_types,True,crm & crm_reports & leads_report,permission middleware
+resources/views/layouts/menu/modular/__crm.blade.php,52,report.markets,True,crm & crm_reports & leads_report,permission middleware
+resources/views/layouts/menu/modular/__returns_management.blade.php,12,returns-management.dashboard,True,returns_management,permission middleware
+resources/views/layouts/menu/modular/__returns_management.blade.php,21,returns-management.sales-returns.index,True,returns_management & sales_return,permission middleware
+resources/views/layouts/menu/modular/__returns_management.blade.php,31,returns-management.purchase-returns.index,True,returns_management & purchase_return,permission middleware
+resources/views/layouts/menu/modular/__returns_management.blade.php,41,returns-management.defect-stock.index,True,returns_management & sales_return & purchase_return,permission middleware
+resources/views/layouts/menu/modular/__returns_management.blade.php,57,returns-management.report.sales_returns,True,returns_management & sales_return,permission middleware
+resources/views/layouts/menu/modular/__returns_management.blade.php,67,returns-management.report.purchase_returns,True,returns_management & purchase_return,permission middleware
+resources/views/layouts/menu/modular/__returns_management.blade.php,77,returns-management.report.defect_stock,True,returns_management & sales_return & purchase_return,permission middleware
+resources/views/layouts/menu/modular/__returns_management.blade.php,87,returns-management.report.return_summary,True,returns_management & sales_return & purchase_return,permission middleware
+resources/views/layouts/menu/modular/__incentive_management.blade.php,5,incentive-settings.index,True,incentive_management & incentive_settings,permission middleware
+resources/views/layouts/menu/modular/__incentive_management.blade.php,14,incentive-payments.index,True,incentive_management & incentive_payment,permission middleware
 resources/views/layouts/menu/modular/__route_plan.blade.php,12,route_plan.dashboard,True,route_plan_management,permission middleware
 resources/views/layouts/menu/modular/__route_plan.blade.php,23,route-plans.index,True,route_plan_management & route_plans,permission middleware
 resources/views/layouts/menu/modular/__route_plan.blade.php,36,report.route_plans,True,route_plan_management & route_plan_reports,permission middleware
@@ -178,33 +178,33 @@ resources/views/layouts/menu/modular/__trainee_management.blade.php,22,trainee.i
 resources/views/layouts/menu/modular/__trainee_management.blade.php,33,trainee.tasks.index,True,trainee_management & trainee_tasks,permission middleware
 resources/views/layouts/menu/modular/__trainee_management.blade.php,44,trainee.visit_type.index,True,trainee_management & trainee_visits,permission middleware
 resources/views/layouts/menu/modular/__trainee_management.blade.php,55,trainee.visits.index,True,trainee_management & trainee_visits,permission middleware
-resources/views/layouts/menu/modular/__trainee_management.blade.php,70,report.trainee_visits,True,trainee_management & trainee_reports,permission middleware
-resources/views/layouts/menu/modular/__trainee_management.blade.php,78,report.trainee_performance,True,trainee_management & trainee_reports,permission middleware
-resources/views/layouts/menu/modular/__trainee_management.blade.php,86,report.trainee_performance_summary,True,trainee_management & trainee_reports,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,6,shomriddhi-advance.dashboard,True,shomriddhi_advance_dashboard,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,15,shomriddhi-advance.groups.index,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,22,shomriddhi-advance.members.index,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,31,card-management.kyc.index,True,,controller checks (review)
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,40,card-management.cashout.index,True,,controller checks (review)
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,47,card-management.transfers.index,True,,controller checks (review)
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,50,card-management.agents.index,True,,controller checks (review)
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,51,card-management.agents.transactions,True,,controller checks (review)
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,52,card-management.referrals.index,True,,controller checks (review)
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,58,shomriddhi-advance.field-officers.index,True,,controller checks (review)
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,65,shomriddhi-advance.field-officer-assignment.index,True,,controller checks (review)
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,72,shomriddhi-advance.accounts.index,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,79,shomriddhi-advance.passbooks.index,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,86,shomriddhi-advance.create,True,shomriddhi_advance_transaction_create,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,95,shomriddhi-advance.index,True,shomriddhi_advance_transaction_approve,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,104,shomriddhi-advance.reports.members,True,shomriddhi_advance_reports,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,106,shomriddhi-advance.reports.agents,True,shomriddhi_advance_reports,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,108,shomriddhi-advance.reports.deposit_withdraw,True,shomriddhi_advance_reports,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,110,shomriddhi-advance.reports.referrals,True,shomriddhi_advance_reports,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,114,shomriddhi-advance.reports.ledger,True,shomriddhi_advance_reports & shomriddhi_advance_ledger_report,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,122,shomriddhi-advance.reports.summary,True,shomriddhi_advance_reports & shomriddhi_advance_summary_report,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,128,shomriddhi-advance.reports.collection_sheet,True,shomriddhi_advance_reports,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,134,shomriddhi-advance.reports.daily_interest,True,shomriddhi_advance_reports & shomriddhi_advance_summary_report,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,144,shomriddhi-advance.slabs.index,True,,no explicit permission found (review)
+resources/views/layouts/menu/modular/__trainee_management.blade.php,71,report.trainee_visits,True,trainee_management & trainee_reports & trainee_visits_report,permission middleware
+resources/views/layouts/menu/modular/__trainee_management.blade.php,81,report.trainee_performance,True,trainee_management & trainee_reports & trainee_performance_report,permission middleware
+resources/views/layouts/menu/modular/__trainee_management.blade.php,91,report.trainee_performance_summary,True,trainee_management & trainee_reports & trainee_performance_summary_report,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,6,shomriddhi-advance.dashboard,True,shomriddhi_advance & shomriddhi_advance_dashboard,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,15,shomriddhi-advance.groups.index,True,shomriddhi_advance & shomriddhi_advance_groups,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,25,shomriddhi-advance.members.index,True,shomriddhi_advance & customer,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,34,card-management.kyc.index,True,,controller checks (review)
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,43,card-management.cashout.index,True,,controller checks (review)
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,50,card-management.transfers.index,True,,controller checks (review)
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,53,card-management.agents.index,True,,controller checks (review)
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,54,card-management.agents.transactions,True,,controller checks (review)
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,55,card-management.referrals.index,True,,controller checks (review)
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,61,shomriddhi-advance.field-officers.index,True,shomriddhi_advance,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,68,shomriddhi-advance.field-officer-assignment.index,True,shomriddhi_advance,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,75,shomriddhi-advance.accounts.index,True,shomriddhi_advance,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,85,shomriddhi-advance.passbooks.index,True,shomriddhi_advance & shomriddhi_advance_passbooks,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,95,shomriddhi-advance.create,True,shomriddhi_advance & shomriddhi_advance_transaction_create,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,104,shomriddhi-advance.index,True,shomriddhi_advance & shomriddhi_advance_transaction_approve,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,113,shomriddhi-advance.reports.members,True,shomriddhi_advance & shomriddhi_advance_reports,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,115,shomriddhi-advance.reports.agents,True,shomriddhi_advance & shomriddhi_advance_reports,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,117,shomriddhi-advance.reports.deposit_withdraw,True,shomriddhi_advance & shomriddhi_advance_reports,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,119,shomriddhi-advance.reports.referrals,True,shomriddhi_advance & shomriddhi_advance_reports,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,123,shomriddhi-advance.reports.ledger,True,shomriddhi_advance & shomriddhi_advance_reports & shomriddhi_advance_ledger_report,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,131,shomriddhi-advance.reports.summary,True,shomriddhi_advance & shomriddhi_advance_reports & shomriddhi_advance_summary_report,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,137,shomriddhi-advance.reports.collection_sheet,True,shomriddhi_advance & shomriddhi_advance_reports,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,143,shomriddhi-advance.reports.daily_interest,True,shomriddhi_advance & shomriddhi_advance_reports & shomriddhi_advance_summary_report,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_advance.blade.php,153,shomriddhi-advance.slabs.index,True,shomriddhi_advance & shomriddhi_advance_settings,permission middleware
 resources/views/layouts/menu/modular/__settings.blade.php,5,settings.dashboard,True,settings,permission middleware
 resources/views/layouts/menu/modular/__settings.blade.php,13,warehouses.index,True,settings & warehouse,permission middleware
 resources/views/layouts/menu/modular/__settings.blade.php,25,unit.index,True,settings & product_unit,permission middleware
@@ -213,51 +213,51 @@ resources/views/layouts/menu/modular/__settings.blade.php,41,product-categories.
 resources/views/layouts/menu/modular/__settings.blade.php,47,sub-category.index,True,settings & product_category,permission middleware
 resources/views/layouts/menu/modular/__settings.blade.php,55,product.index,True,settings & product,permission middleware
 resources/views/layouts/menu/modular/__settings.blade.php,63,price_book.index,True,settings & price_book,permission middleware
-resources/views/layouts/menu/modular/__settings.blade.php,74,locations.index,True,location_setup,permission middleware
+resources/views/layouts/menu/modular/__settings.blade.php,74,locations.index,True,settings & location_setup,permission middleware
 resources/views/layouts/menu/modular/__settings.blade.php,86,report.brand,True,settings & settings_report & report_brand,permission middleware
 resources/views/layouts/menu/modular/__settings.blade.php,95,report.category,True,settings & settings_report & report_category,permission middleware
 resources/views/layouts/menu/modular/__settings.blade.php,104,report.sub_category,True,settings & settings_report & report_sub_category,permission middleware
 resources/views/layouts/menu/modular/__settings.blade.php,113,report.product,True,settings & settings_report & report_product,permission middleware
 resources/views/layouts/menu/modular/__settings.blade.php,122,report.price_book,True,settings & settings_report & report_price_book_history,permission middleware
 resources/views/layouts/menu/modular/__settings.blade.php,128,report.price_book_history,True,settings & settings_report & report_price_book_history,permission middleware
-resources/views/layouts/menu/modular/__fixed_asset.blade.php,6,fixed-assets.dashboard,True,,controller checks (review)
-resources/views/layouts/menu/modular/__fixed_asset.blade.php,15,fixed-assets.categories.index,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__fixed_asset.blade.php,24,fixed-assets.create,True,,controller checks (review)
-resources/views/layouts/menu/modular/__fixed_asset.blade.php,33,fixed-assets.index,True,,controller checks (review)
-resources/views/layouts/menu/modular/__fixed_asset.blade.php,42,fixed-assets.depreciation.index,True,,controller checks (review)
-resources/views/layouts/menu/modular/__fixed_asset.blade.php,53,fixed-assets.reports.register,True,,controller checks (review)
-resources/views/layouts/menu/modular/__fixed_asset.blade.php,60,fixed-assets.reports.depreciation,True,,controller checks (review)
-resources/views/layouts/menu/modular/__fixed_asset.blade.php,67,fixed-assets.reports.addition_disposal,True,,controller checks (review)
-resources/views/layouts/menu/modular/__fixed_asset.blade.php,74,fixed-assets.reports.category_summary,True,,controller checks (review)
-resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,5,shomriddhi-fdr.dashboard,True,shomriddhi_fdr & shomriddhi_fdr_dashboard,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,12,shomriddhi-fdr.accounts.index,True,shomriddhi_fdr & shomriddhi_fdr_accounts,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,19,shomriddhi-fdr.transactions.index,True,shomriddhi_fdr & shomriddhi_fdr_accounts,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,26,shomriddhi-fdr.encashment-requests,True,shomriddhi_fdr & shomriddhi_fdr_accounts,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,33,shomriddhi-fdr.reports.maturity,True,shomriddhi_fdr & shomriddhi_fdr_reports,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,41,shomriddhi-fdr.reports.transaction,True,shomriddhi_fdr & shomriddhi_fdr_reports,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,49,shomriddhi-fdr.reports.ledger,True,shomriddhi_fdr & shomriddhi_fdr_reports,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,57,shomriddhi-fdr.reports.active-accounts,True,shomriddhi_fdr & shomriddhi_fdr_reports,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,65,shomriddhi-fdr.reports.closed-accounts,True,shomriddhi_fdr & shomriddhi_fdr_reports,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,73,shomriddhi-fdr.reports.scheme-summary,True,shomriddhi_fdr & shomriddhi_fdr_reports,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,83,shomriddhi-fdr.schemes.index,True,shomriddhi_fdr & shomriddhi_fdr_schemes,permission middleware
-resources/views/layouts/menu/modular/__user_management.blade.php,3,user_management.dashboard,True,user_management,permission middleware
-resources/views/layouts/menu/modular/__user_management.blade.php,10,user.index,True,user_management & users,permission middleware
-resources/views/layouts/menu/modular/__user_management.blade.php,19,role.index,True,user_management & role_management,permission middleware
-resources/views/layouts/menu/modular/__user_management.blade.php,30,user.report,True,user_management & user_management_reports & users_report,permission middleware
+resources/views/layouts/menu/modular/__fixed_asset.blade.php,6,fixed-assets.dashboard,True,fixed_asset,permission middleware
+resources/views/layouts/menu/modular/__fixed_asset.blade.php,15,fixed-assets.categories.index,True,fixed_asset & fixed_asset_category_view,permission middleware
+resources/views/layouts/menu/modular/__fixed_asset.blade.php,24,fixed-assets.create,True,fixed_asset,permission middleware
+resources/views/layouts/menu/modular/__fixed_asset.blade.php,33,fixed-assets.index,True,fixed_asset,permission middleware
+resources/views/layouts/menu/modular/__fixed_asset.blade.php,42,fixed-assets.depreciation.index,True,fixed_asset,permission middleware
+resources/views/layouts/menu/modular/__fixed_asset.blade.php,53,fixed-assets.reports.register,True,fixed_asset,permission middleware
+resources/views/layouts/menu/modular/__fixed_asset.blade.php,60,fixed-assets.reports.depreciation,True,fixed_asset,permission middleware
+resources/views/layouts/menu/modular/__fixed_asset.blade.php,67,fixed-assets.reports.addition_disposal,True,fixed_asset,permission middleware
+resources/views/layouts/menu/modular/__fixed_asset.blade.php,74,fixed-assets.reports.category_summary,True,fixed_asset,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,6,shomriddhi-fdr.dashboard,True,shomriddhi_fdr & shomriddhi_fdr_dashboard,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,15,shomriddhi-fdr.accounts.index,True,shomriddhi_fdr & shomriddhi_fdr_accounts,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,24,shomriddhi-fdr.transactions.index,True,shomriddhi_fdr & shomriddhi_fdr_accounts,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,32,shomriddhi-fdr.encashment-requests,True,shomriddhi_fdr & shomriddhi_fdr_accounts,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,40,shomriddhi-fdr.reports.maturity,True,shomriddhi_fdr & shomriddhi_fdr_reports & shomriddhi_fdr_maturity_report,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,50,shomriddhi-fdr.reports.transaction,True,shomriddhi_fdr & shomriddhi_fdr_reports & shomriddhi_fdr_transaction_report,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,60,shomriddhi-fdr.reports.ledger,True,shomriddhi_fdr & shomriddhi_fdr_reports & shomriddhi_fdr_ledger_report,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,70,shomriddhi-fdr.reports.active-accounts,True,shomriddhi_fdr & shomriddhi_fdr_reports & shomriddhi_fdr_active_accounts_report,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,80,shomriddhi-fdr.reports.closed-accounts,True,shomriddhi_fdr & shomriddhi_fdr_reports & shomriddhi_fdr_closed_accounts_report,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,90,shomriddhi-fdr.reports.scheme-summary,True,shomriddhi_fdr & shomriddhi_fdr_reports & shomriddhi_fdr_scheme_summary_report,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_fdr.blade.php,102,shomriddhi-fdr.schemes.index,True,shomriddhi_fdr & shomriddhi_fdr_schemes,permission middleware
+resources/views/layouts/menu/modular/__user_management.blade.php,4,user_management.dashboard,True,user_management,permission middleware
+resources/views/layouts/menu/modular/__user_management.blade.php,11,user.index,True,user_management & users,permission middleware
+resources/views/layouts/menu/modular/__user_management.blade.php,20,role.index,True,user_management & role_management,permission middleware
+resources/views/layouts/menu/modular/__user_management.blade.php,31,user.report,True,user_management & user_management_reports & users_report,permission middleware
 resources/views/layouts/menu/modular/__office_management.blade.php,4,office_management.dashboard,True,office_management,permission middleware
 resources/views/layouts/menu/modular/__office_management.blade.php,11,notices.index,True,office_management & notice_management,permission middleware
 resources/views/layouts/menu/modular/__office_management.blade.php,19,meetings.index,True,office_management & meeting_management,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,6,shomriddhi-dps.dashboard,True,shomriddhi_dps_dashboard,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,15,shomriddhi-dps.accounts.index,True,shomriddhi_dps_accounts,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,22,shomriddhi-dps.transactions.create,True,shomriddhi_dps_accounts,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,29,shomriddhi-dps.transactions.index,True,shomriddhi_dps_accounts,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,40,shomriddhi-dps.reports.active-accounts,True,shomriddhi_dps_reports,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,46,shomriddhi-dps.reports.matured-accounts,True,shomriddhi_dps_reports,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,52,shomriddhi-dps.reports.defaulted-accounts,True,shomriddhi_dps_reports,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,58,shomriddhi-dps.reports.transaction,True,shomriddhi_dps_reports,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,64,shomriddhi-dps.reports.ledger,True,shomriddhi_dps_reports,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,70,shomriddhi-dps.reports.scheme-summary,True,shomriddhi_dps_reports,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,80,shomriddhi-dps.schemes.index,True,shomriddhi_dps_schemes,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,7,shomriddhi-dps.dashboard,True,shomriddhi_dps & shomriddhi_dps_dashboard,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,18,shomriddhi-dps.accounts.index,True,shomriddhi_dps & shomriddhi_dps_accounts,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,27,shomriddhi-dps.transactions.create,True,shomriddhi_dps & shomriddhi_dps_accounts & shomriddhi_dps_account_pay_installment,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,36,shomriddhi-dps.transactions.index,True,shomriddhi_dps & shomriddhi_dps_accounts,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,49,shomriddhi-dps.reports.active-accounts,True,shomriddhi_dps & shomriddhi_dps_reports & shomriddhi_dps_active_accounts_report,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,57,shomriddhi-dps.reports.matured-accounts,True,shomriddhi_dps & shomriddhi_dps_reports & shomriddhi_dps_matured_accounts_report,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,65,shomriddhi-dps.reports.defaulted-accounts,True,shomriddhi_dps & shomriddhi_dps_reports & shomriddhi_dps_defaulted_accounts_report,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,73,shomriddhi-dps.reports.transaction,True,shomriddhi_dps & shomriddhi_dps_reports & shomriddhi_dps_transaction_report,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,81,shomriddhi-dps.reports.ledger,True,shomriddhi_dps & shomriddhi_dps_reports & shomriddhi_dps_ledger_report,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,89,shomriddhi-dps.reports.scheme-summary,True,shomriddhi_dps & shomriddhi_dps_reports & shomriddhi_dps_scheme_summary_report,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_dps.blade.php,101,shomriddhi-dps.schemes.index,True,shomriddhi_dps & shomriddhi_dps_schemes,permission middleware
 resources/views/layouts/menu/modular/__hrm.blade.php,11,hrm.dashboard,True,hrm,permission middleware
 resources/views/layouts/menu/modular/__hrm.blade.php,25,departments.index,True,hrm & department,permission middleware
 resources/views/layouts/menu/modular/__hrm.blade.php,36,designations.index,True,hrm & designation,permission middleware
@@ -267,35 +267,36 @@ resources/views/layouts/menu/modular/__hrm.blade.php,69,shifts.index,True,hrm & 
 resources/views/layouts/menu/modular/__hrm.blade.php,80,leave-types.index,True,hrm & leave_type,permission middleware
 resources/views/layouts/menu/modular/__hrm.blade.php,96,employees.index,True,hrm & employee,permission middleware
 resources/views/layouts/menu/modular/__hrm.blade.php,107,leave.index,True,hrm & leave,permission middleware
-resources/views/layouts/menu/modular/__hrm.blade.php,118,employees.attendance,True,hrm & employee_attendance,permission middleware
-resources/views/layouts/menu/modular/__hrm.blade.php,132,hrm-settings.index,True,hrm & hrm_settings,permission middleware
-resources/views/layouts/menu/modular/__hrm.blade.php,148,report.department,True,hrm & hrm_reports & department_report,permission middleware
-resources/views/layouts/menu/modular/__hrm.blade.php,158,report.designation,True,hrm & hrm_reports & designation_report,permission middleware
-resources/views/layouts/menu/modular/__hrm.blade.php,168,report.holiday,True,hrm & hrm_reports & holiday_report,permission middleware
-resources/views/layouts/menu/modular/__hrm.blade.php,178,report.employee,True,hrm & hrm_reports & employee_report,permission middleware
-resources/views/layouts/menu/modular/__hrm.blade.php,189,report.attendance-sheet,True,hrm & hrm_reports & attendance_sheet,permission middleware
-resources/views/layouts/menu/modular/__hrm.blade.php,196,report.daily-attendance-sheet,True,hrm & hrm_reports & attendance_sheet,permission middleware
-resources/views/layouts/menu/modular/__hrm.blade.php,207,report.attendance-summary,True,hrm & hrm_reports & attendance_summary,permission middleware
-resources/views/layouts/menu/modular/__hrm.blade.php,215,report.attendance-reminder,True,hrm & hrm_reports & attendance_reminder,permission middleware
-resources/views/layouts/menu/modular/__hrm.blade.php,229,report.live_attendance,True,hrm & hrm_reports & live_attendance,permission middleware
+resources/views/layouts/menu/modular/__hrm.blade.php,117,employee-movements.index,True,hrm & employee_movement,permission middleware
+resources/views/layouts/menu/modular/__hrm.blade.php,127,employees.attendance,True,hrm & employee_attendance,permission middleware
+resources/views/layouts/menu/modular/__hrm.blade.php,141,hrm-settings.index,True,hrm & hrm_settings,permission middleware
+resources/views/layouts/menu/modular/__hrm.blade.php,157,report.department,True,hrm & hrm_reports & department_report,permission middleware
+resources/views/layouts/menu/modular/__hrm.blade.php,167,report.designation,True,hrm & hrm_reports & designation_report,permission middleware
+resources/views/layouts/menu/modular/__hrm.blade.php,177,report.holiday,True,hrm & hrm_reports & holiday_report,permission middleware
+resources/views/layouts/menu/modular/__hrm.blade.php,187,report.employee,True,hrm & hrm_reports & employee_report,permission middleware
+resources/views/layouts/menu/modular/__hrm.blade.php,198,report.attendance-sheet,True,hrm & hrm_reports & attendance_sheet,permission middleware
+resources/views/layouts/menu/modular/__hrm.blade.php,205,report.daily-attendance-sheet,True,hrm & hrm_reports & attendance_sheet,permission middleware
+resources/views/layouts/menu/modular/__hrm.blade.php,216,report.attendance-summary,True,hrm & hrm_reports & attendance_summary,permission middleware
+resources/views/layouts/menu/modular/__hrm.blade.php,226,report.attendance-reminder,True,hrm & hrm_reports & attendance_reminder,permission middleware
+resources/views/layouts/menu/modular/__hrm.blade.php,239,report.live_attendance,True,hrm & hrm_reports & live_attendance,permission middleware
 resources/views/layouts/menu/modular/__employee_profile.blade.php,11,employee_profile.dashboard,True,,no explicit permission found (review)
 resources/views/layouts/menu/modular/__employee_profile.blade.php,18,employee_profile.profile.index,True,,no explicit permission found (review)
 resources/views/layouts/menu/modular/__employee_profile.blade.php,25,employee_profile.payroll.index,True,,no explicit permission found (review)
 resources/views/layouts/menu/modular/__employee_profile.blade.php,32,employee_profile.leave.index,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__company_loan.blade.php,9,company_loan.dashboard,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__company_loan.blade.php,22,company_loan.index,True,manage_company_loan,permission middleware
-resources/views/layouts/menu/modular/__company_loan.blade.php,39,company_loan.reports.statement,True,company_loan_report_statement,permission middleware
-resources/views/layouts/menu/modular/__company_loan.blade.php,50,company_loan.reports.receivable_summary,True,company_loan_report_receivable,permission middleware
-resources/views/layouts/menu/modular/__company_loan.blade.php,61,company_loan.reports.payable_summary,True,company_loan_report_payable,permission middleware
-resources/views/layouts/menu/modular/__company_loan.blade.php,72,company_loan.reports.due_installments,True,company_loan_report_due_installments,permission middleware
-resources/views/layouts/menu/modular/__sms_management.blade.php,12,sms_management.dashboard,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__sms_management.blade.php,22,sms_management.campaign.index,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__sms_management.blade.php,32,sms_management.logs.index,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__sms_management.blade.php,46,sms_management.templates.index,True,,no explicit permission found (review)
+resources/views/layouts/menu/modular/__company_loan.blade.php,10,company_loan.dashboard,True,company_loan,permission middleware
+resources/views/layouts/menu/modular/__company_loan.blade.php,23,company_loan.index,True,company_loan & manage_company_loan,permission middleware
+resources/views/layouts/menu/modular/__company_loan.blade.php,41,company_loan.reports.statement,True,company_loan & company_loan_reports & company_loan_report_statement,permission middleware
+resources/views/layouts/menu/modular/__company_loan.blade.php,52,company_loan.reports.receivable_summary,True,company_loan & company_loan_reports & company_loan_report_receivable,permission middleware
+resources/views/layouts/menu/modular/__company_loan.blade.php,63,company_loan.reports.payable_summary,True,company_loan & company_loan_reports & company_loan_report_payable,permission middleware
+resources/views/layouts/menu/modular/__company_loan.blade.php,74,company_loan.reports.due_installments,True,company_loan & company_loan_reports & company_loan_report_due_installments,permission middleware
+resources/views/layouts/menu/modular/__sms_management.blade.php,12,sms_management.dashboard,True,sms_dashboard,permission middleware
+resources/views/layouts/menu/modular/__sms_management.blade.php,22,sms_management.campaign.index,True,sms_campaign,permission middleware
+resources/views/layouts/menu/modular/__sms_management.blade.php,32,sms_management.logs.index,True,sms_logs,permission middleware
+resources/views/layouts/menu/modular/__sms_management.blade.php,46,sms_management.templates.index,True,sms_templates,permission middleware
 resources/views/layouts/menu/modular/__sms_management.blade.php,56,sms_management.gateways.index,True,sms_gateways,permission middleware
 resources/views/layouts/menu/modular/__sr_management.blade.php,12,sr_management.dashboard,True,sr_management,permission middleware
 resources/views/layouts/menu/modular/__sr_management.blade.php,22,sr.index,True,sr_management & sr,permission middleware
-resources/views/layouts/menu/modular/__sr_management.blade.php,33,tasks.index,True,,no explicit permission found (review)
+resources/views/layouts/menu/modular/__sr_management.blade.php,33,tasks.index,True,,controller checks (review)
 resources/views/layouts/menu/modular/__sr_management.blade.php,44,sr_lead_collection.index,True,sr_management & sr_lead_collection,permission middleware
 resources/views/layouts/menu/modular/__sr_management.blade.php,55,sr_route_plans.index,True,sr_management & sr_route_plan,permission middleware
 resources/views/layouts/menu/modular/__sr_management.blade.php,66,sr-visits.index,True,sr_management & sr_visits,permission middleware
@@ -307,9 +308,9 @@ resources/views/layouts/menu/modular/__sr_management.blade.php,123,report.sr_vis
 resources/views/layouts/menu/modular/__sr_management.blade.php,131,report.sr_social_engagements,True,sr_management & sr_reports,permission middleware
 resources/views/layouts/menu/modular/__sr_management.blade.php,139,report.sr_leads,True,sr_management & sr_reports,permission middleware
 resources/views/layouts/menu/modular/__product_utilize.blade.php,12,product-utilizes.dashboard,True,product_utilize,permission middleware
-resources/views/layouts/menu/modular/__product_utilize.blade.php,22,product-utilizes.create,True,product_utilize,permission middleware
-resources/views/layouts/menu/modular/__product_utilize.blade.php,33,product-utilizes.index,True,product_utilize,permission middleware
-resources/views/layouts/menu/modular/__product_utilize.blade.php,47,product-utilizes.report,True,product_utilize,permission middleware
+resources/views/layouts/menu/modular/__product_utilize.blade.php,22,product-utilizes.create,True,product_utilize & product_utilize_create,permission middleware
+resources/views/layouts/menu/modular/__product_utilize.blade.php,33,product-utilizes.index,True,product_utilize & product_utilize_list,permission middleware
+resources/views/layouts/menu/modular/__product_utilize.blade.php,47,product-utilizes.report,True,product_utilize & product_utilize_reports & product_utilize_report,permission middleware
 resources/views/layouts/menu/modular/__forms_hub.blade.php,5,forms_hub.dashboard,True,forms_hub,permission middleware
 resources/views/layouts/menu/modular/__forms_hub.blade.php,11,forms_hub.customer,True,forms_hub,permission middleware
 resources/views/layouts/menu/modular/__forms_hub.blade.php,17,forms_hub.supplier,True,forms_hub,permission middleware
@@ -318,13 +319,13 @@ resources/views/layouts/menu/modular/__forms_hub.blade.php,29,forms_hub.dps,True
 resources/views/layouts/menu/modular/__forms_hub.blade.php,35,forms_hub.fdr,True,forms_hub,permission middleware
 resources/views/layouts/menu/modular/__forms_hub.blade.php,41,forms_hub.shomriddhi.index,True,forms_hub,permission middleware
 resources/views/layouts/menu/modular/__payroll.blade.php,11,payroll.dashboard,True,payroll,permission middleware
-resources/views/layouts/menu/modular/__payroll.blade.php,23,employee-advances.index,True,payroll,permission middleware
-resources/views/layouts/menu/modular/__payroll.blade.php,32,employee-advances.requests,True,payroll,permission middleware
-resources/views/layouts/menu/modular/__payroll.blade.php,45,salary-structures.index,True,payroll,permission middleware
-resources/views/layouts/menu/modular/__payroll.blade.php,60,salary-processes.create,True,payroll,permission middleware
-resources/views/layouts/menu/modular/__payroll.blade.php,71,salary-processes.index,True,payroll,permission middleware
-resources/views/layouts/menu/modular/__payroll.blade.php,88,report.salary-sheet,True,payroll & payroll_reports & salary_sheet,permission middleware
-resources/views/layouts/menu/modular/__payroll.blade.php,98,report.employee-advance,True,payroll & payroll_reports,permission middleware
+resources/views/layouts/menu/modular/__payroll.blade.php,24,employee-advances.index,True,payroll & employee_advances,permission middleware
+resources/views/layouts/menu/modular/__payroll.blade.php,35,employee-advances.requests,True,payroll & employee_advances,permission middleware
+resources/views/layouts/menu/modular/__payroll.blade.php,50,salary-structures.index,True,payroll & salary_structures,permission middleware
+resources/views/layouts/menu/modular/__payroll.blade.php,66,salary-processes.create,True,payroll & salary_process,permission middleware
+resources/views/layouts/menu/modular/__payroll.blade.php,77,salary-processes.index,True,payroll & salary_process_lists,permission middleware
+resources/views/layouts/menu/modular/__payroll.blade.php,94,report.salary-sheet,True,payroll & payroll_reports & salary_sheet,permission middleware
+resources/views/layouts/menu/modular/__payroll.blade.php,105,report.employee-advance,True,payroll & payroll_reports & employee_advances,permission middleware
 resources/views/layouts/menu/modular/__sales.blade.php,7,sales.dashboard,True,sales,permission middleware
 resources/views/layouts/menu/modular/__sales.blade.php,23,customer.index,True,customer,permission middleware
 resources/views/layouts/menu/modular/__sales.blade.php,34,customer-payment.index,True,sales_payment_receive,permission middleware
@@ -343,18 +344,18 @@ resources/views/layouts/menu/modular/__sales.blade.php,182,report.sale,True,sale
 resources/views/layouts/menu/modular/__sales.blade.php,188,report.invoice_profit_loss,True,sales_reports & sale_report,permission middleware
 resources/views/layouts/menu/modular/__sales.blade.php,195,report.product_profit_loss,True,sales_reports & sale_report,permission middleware
 resources/views/layouts/menu/modular/__sales.blade.php,205,report.customer_due,True,sales_reports & customer_due_report,permission middleware
-resources/views/layouts/menu/modular/__stock_conversion.blade.php,12,stock-conversions.dashboard,True,stock_conversion,permission middleware
-resources/views/layouts/menu/modular/__stock_conversion.blade.php,22,stock-conversions.create,True,stock_conversion,permission middleware
-resources/views/layouts/menu/modular/__stock_conversion.blade.php,33,stock-conversions.index,True,stock_conversion,permission middleware
-resources/views/layouts/menu/modular/__stock_conversion.blade.php,49,stock-conversions.report,True,stock_conversion_report,permission middleware
+resources/views/layouts/menu/modular/__stock_conversion.blade.php,13,stock-conversions.dashboard,True,stock_conversion_management & stock_conversion,permission middleware
+resources/views/layouts/menu/modular/__stock_conversion.blade.php,24,stock-conversions.create,True,stock_conversion_management & stock_conversion & stock_conversion_create,permission middleware
+resources/views/layouts/menu/modular/__stock_conversion.blade.php,35,stock-conversions.index,True,stock_conversion_management & stock_conversion,permission middleware
+resources/views/layouts/menu/modular/__stock_conversion.blade.php,51,stock-conversions.report,True,stock_conversion_management & stock_conversion_reports & stock_conversion_report,permission middleware
 resources/views/layouts/menu/modular/__stock_transfer.blade.php,11,stock-transfers.dashboard,True,stock_transfer_management & stock_transfer,permission middleware
 resources/views/layouts/menu/modular/__stock_transfer.blade.php,21,stock-transfers.index,True,stock_transfer_management & stock_transfer,permission middleware
 resources/views/layouts/menu/modular/__stock_transfer.blade.php,32,stock-transfers.receive_list,True,stock_transfer_management & stock_transfer_receive,permission middleware
 resources/views/layouts/menu/modular/__stock_transfer.blade.php,41,stock-transfers.pending_dispatch_returns,True,stock_transfer_management & stock_transfer,permission middleware
 resources/views/layouts/menu/modular/__stock_transfer.blade.php,50,stock-transfers.pending_returns,True,stock_transfer_management & stock_transfer_receive,permission middleware
 resources/views/layouts/menu/modular/__stock_transfer.blade.php,59,stock-transfers.incoming_history,True,stock_transfer_management & stock_transfer_receive,permission middleware
-resources/views/layouts/menu/modular/__stock_transfer.blade.php,75,stock-transfers.report,True,stock_transfer_management & stock_transfer_report,permission middleware
-resources/views/layouts/menu/modular/__stock_transfer.blade.php,82,stock-transfers.return_report,True,stock_transfer_management & stock_transfer_report,permission middleware
+resources/views/layouts/menu/modular/__stock_transfer.blade.php,75,stock-transfers.report,True,stock_transfer_management & stock_transfer_reports & stock_transfer_report,permission middleware
+resources/views/layouts/menu/modular/__stock_transfer.blade.php,82,stock-transfers.return_report,True,stock_transfer_management & stock_transfer_reports & stock_transfer_report,permission middleware
 resources/views/layouts/menu/modular/__reports.blade.php,14,report.cash_or_bank_book,True,accounts_reports & cash_book,permission middleware
 resources/views/layouts/menu/modular/__reports.blade.php,25,report.receipt_and_payment,True,accounts_reports & receipt_and_payment,permission middleware
 resources/views/layouts/menu/modular/__reports.blade.php,36,report.ledger,True,ledger,permission middleware
@@ -362,20 +363,20 @@ resources/views/layouts/menu/modular/__reports.blade.php,47,report.trial_balance
 resources/views/layouts/menu/modular/__reports.blade.php,58,report.income_statement,True,income_statement,permission middleware
 resources/views/layouts/menu/modular/__reports.blade.php,69,report.balance_sheet,True,balance_sheet,permission middleware
 resources/views/layouts/menu/modular/__card_management.blade.php,5,card-management.dashboard,True,,controller checks (review)
-resources/views/layouts/menu/modular/__card_management.blade.php,15,card-management.member.index,True,,controller checks (review)
-resources/views/layouts/menu/modular/__card_management.blade.php,24,card-management.member.logs,True,,controller checks (review)
-resources/views/layouts/menu/modular/__card_management.blade.php,33,card-management.employee.index,True,,controller checks (review)
-resources/views/layouts/menu/modular/__card_management.blade.php,42,card-management.employee.logs,True,,controller checks (review)
-resources/views/layouts/menu/modular/__card_management.blade.php,50,card-management.collection.index,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__card_management.blade.php,57,card-management.settings.index,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__card_management.blade.php,64,card-management.transaction-settings.index,True,,controller checks (review)
-resources/views/layouts/menu/modular/__card_management.blade.php,74,card-management.reports.collection,True,,controller checks (review)
-resources/views/layouts/menu/modular/__card_management.blade.php,92,card-management.reports.member.status_summary,True,,controller checks (review)
-resources/views/layouts/menu/modular/__card_management.blade.php,98,card-management.reports.member.print_history,True,,controller checks (review)
-resources/views/layouts/menu/modular/__card_management.blade.php,104,card-management.reports.member.lost_damaged,True,,controller checks (review)
-resources/views/layouts/menu/modular/__card_management.blade.php,124,card-management.reports.employee.status_summary,True,,controller checks (review)
-resources/views/layouts/menu/modular/__card_management.blade.php,130,card-management.reports.employee.print_history,True,,controller checks (review)
-resources/views/layouts/menu/modular/__card_management.blade.php,136,card-management.reports.employee.lost_damaged,True,,controller checks (review)
+resources/views/layouts/menu/modular/__card_management.blade.php,15,card-management.member.index,True,card_management & member_card,permission middleware
+resources/views/layouts/menu/modular/__card_management.blade.php,24,card-management.member.logs,True,card_management & member_card & member_card_logs,permission middleware
+resources/views/layouts/menu/modular/__card_management.blade.php,33,card-management.employee.index,True,card_management & employee_card,permission middleware
+resources/views/layouts/menu/modular/__card_management.blade.php,42,card-management.employee.logs,True,card_management & employee_card & employee_card_logs,permission middleware
+resources/views/layouts/menu/modular/__card_management.blade.php,51,card-management.collection.index,True,card_management & card_collection,permission middleware
+resources/views/layouts/menu/modular/__card_management.blade.php,60,card-management.settings.index,True,card_management & card_management_settings,permission middleware
+resources/views/layouts/menu/modular/__card_management.blade.php,68,card-management.transaction-settings.index,True,,controller checks (review)
+resources/views/layouts/menu/modular/__card_management.blade.php,78,card-management.reports.collection,True,card_management & card_management_reports,permission middleware
+resources/views/layouts/menu/modular/__card_management.blade.php,96,card-management.reports.member.status_summary,True,card_management & card_management_reports,permission middleware
+resources/views/layouts/menu/modular/__card_management.blade.php,102,card-management.reports.member.print_history,True,card_management & card_management_reports,permission middleware
+resources/views/layouts/menu/modular/__card_management.blade.php,108,card-management.reports.member.lost_damaged,True,card_management & card_management_reports,permission middleware
+resources/views/layouts/menu/modular/__card_management.blade.php,128,card-management.reports.employee.status_summary,True,card_management & card_management_reports,permission middleware
+resources/views/layouts/menu/modular/__card_management.blade.php,134,card-management.reports.employee.print_history,True,card_management & card_management_reports,permission middleware
+resources/views/layouts/menu/modular/__card_management.blade.php,140,card-management.reports.employee.lost_damaged,True,card_management & card_management_reports,permission middleware
 resources/views/layouts/menu/modular/__accounts.blade.php,11,accounts.dashboard,True,accounts,permission middleware
 resources/views/layouts/menu/modular/__accounts.blade.php,26,account-group.index,True,accounts & account_group,permission middleware
 resources/views/layouts/menu/modular/__accounts.blade.php,37,account-head.index,True,accounts,permission middleware
@@ -384,19 +385,19 @@ resources/views/layouts/menu/modular/__accounts.blade.php,64,voucher.index,True,
 resources/views/layouts/menu/modular/__accounts.blade.php,75,voucher.index,True,accounts,permission middleware
 resources/views/layouts/menu/modular/__accounts.blade.php,86,voucher.index,True,accounts,permission middleware
 resources/views/layouts/menu/modular/__accounts.blade.php,97,voucher.index,True,accounts,permission middleware
-resources/views/layouts/menu/modular/__accounts.blade.php,107,inter_company_settlements.index,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__accounts.blade.php,116,inter_company_settlements.receive_list,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__accounts.blade.php,132,report.cash_or_bank_book,True,accounts_reports & cash_book,permission middleware
-resources/views/layouts/menu/modular/__accounts.blade.php,139,report.cash_or_bank_transaction_details,True,accounts_reports & cash_book,permission middleware
-resources/views/layouts/menu/modular/__accounts.blade.php,150,report.receipt_and_payment,True,accounts_reports & receipt_and_payment,permission middleware
-resources/views/layouts/menu/modular/__accounts.blade.php,161,report.ledger,True,ledger,permission middleware
-resources/views/layouts/menu/modular/__accounts.blade.php,168,report.accounts_customer_ledger,True,ledger,permission middleware
-resources/views/layouts/menu/modular/__accounts.blade.php,169,report.accounts_supplier_ledger,True,ledger,permission middleware
-resources/views/layouts/menu/modular/__accounts.blade.php,171,report.inter_company_ledger,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__accounts.blade.php,184,report.trial_balance,True,trial_balance,permission middleware
-resources/views/layouts/menu/modular/__accounts.blade.php,195,report.income_statement,True,income_statement,permission middleware
-resources/views/layouts/menu/modular/__accounts.blade.php,206,report.balance_sheet,True,balance_sheet,permission middleware
-resources/views/layouts/menu/modular/__accounts.blade.php,217,report.daily_transactions,True,daily_transactions_report,permission middleware
+resources/views/layouts/menu/modular/__accounts.blade.php,108,inter_company_settlements.index,True,accounts & inter_company_settlements,permission middleware
+resources/views/layouts/menu/modular/__accounts.blade.php,119,inter_company_settlements.receive_list,True,accounts & inter_company_settlements,permission middleware
+resources/views/layouts/menu/modular/__accounts.blade.php,136,report.cash_or_bank_book,True,accounts_reports & cash_book,permission middleware
+resources/views/layouts/menu/modular/__accounts.blade.php,143,report.cash_or_bank_transaction_details,True,accounts_reports & cash_book,permission middleware
+resources/views/layouts/menu/modular/__accounts.blade.php,154,report.receipt_and_payment,True,accounts_reports & receipt_and_payment,permission middleware
+resources/views/layouts/menu/modular/__accounts.blade.php,165,report.ledger,True,ledger,permission middleware
+resources/views/layouts/menu/modular/__accounts.blade.php,172,report.accounts_customer_ledger,True,ledger,permission middleware
+resources/views/layouts/menu/modular/__accounts.blade.php,173,report.accounts_supplier_ledger,True,ledger,permission middleware
+resources/views/layouts/menu/modular/__accounts.blade.php,176,report.inter_company_ledger,True,accounts_reports & ledger,permission middleware
+resources/views/layouts/menu/modular/__accounts.blade.php,190,report.trial_balance,True,trial_balance,permission middleware
+resources/views/layouts/menu/modular/__accounts.blade.php,201,report.income_statement,True,income_statement,permission middleware
+resources/views/layouts/menu/modular/__accounts.blade.php,212,report.balance_sheet,True,balance_sheet,permission middleware
+resources/views/layouts/menu/modular/__accounts.blade.php,223,report.daily_transactions,True,daily_transactions_report,permission middleware
 resources/views/layouts/menu/modular/__contractor_management.blade.php,5,contractor_management.dashboard,True,contractor_management,permission middleware
 resources/views/layouts/menu/modular/__contractor_management.blade.php,14,contractor_management.types.index,True,contractor_management,permission middleware
 resources/views/layouts/menu/modular/__contractor_management.blade.php,24,contractor_management.contractors.index,True,contractor_management,permission middleware
@@ -436,35 +437,35 @@ resources/views/layouts/menu/modular/__microfinance.blade.php,224,microfinance.r
 resources/views/layouts/menu/modular/__microfinance.blade.php,233,microfinance.report.savings-portfolio,False,,unresolved
 resources/views/layouts/menu/modular/__microfinance.blade.php,242,microfinance.report.due-overdue,False,,unresolved
 resources/views/layouts/menu/modular/__microfinance.blade.php,251,microfinance.report.loan-disbursement,False,,unresolved
-resources/views/layouts/menu/modular/__branch_management.blade.php,3,branch_management.dashboard,True,branch_management,permission middleware
-resources/views/layouts/menu/modular/__branch_management.blade.php,10,sister-concerns.index,True,branch_management,permission middleware
-resources/views/layouts/menu/modular/__branch_management.blade.php,20,branch_report.daily_income_statement,True,branch_management & branch_management_reports,permission middleware
-resources/views/layouts/menu/modular/__branch_management.blade.php,26,sister-concerns.report,True,branch_management & branch_management_reports & branch_report,permission middleware
-resources/views/layouts/menu/modular/__branch_management.blade.php,32,branch.employee_report,True,branch_management & branch_management_reports & branch_report,permission middleware
-resources/views/layouts/menu/modular/__branch_management.blade.php,40,branch_report.cash_or_bank_book,True,branch_management & branch_management_reports,permission middleware
-resources/views/layouts/menu/modular/__branch_management.blade.php,46,branch_report.receipt_and_payment,True,branch_management & branch_management_reports,permission middleware
-resources/views/layouts/menu/modular/__branch_management.blade.php,52,branch_report.ledger,True,branch_management & branch_management_reports,permission middleware
-resources/views/layouts/menu/modular/__branch_management.blade.php,58,branch_report.branch_ledger,True,branch_management & branch_management_reports,permission middleware
-resources/views/layouts/menu/modular/__branch_management.blade.php,63,branch_report.trial_balance,True,branch_management & branch_management_reports,permission middleware
-resources/views/layouts/menu/modular/__branch_management.blade.php,69,branch_report.income_statement,True,branch_management & branch_management_reports,permission middleware
-resources/views/layouts/menu/modular/__branch_management.blade.php,75,branch_report.balance_sheet,True,branch_management & branch_management_reports,permission middleware
-resources/views/layouts/menu/modular/__inventory.blade.php,7,inventory.dashboard,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__inventory.blade.php,14,inventory.index,True,,controller checks (review)
-resources/views/layouts/menu/modular/__inventory.blade.php,29,report.stock,True,inventory_reports & stock_report,permission middleware
-resources/views/layouts/menu/modular/__inventory.blade.php,39,report.product_ledger,True,inventory_reports,permission middleware
-resources/views/layouts/menu/modular/__inventory.blade.php,49,report.batch_stock,True,inventory_reports & batch_stock_report,permission middleware
-resources/views/layouts/menu/modular/__inventory.blade.php,58,report.stock_valuation,True,inventory_reports & stock_valuation_report,permission middleware
-resources/views/layouts/menu/modular/__inventory.blade.php,68,report.batch_stock_valuation,True,inventory_reports & batch_stock_valuation_report,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_loan.blade.php,10,shomriddhi-loan.dashboard,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__shomriddhi_loan.blade.php,19,shomriddhi-loan.accounts.index,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__shomriddhi_loan.blade.php,28,shomriddhi-loan.collections.create,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__shomriddhi_loan.blade.php,35,shomriddhi-loan.collections.index,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__shomriddhi_loan.blade.php,45,shomriddhi-loan.product-loans.create,True,product_loans,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_loan.blade.php,51,shomriddhi-loan.product-loans.index,True,product_loans,permission middleware
-resources/views/layouts/menu/modular/__shomriddhi_loan.blade.php,60,shomriddhi-loan.reschedule.index,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__shomriddhi_loan.blade.php,73,shomriddhi-loan.reports.loan_ledger,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__shomriddhi_loan.blade.php,80,shomriddhi-loan.reports.collection_summary,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__shomriddhi_loan.blade.php,87,shomriddhi-loan.reports.overdue_installments,True,,no explicit permission found (review)
+resources/views/layouts/menu/modular/__branch_management.blade.php,4,branch_management.dashboard,True,branch_management,permission middleware
+resources/views/layouts/menu/modular/__branch_management.blade.php,11,sister-concerns.index,True,branch_management & branch_view,permission middleware
+resources/views/layouts/menu/modular/__branch_management.blade.php,21,branch_report.daily_income_statement,True,branch_management & branch_management_reports & branch_report,permission middleware
+resources/views/layouts/menu/modular/__branch_management.blade.php,27,sister-concerns.report,True,branch_management & branch_management_reports & branch_report,permission middleware
+resources/views/layouts/menu/modular/__branch_management.blade.php,33,branch.employee_report,True,branch_management & branch_management_reports & branch_report,permission middleware
+resources/views/layouts/menu/modular/__branch_management.blade.php,41,branch_report.cash_or_bank_book,True,branch_management & branch_management_reports & branch_report,permission middleware
+resources/views/layouts/menu/modular/__branch_management.blade.php,47,branch_report.receipt_and_payment,True,branch_management & branch_management_reports & branch_report,permission middleware
+resources/views/layouts/menu/modular/__branch_management.blade.php,53,branch_report.ledger,True,branch_management & branch_management_reports & branch_report,permission middleware
+resources/views/layouts/menu/modular/__branch_management.blade.php,59,branch_report.branch_ledger,True,branch_management & branch_management_reports & branch_report,permission middleware
+resources/views/layouts/menu/modular/__branch_management.blade.php,64,branch_report.trial_balance,True,branch_management & branch_management_reports & branch_report,permission middleware
+resources/views/layouts/menu/modular/__branch_management.blade.php,70,branch_report.income_statement,True,branch_management & branch_management_reports & branch_report,permission middleware
+resources/views/layouts/menu/modular/__branch_management.blade.php,76,branch_report.balance_sheet,True,branch_management & branch_management_reports & branch_report,permission middleware
+resources/views/layouts/menu/modular/__inventory.blade.php,8,inventory.dashboard,True,inventory,permission middleware
+resources/views/layouts/menu/modular/__inventory.blade.php,15,inventory.index,True,inventory,permission middleware
+resources/views/layouts/menu/modular/__inventory.blade.php,30,report.stock,True,inventory & inventory_reports & stock_report,permission middleware
+resources/views/layouts/menu/modular/__inventory.blade.php,40,report.product_ledger,True,inventory & inventory_reports & stock_report,permission middleware
+resources/views/layouts/menu/modular/__inventory.blade.php,50,report.batch_stock,True,inventory & inventory_reports & batch_stock_report,permission middleware
+resources/views/layouts/menu/modular/__inventory.blade.php,59,report.stock_valuation,True,inventory & inventory_reports & stock_valuation_report,permission middleware
+resources/views/layouts/menu/modular/__inventory.blade.php,69,report.batch_stock_valuation,True,inventory & inventory_reports & batch_stock_valuation_report,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_loan.blade.php,10,shomriddhi-loan.dashboard,True,shomriddhi_loan & shomriddhi_loan_dashboard,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_loan.blade.php,19,shomriddhi-loan.accounts.index,True,shomriddhi_loan & shomriddhi_loan_accounts,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_loan.blade.php,29,shomriddhi-loan.collections.create,True,shomriddhi_loan & shomriddhi_loan_collections & shomriddhi_loan_collection_create,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_loan.blade.php,38,shomriddhi-loan.collections.index,True,shomriddhi_loan & shomriddhi_loan_collections & shomriddhi_loan_collection_history,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_loan.blade.php,50,shomriddhi-loan.product-loans.create,True,shomriddhi_loan & product_loans & product_loans_create,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_loan.blade.php,57,shomriddhi-loan.product-loans.index,True,shomriddhi_loan & product_loans,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_loan.blade.php,66,shomriddhi-loan.reschedule.index,True,shomriddhi_loan & shomriddhi_loan_reschedule,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_loan.blade.php,80,shomriddhi-loan.reports.loan_ledger,True,shomriddhi_loan & shomriddhi_loan_reports & shomriddhi_loan_ledger_report,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_loan.blade.php,89,shomriddhi-loan.reports.collection_summary,True,shomriddhi_loan & shomriddhi_loan_reports & shomriddhi_loan_collection_summary_report,permission middleware
+resources/views/layouts/menu/modular/__shomriddhi_loan.blade.php,98,shomriddhi-loan.reports.overdue_installments,True,shomriddhi_loan & shomriddhi_loan_reports & shomriddhi_loan_overdue_report,permission middleware
 resources/views/layouts/menu/modular/__ecommerce.blade.php,11,ecom_dashboard,True,ecommerce,permission middleware
 resources/views/layouts/menu/modular/__ecommerce.blade.php,26,ecom_settings.update,True,ecommerce_settings_edit,permission middleware
 resources/views/layouts/menu/modular/__ecommerce.blade.php,37,ecom_banner,True,ecommerce_banner,permission middleware
@@ -481,21 +482,21 @@ resources/views/layouts/menu/modular/__ecommerce.blade.php,150,ecom_contact,True
 resources/views/layouts/menu/modular/__ecommerce.blade.php,159,product-packages.index,True,,controller checks (review)
 resources/views/layouts/menu/modular/__purchase.blade.php,12,purchase.dashboard,True,purchase,permission middleware
 resources/views/layouts/menu/modular/__purchase.blade.php,22,supplier.index,True,purchase & supplier,permission middleware
-resources/views/layouts/menu/modular/__purchase.blade.php,33,purchase.create,True,purchase,permission middleware
-resources/views/layouts/menu/modular/__purchase.blade.php,43,purchase.index,True,purchase,permission middleware
+resources/views/layouts/menu/modular/__purchase.blade.php,33,purchase.create,True,purchase & purchase_create,permission middleware
+resources/views/layouts/menu/modular/__purchase.blade.php,43,purchase.index,True,purchase & purchase_list,permission middleware
 resources/views/layouts/menu/modular/__purchase.blade.php,60,purchase.supplier_payments_list,True,purchase & supplier_payment,permission middleware
 resources/views/layouts/menu/modular/__purchase.blade.php,77,supplier.ledger,True,purchase & purchase_reports & supplier_report,permission middleware
 resources/views/layouts/menu/modular/__purchase.blade.php,83,supplier.report,True,purchase & purchase_reports & supplier_report,permission middleware
 resources/views/layouts/menu/modular/__purchase.blade.php,92,purchase.report,True,purchase & purchase_reports & purchase_report,permission middleware
 resources/views/layouts/menu/modular/__purchase.blade.php,101,purchase_details.report,True,purchase & purchase_reports & purchase_details_report,permission middleware
-resources/views/layouts/menu/modular/__manager_management.blade.php,5,manager_management.dashboard,True,manager_management,permission middleware
-resources/views/layouts/menu/modular/__manager_management.blade.php,13,area-manager.index,True,manager_management & area_manager,permission middleware
-resources/views/layouts/menu/modular/__manager_management.blade.php,22,branch-manager.index,True,manager_management & branch_manager,permission middleware
-resources/views/layouts/menu/modular/__manager_management.blade.php,31,area-manager-assignments.index,True,manager_management & area_manager_assignments,permission middleware
-resources/views/layouts/menu/modular/__manager_management.blade.php,40,branch-manager-assignments.index,True,manager_management & branch_manager_assignments,permission middleware
-resources/views/layouts/menu/modular/__manager_management.blade.php,49,tasks.index,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__manager_management.blade.php,58,tasks.index,True,,no explicit permission found (review)
-resources/views/layouts/menu/modular/__manager_management.blade.php,75,report.area_manager,True,manager_management & manager_management_reports & area_manager_list_report,permission middleware
-resources/views/layouts/menu/modular/__manager_management.blade.php,85,report.branch_manager,True,manager_management & manager_management_reports & branch_manager_list_report,permission middleware
-resources/views/layouts/menu/modular/__manager_management.blade.php,95,report.area_manager_history,True,manager_management & manager_management_reports & area_manager_history_report,permission middleware
-resources/views/layouts/menu/modular/__manager_management.blade.php,105,report.branch_manager_history,True,manager_management & manager_management_reports & branch_manager_history_report,permission middleware
+resources/views/layouts/menu/modular/__manager_management.blade.php,6,manager_management.dashboard,True,manager_management,permission middleware
+resources/views/layouts/menu/modular/__manager_management.blade.php,14,area-manager.index,True,manager_management & area_manager,permission middleware
+resources/views/layouts/menu/modular/__manager_management.blade.php,23,branch-manager.index,True,manager_management & branch_manager,permission middleware
+resources/views/layouts/menu/modular/__manager_management.blade.php,32,area-manager-assignments.index,True,manager_management & area_manager_assignments & area_manager_assignment_view,permission middleware
+resources/views/layouts/menu/modular/__manager_management.blade.php,41,branch-manager-assignments.index,True,manager_management & branch_manager_assignments & branch_manager_assignment_view,permission middleware
+resources/views/layouts/menu/modular/__manager_management.blade.php,50,tasks.index,True,,controller checks (review)
+resources/views/layouts/menu/modular/__manager_management.blade.php,59,tasks.index,True,,controller checks (review)
+resources/views/layouts/menu/modular/__manager_management.blade.php,76,report.area_manager,True,manager_management & manager_management_reports & area_manager_list_report,permission middleware
+resources/views/layouts/menu/modular/__manager_management.blade.php,86,report.branch_manager,True,manager_management & manager_management_reports & branch_manager_list_report,permission middleware
+resources/views/layouts/menu/modular/__manager_management.blade.php,96,report.area_manager_history,True,manager_management & manager_management_reports & area_manager_history_report,permission middleware
+resources/views/layouts/menu/modular/__manager_management.blade.php,106,report.branch_manager_history,True,manager_management & manager_management_reports & branch_manager_history_report,permission middleware

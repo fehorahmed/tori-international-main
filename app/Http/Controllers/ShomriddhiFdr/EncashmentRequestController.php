@@ -69,6 +69,7 @@ class EncashmentRequestController extends Controller
     public function review(Request $r, int $id, FdrAccountService $service)
     {
         $d = $r->validate(['decision' => 'required|in:approve,reject', 'review_note' => 'nullable|string|max:500']);
+        abort_unless(auth()->user()->can($d['decision'] === 'approve' ? 'shomriddhi_fdr_account_approve' : 'shomriddhi_fdr_account_reject'), 403);
         $service->reviewEncash($id, $d['decision'] === 'approve', $d['review_note'] ?? null);
 
         return back()->with('success', 'Encashment request reviewed.');

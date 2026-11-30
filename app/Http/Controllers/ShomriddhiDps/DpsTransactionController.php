@@ -92,7 +92,7 @@ class DpsTransactionController extends Controller
             ->addColumn('action', function ($row) {
                 $btn = '<a href="' . route('shomriddhi-dps.transactions.print_voucher', $row->id) . '" target="_blank" class="btn btn-info btn-sm mr-1" title="Print Voucher"><i class="fa fa-print"></i></a>';
                 
-                if ($row->status === 'Pending') {
+                if ($row->status === 'Pending' && auth()->user()->can('shomriddhi_dps_account_approve')) {
                     $btn .= '<button type="button" class="btn btn-success btn-sm btn-approve" data-id="' . $row->id . '" title="Approve Transaction"><i class="fa fa-check-circle"></i></button>';
                 }
                 

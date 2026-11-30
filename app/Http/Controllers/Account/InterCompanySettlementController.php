@@ -37,7 +37,7 @@ class InterCompanySettlementController extends Controller
             ->addIndexColumn()
             ->addColumn('action', function (InterCompanySettlement $settlement) {
                 $btn = '';
-                if ($settlement->status == 1) {
+                if ($settlement->status == 1 && auth()->user()->can('inter_company_settlement_cancel')) {
                     $btn .= '<form action="' . route('inter_company_settlements.cancel', $settlement->id) . '" method="post" class="d-inline form-cancel">';
                     $btn .= csrf_field();
                     $btn .= '<button type="button" class="btn btn-danger btn-sm btn-cancel"><i class="fa fa-times"></i> Cancel</button>';
@@ -246,7 +246,7 @@ class InterCompanySettlementController extends Controller
         return DataTables::eloquent($query)
             ->addIndexColumn()
             ->addColumn('action', function (InterCompanySettlement $settlement) {
-                if ($settlement->status == 1) {
+                if ($settlement->status == 1 && auth()->user()->can('inter_company_settlement_receive')) {
                     return '<button class="btn btn-primary btn-sm btn-receive" data-id="' . $settlement->id . '"><i class="fa fa-download"></i> Receive</button>
                             <button class="btn btn-danger btn-sm btn-reject" data-id="' . $settlement->id . '"><i class="fa fa-times"></i> Reject</button>';
                 }

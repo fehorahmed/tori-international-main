@@ -1,3 +1,4 @@
+@can('inventory')
 @php
     $currentRoute = Route::currentRouteName();
 @endphp
@@ -73,3 +74,5 @@
     </li>
     @endif
 @endif
+
+@endcan

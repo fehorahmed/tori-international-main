@@ -12,31 +12,34 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('permission:purchase')->group(function () {
     Route::get('purchase-dashboard', [DashboardController::class, 'index'])->name('purchase.dashboard');
 
-    Route::resource('supplier', SupplierController::class)->middleware('permission:supplier');
-    Route::get('supplier-datatable', [SupplierController::class, 'dataTable'])->name('supplier.datatable');
+    Route::resource('supplier', SupplierController::class)->middleware('permission:supplier')
+        ->middlewareFor(['create','store'],'permission:supplier_create')
+        ->middlewareFor(['edit','update'],'permission:supplier_edit')
+        ->middlewareFor('destroy','permission:supplier_delete');
+    Route::get('supplier-datatable', [SupplierController::class, 'dataTable'])->name('supplier.datatable')->middleware('permission:supplier');
 
     //Purchase
-    Route::resource('purchase', PurchaseOrderController::class)->middleware('permission:purchase');
-    Route::get('purchase-datatable', [PurchaseOrderController::class, 'dataTable'])->name('purchase.datatable');
+    Route::resource('purchase', PurchaseOrderController::class)->except('show')->middlewareFor('index','permission:purchase_list')->middlewareFor(['create','store'],'permission:purchase_create')->middlewareFor(['edit','update'],'permission:purchase_edit')->middlewareFor('destroy','permission:purchase_delete');
+    Route::get('purchase-datatable', [PurchaseOrderController::class, 'dataTable'])->name('purchase.datatable')->middleware('permission:purchase_list');
 
     Route::get('purchase-details/{purchase}', [PurchaseOrderController::class, 'details'])->name('purchase.details')->middleware('permission:purchase_list');
     Route::get('purchase-details/{purchase}/print', [PurchaseOrderController::class, 'detailsPrint'])->name('purchase.details.print')->middleware('permission:purchase_list');
     Route::post('purchase/payment', [PurchaseOrderController::class, 'payment'])->name('purchase.supplier_payment')->middleware('permission:purchase_payment');
-    Route::get('purchase-supplier-validation-check', [PurchaseOrderController::class, 'supplierValidationCheck'])->name('purchase.supplier_validation_check');
+    Route::get('purchase-supplier-validation-check', [PurchaseOrderController::class, 'supplierValidationCheck'])->name('purchase.supplier_validation_check')->middleware('permission:purchase_create|purchase_edit');
     
     //Supplier Payments
     Route::get('supplier-payments', [PurchaseOrderController::class, 'supplierPayments'])->name('purchase.supplier_payments_list')->middleware('permission:supplier_payment');
-    Route::get('supplier-payments-datatable', [PurchaseOrderController::class, 'supplierPaymentsDatatable'])->name('purchase.supplier_payments.datatable');
+    Route::get('supplier-payments-datatable', [PurchaseOrderController::class, 'supplierPaymentsDatatable'])->name('purchase.supplier_payments.datatable')->middleware('permission:supplier_payment');
     
-    Route::get('supplier-payments-create', [PurchaseOrderController::class, 'supplierPaymentCreate'])->name('purchase.supplier_payment.create');
-    Route::post('supplier-payments-store', [PurchaseOrderController::class, 'supplierPaymentStore'])->name('purchase.supplier_payment.store');
+    Route::get('supplier-payments-create', [PurchaseOrderController::class, 'supplierPaymentCreate'])->name('purchase.supplier_payment.create')->middleware('permission:purchase_payment');
+    Route::post('supplier-payments-store', [PurchaseOrderController::class, 'supplierPaymentStore'])->name('purchase.supplier_payment.store')->middleware('permission:purchase_payment');
     
-    Route::get('supplier-receipt-create', [SupplierReceiptController::class, 'create'])->name('purchase.supplier_receipt.create');
-    Route::post('supplier-receipt-store', [SupplierReceiptController::class, 'store'])->name('purchase.supplier_receipt.store');
+    Route::get('supplier-receipt-create', [SupplierReceiptController::class, 'create'])->name('purchase.supplier_receipt.create')->middleware('permission:purchase_payment');
+    Route::post('supplier-receipt-store', [SupplierReceiptController::class, 'store'])->name('purchase.supplier_receipt.store')->middleware('permission:purchase_payment');
     
-    Route::get('supplier-due-orders', [PurchaseOrderController::class, 'supplierDueOrders'])->name('purchase.supplier_due_orders');
+    Route::get('supplier-due-orders', [PurchaseOrderController::class, 'supplierDueOrders'])->name('purchase.supplier_due_orders')->middleware('permission:purchase_payment');
     Route::get('supplier-payment-history/{supplier}', [PurchaseOrderController::class, 'supplierPaymentHistory'])->name('purchase.supplier_payment_history')->middleware('permission:supplier_payment');
-    Route::get('supplier-payment-history-datatable', [PurchaseOrderController::class, 'supplierPaymentHistoryDatatable'])->name('purchase.supplier_payment_history.datatable');
+    Route::get('supplier-payment-history-datatable', [PurchaseOrderController::class, 'supplierPaymentHistoryDatatable'])->name('purchase.supplier_payment_history.datatable')->middleware('permission:supplier_payment');
 
     // Reports
     Route::middleware('permission:purchase_reports')->group(function () {

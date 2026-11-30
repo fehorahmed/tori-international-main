@@ -667,7 +667,7 @@
         @endif
 
         <!-- 6. Purchase Workspace -->
-        @if(auth()->user()->can('purchase') || auth()->user()->can('purchase_settings') || auth()->user()->can('inventory'))
+        @if(auth()->user()->can('purchase') || auth()->user()->can('purchase_management') || auth()->user()->can('inventory'))
         <a href="{{ route('purchase_workspace.dashboard') }}" class="odoo-app">
             <div class="odoo-icon-wrapper" style="background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);">
                 <i class="ph ph-shopping-cart"></i>

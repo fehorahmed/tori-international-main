@@ -58,9 +58,11 @@
                         </div>
                         
                         <div id="footer_actions" class="text-right mt-4 d-none">
+                            @can('mf_collection_collect')
                             <button type="submit" class="btn btn-success btn-lg px-5 shadow-sm" style="border-radius: 15px; font-weight: 700;">
                                 <i class="fa fa-save mr-2"></i> SAVE COLLECTIONS
                             </button>
+                            @endcan
                         </div>
                     </form>
                 </div>

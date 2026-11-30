@@ -46,19 +46,23 @@
 </li>
 @endcan
 
+@can('card_collection')
 <li class="nav-item">
     <a href="{{ route('card-management.collection.index') }}" class="nav-link {{ request()->is('admin/card-management/collection*') ? 'active' : '' }}">
         <i class="nav-icon fas fa-money-check-alt"></i>
         <p>Pending Payments</p>
     </a>
 </li>
+@endcan
 
+@can('card_management_settings')
 <li class="nav-item mt-1">
     <a href="{{ route('card-management.settings.index') }}" class="nav-link {{ request()->is('admin/card-management/settings*') ? 'active' : '' }}">
         <i class="nav-icon fas fa-cogs"></i>
         <p>Card Settings</p>
     </a>
 </li>
+@endcan
 @if(auth()->user()->role === 'Admin')
 <li class="nav-item">
     <a href="{{ route('card-management.transaction-settings.index') }}" class="nav-link {{ request()->routeIs('card-management.transaction-settings.*') ? 'active' : '' }}">

@@ -2896,7 +2896,7 @@
             "id": 497,
             "name": "sms_management",
             "guard_name": "web",
-            "parent_id": null
+            "parent_id": 131
         },
         {
             "id": 498,
@@ -3665,6 +3665,216 @@
             "name": "all_branch_permission",
             "guard_name": "web",
             "parent_id": null
+        },
+        {
+            "id": 626,
+            "name": "shomriddhi_advance_groups",
+            "guard_name": "web",
+            "parent_id": 482
+        },
+        {
+            "id": 627,
+            "name": "shomriddhi_advance_group_create",
+            "guard_name": "web",
+            "parent_id": 626
+        },
+        {
+            "id": 628,
+            "name": "shomriddhi_advance_group_edit",
+            "guard_name": "web",
+            "parent_id": 626
+        },
+        {
+            "id": 629,
+            "name": "shomriddhi_advance_group_delete",
+            "guard_name": "web",
+            "parent_id": 626
+        },
+        {
+            "id": 630,
+            "name": "shomriddhi_advance_passbooks",
+            "guard_name": "web",
+            "parent_id": 482
+        },
+        {
+            "id": 631,
+            "name": "shomriddhi_advance_passbook_create",
+            "guard_name": "web",
+            "parent_id": 630
+        },
+        {
+            "id": 632,
+            "name": "shomriddhi_advance_passbook_edit",
+            "guard_name": "web",
+            "parent_id": 630
+        },
+        {
+            "id": 633,
+            "name": "shomriddhi_advance_passbook_print",
+            "guard_name": "web",
+            "parent_id": 630
+        },
+        {
+            "id": 634,
+            "name": "shomriddhi_advance_settings",
+            "guard_name": "web",
+            "parent_id": 482
+        },
+        {
+            "id": 635,
+            "name": "shomriddhi_advance_slab_create",
+            "guard_name": "web",
+            "parent_id": 634
+        },
+        {
+            "id": 636,
+            "name": "shomriddhi_advance_slab_edit",
+            "guard_name": "web",
+            "parent_id": 634
+        },
+        {
+            "id": 637,
+            "name": "shomriddhi_advance_slab_delete",
+            "guard_name": "web",
+            "parent_id": 634
+        },
+        {
+            "id": 638,
+            "name": "salary_structures",
+            "guard_name": "web",
+            "parent_id": 96
+        },
+        {
+            "id": 639,
+            "name": "salary_structure_create",
+            "guard_name": "web",
+            "parent_id": 638
+        },
+        {
+            "id": 640,
+            "name": "salary_structure_edit",
+            "guard_name": "web",
+            "parent_id": 638
+        },
+        {
+            "id": 641,
+            "name": "employee_advances",
+            "guard_name": "web",
+            "parent_id": 96
+        },
+        {
+            "id": 642,
+            "name": "employee_advance_create",
+            "guard_name": "web",
+            "parent_id": 641
+        },
+        {
+            "id": 643,
+            "name": "employee_advance_approve",
+            "guard_name": "web",
+            "parent_id": 641
+        },
+        {
+            "id": 644,
+            "name": "employee_advance_reject",
+            "guard_name": "web",
+            "parent_id": 641
+        },
+        {
+            "id": 645,
+            "name": "opening_stock",
+            "guard_name": "web",
+            "parent_id": 180
+        },
+        {
+            "id": 646,
+            "name": "opening_stock_create",
+            "guard_name": "web",
+            "parent_id": 645
+        },
+        {
+            "id": 647,
+            "name": "opening_stock_delete",
+            "guard_name": "web",
+            "parent_id": 645
+        },
+        {
+            "id": 648,
+            "name": "advance_from_customer",
+            "guard_name": "web",
+            "parent_id": 194
+        },
+        {
+            "id": 649,
+            "name": "mf_collection_sheet",
+            "guard_name": "web",
+            "parent_id": 379
+        },
+        {
+            "id": 650,
+            "name": "mf_day_closing_execute",
+            "guard_name": "web",
+            "parent_id": 387
+        },
+        {
+            "id": 651,
+            "name": "incentive_payment_create",
+            "guard_name": "web",
+            "parent_id": 496
+        },
+        {
+            "id": 652,
+            "name": "shomriddhi_advance_transaction_delete",
+            "guard_name": "web",
+            "parent_id": 484
+        },
+        {
+            "id": 653,
+            "name": "card_collection",
+            "guard_name": "web",
+            "parent_id": 409
+        },
+        {
+            "id": 654,
+            "name": "card_collection_receive",
+            "guard_name": "web",
+            "parent_id": 653
+        },
+        {
+            "id": 655,
+            "name": "card_management_settings",
+            "guard_name": "web",
+            "parent_id": 409
+        },
+        {
+            "id": 656,
+            "name": "card_management_settings_edit",
+            "guard_name": "web",
+            "parent_id": 655
+        },
+        {
+            "id": 657,
+            "name": "inter_company_settlements",
+            "guard_name": "web",
+            "parent_id": 423
+        },
+        {
+            "id": 658,
+            "name": "inter_company_settlement_create",
+            "guard_name": "web",
+            "parent_id": 657
+        },
+        {
+            "id": 659,
+            "name": "inter_company_settlement_receive",
+            "guard_name": "web",
+            "parent_id": 657
+        },
+        {
+            "id": 660,
+            "name": "inter_company_settlement_cancel",
+            "guard_name": "web",
+            "parent_id": 657
         }
     ],
     "roles": [
@@ -6162,6 +6372,146 @@
         },
         {
             "permission_id": 625,
+            "role_id": 1
+        },
+        {
+            "permission_id": 626,
+            "role_id": 1
+        },
+        {
+            "permission_id": 627,
+            "role_id": 1
+        },
+        {
+            "permission_id": 628,
+            "role_id": 1
+        },
+        {
+            "permission_id": 629,
+            "role_id": 1
+        },
+        {
+            "permission_id": 630,
+            "role_id": 1
+        },
+        {
+            "permission_id": 631,
+            "role_id": 1
+        },
+        {
+            "permission_id": 632,
+            "role_id": 1
+        },
+        {
+            "permission_id": 633,
+            "role_id": 1
+        },
+        {
+            "permission_id": 634,
+            "role_id": 1
+        },
+        {
+            "permission_id": 635,
+            "role_id": 1
+        },
+        {
+            "permission_id": 636,
+            "role_id": 1
+        },
+        {
+            "permission_id": 637,
+            "role_id": 1
+        },
+        {
+            "permission_id": 638,
+            "role_id": 1
+        },
+        {
+            "permission_id": 639,
+            "role_id": 1
+        },
+        {
+            "permission_id": 640,
+            "role_id": 1
+        },
+        {
+            "permission_id": 641,
+            "role_id": 1
+        },
+        {
+            "permission_id": 642,
+            "role_id": 1
+        },
+        {
+            "permission_id": 643,
+            "role_id": 1
+        },
+        {
+            "permission_id": 644,
+            "role_id": 1
+        },
+        {
+            "permission_id": 645,
+            "role_id": 1
+        },
+        {
+            "permission_id": 646,
+            "role_id": 1
+        },
+        {
+            "permission_id": 647,
+            "role_id": 1
+        },
+        {
+            "permission_id": 648,
+            "role_id": 1
+        },
+        {
+            "permission_id": 649,
+            "role_id": 1
+        },
+        {
+            "permission_id": 650,
+            "role_id": 1
+        },
+        {
+            "permission_id": 651,
+            "role_id": 1
+        },
+        {
+            "permission_id": 652,
+            "role_id": 1
+        },
+        {
+            "permission_id": 653,
+            "role_id": 1
+        },
+        {
+            "permission_id": 654,
+            "role_id": 1
+        },
+        {
+            "permission_id": 655,
+            "role_id": 1
+        },
+        {
+            "permission_id": 656,
+            "role_id": 1
+        },
+        {
+            "permission_id": 657,
+            "role_id": 1
+        },
+        {
+            "permission_id": 658,
+            "role_id": 1
+        },
+        {
+            "permission_id": 659,
+            "role_id": 1
+        },
+        {
+            "permission_id": 660,
             "role_id": 1
         },
         {
@@ -10547,6 +10897,6 @@
         "orphan_role_ids": 0,
         "orphan_parent_ids": 0
     },
-    "direct_assignment_count": 2154,
+    "direct_assignment_count": 1575,
     "role_assignment_count": 26
 }

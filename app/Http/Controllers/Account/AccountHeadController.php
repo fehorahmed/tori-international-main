@@ -41,6 +41,8 @@ class AccountHeadController extends Controller
     }
     public function dataTable()
     {
+        $permission = request('payment_mode') == 0 ? 'account_head' : 'payment_modes';
+        abort_unless(auth()->user()->can($permission), 403);
 
         $query = AccountHead::with('accountGroup')->where(function($q) {
             $q->whereNull('sister_concern_id')->orWhere('sister_concern_id', auth()->user()->activeConcernId());

@@ -95,30 +95,7 @@ class AdvanceController extends Controller
                 }
                 return $info . "</div>";
             })
-            ->addColumn('action', function ($row) {
-                if ($row->trashed()) return '-';
-                if ($row->status === 'Pending') {
-                    $customer = e($row->customer ? $row->customer->name : 'N/A');
-                    $type     = ucfirst($row->type);
-                    $amount   = number_format($row->amount, 2);
-                    return '
-                        <button class="btn btn-xs btn-success btn-approve mr-1"
-                            data-id="' . $row->id . '"
-                            data-customer="' . $customer . '"
-                            data-type="' . $type . '"
-                            data-amount="' . $amount . '">
-                            <i class="fa fa-check"></i> Approve
-                        </button>
-                        <button class="btn btn-xs btn-danger btn-reject" data-id="' . $row->id . '">
-                            <i class="fa fa-times"></i> Reject
-                        </button>';
-                } elseif ($row->status === 'Approved') {
-                    return '<button class="btn btn-xs btn-danger btn-delete" data-id="' . $row->id . '">
-                                <i class="fa fa-trash"></i> Delete
-                            </button>';
-                }
-                return '-';
-            })
+            ->addColumn('action', fn ($row) => view('shomriddhi_advance.partials.transaction_actions', compact('row'))->render())
             ->rawColumns(['customer_name', 'type_badge', 'status_badge', 'audit_info', 'action'])
             ->make(true);
     }

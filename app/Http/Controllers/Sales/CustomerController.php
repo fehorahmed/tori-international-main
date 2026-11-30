@@ -304,7 +304,7 @@ class CustomerController extends Controller
     }
     public function storeDirect(Request $request)
     {
-        if (!auth()->user()->hasPermissionTo('pos')) {
+        if (!auth()->user()->hasPermissionTo('customer_create')) {
             abort(403, 'Unauthorized');
         }
 

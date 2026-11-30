@@ -536,6 +536,7 @@ class InventoryController extends Controller
             ->addColumn('total_value', fn($log) => number_format($log->quantity * $log->unit_price, 2))
             ->addColumn('entered_by', fn($log) => $log->user_name ?? '-')
             ->addColumn('action', function($log) {
+                if (!auth()->user()->can('opening_stock_delete')) return '';
                 $hasPurchaseOrSale = PurchaseOrder::where('sister_concern_id', $log->sister_concern_id)->exists() || 
                                      SaleOrder::where('sister_concern_id', $log->sister_concern_id)->exists();
                 if ($hasPurchaseOrSale) {
@@ -561,7 +562,7 @@ class InventoryController extends Controller
             return response()->json(['status' => false, 'message' => 'Cannot delete: This branch already has purchase or sale records.']);
         }
 
-        $log = InventoryLog::where('sister_concern_id', $sisterConcernId)->find($id);
+        $log = InventoryLog::where('sister_concern_id', $sisterConcernId)->where('type', InventoryLogType::$OPENING_STOCK)->find($id);
         if (!$log) {
             return response()->json(['status' => false, 'message' => 'Record not found.']);
         }

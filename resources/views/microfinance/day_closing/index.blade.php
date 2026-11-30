@@ -30,6 +30,7 @@
                         </div>
                     @else
                         @if($totalActivity > 0)
+                            @can('mf_day_closing_execute')
                             <form id="day-closing-form" action="{{ route('microfinance.day-closing.store') }}" method="POST">
                                 @csrf
                                 <input type="hidden" name="date" value="{{ $date }}">
@@ -48,6 +49,7 @@
                                     <i class="fa fa-file-invoice-dollar mr-2"></i> POST TO GENERAL LEDGER
                                 </button>
                             </form>
+                            @endcan
                         @else
                             <div class="alert alert-info border-0 text-center py-4" style="border-radius: 12px;">
                                 <i class="fa fa-info-circle fa-3x mb-3"></i>
