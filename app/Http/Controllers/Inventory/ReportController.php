@@ -23,7 +23,7 @@ class ReportController extends Controller
                 $selectedWarehouseId = $warehouses->first()->id;
             }
 
-            $query = Inventory::whereReportBranch('sister_concern_id')->with('product');
+            $query = Inventory::whereReportBranch('sister_concern_id')->with(['product.category', 'product.unit']);
 
             if (!empty($selectedWarehouseId)) {
                 $query->where('warehouse_id', $selectedWarehouseId);

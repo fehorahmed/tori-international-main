@@ -28,6 +28,14 @@
             box-shadow: 0 0 10px rgba(0,0,0,0.1);
             min-height: 100vh;
         }
+        .category-heading th {
+            background-color: #e9ecef !important;
+            text-align: center;
+            print-color-adjust: exact;
+        }
+        .category-heading {
+            break-after: avoid;
+        }
         
         @media print {
             .report-container {
@@ -80,9 +88,22 @@
                                     $totalQty = 0;
                                     $totalDpVal = 0;
                                     $totalMrpVal = 0;
+                                    $serial = 0;
+                                    $categoryGroups = $inventories->filter(fn ($inv) => $inv->product !== null)
+                                        ->sortBy(fn ($inv) => mb_strtolower($inv->product->name))
+                                        ->groupBy(fn ($inv) => $inv->product->category_id ?? 'uncategorized')
+                                        ->sortBy(fn ($group) => mb_strtolower($group->first()->product->category->name ?? 'Uncategorized'));
                                 @endphp
-                                @forelse($inventories as $inv)
-                                    @if($inv->product)
+                                @forelse($categoryGroups as $categoryInventories)
+                                    @php
+                                        $categoryQty = 0;
+                                        $categoryDpVal = 0;
+                                        $categoryMrpVal = 0;
+                                    @endphp
+                                    <tr class="category-heading">
+                                        <th colspan="9">{{ $categoryInventories->first()->product->category->name ?? 'Uncategorized' }}</th>
+                                    </tr>
+                                    @foreach($categoryInventories as $inv)
                                         @php
                                             $dpVal = $inv->total_quantity * ($inv->product->wholesale_price ?? 0);
                                             $mrpVal = $inv->total_quantity * ($inv->product->selling_price ?? 0);
@@ -90,9 +111,12 @@
                                             $totalQty += $inv->total_quantity;
                                             $totalDpVal += $dpVal;
                                             $totalMrpVal += $mrpVal;
+                                            $categoryQty += $inv->total_quantity;
+                                            $categoryDpVal += $dpVal;
+                                            $categoryMrpVal += $mrpVal;
                                         @endphp
                                         <tr>
-                                            <td class="text-center">{{ $loop->iteration }}</td>
+                                            <td class="text-center">{{ ++$serial }}</td>
                                             <td>{{ $inv->product->name ?? '' }}</td>
                                             <td class="text-center">{{ $inv->product->code ?? '' }}</td>
                                             <td class="text-center">{{ $inv->product->unit->name ?? '' }}</td>
@@ -102,14 +126,21 @@
                                             <td class="text-right">{{ number_format($dpVal, 2) }}</td>
                                             <td class="text-right">{{ number_format($mrpVal, 2) }}</td>
                                         </tr>
-                                    @endif
+                                    @endforeach
+                                    <tr>
+                                        <th colspan="4" class="text-right">Category Subtotal</th>
+                                        <th class="text-center">{{ number_format($categoryQty) }}</th>
+                                        <th colspan="2"></th>
+                                        <th class="text-right">{{ number_format($categoryDpVal, 2) }}</th>
+                                        <th class="text-right">{{ number_format($categoryMrpVal, 2) }}</th>
+                                    </tr>
                                 @empty
                                     <tr>
                                         <td colspan="9" class="text-center">No Stock Found</td>
                                     </tr>
                                 @endforelse
                                 <tr>
-                                    <th colspan="4" class="text-right">Total</th>
+                                    <th colspan="4" class="text-right">Grand Total</th>
                                     <th class="text-center">{{ number_format($totalQty) }}</th>
                                     <th colspan="2" class="text-right"></th>
                                     <th class="text-right">{{ number_format($totalDpVal, 2) }}</th>
