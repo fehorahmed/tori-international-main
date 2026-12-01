@@ -260,6 +260,7 @@ import Footer from "../components/Footer.vue";
 import { mapGetters, mapActions } from "vuex";
 import { useToast } from 'vue-toastification';
 import axios from "axios";
+import { trackMetaInitiateCheckout } from '../utils/metaPixel';
 
 export default {
   name: "CheckoutPage",
@@ -271,6 +272,7 @@ export default {
       couponCode: "",
       placingOrder: false,
       membershipSavings: null,
+      checkoutTracked: false,
     };
   },
   computed: {
@@ -295,6 +297,14 @@ export default {
     }
   },
   watch: {
+    cartItems: {
+      handler(items) {
+        if (!this.checkoutTracked && items?.length) {
+          this.checkoutTracked = true;
+          trackMetaInitiateCheckout(items, this.grandTotal);
+        }
+      },
+    },
     requiresAccountPayment: {
       immediate: true,
       handler(required) {

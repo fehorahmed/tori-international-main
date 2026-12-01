@@ -2,6 +2,7 @@ import { captureReferral } from './utils/referralLink';
 import SpecialOffersPage from './views/SpecialOffersPage.vue';
 import { createRouter, createWebHistory } from 'vue-router';
 import store from './store';
+import { trackMetaPageView } from './utils/metaPixel';
 
 // Pages
 import NotFound from './components/NotFound.vue';
@@ -84,6 +85,8 @@ router.beforeEach(async (to, from, next) => {
 router.afterEach((to) => {
   // Only apply Vue routing SEO if the Vue app is actually mounted on the page
   if (!document.getElementById('app')) return;
+
+  trackMetaPageView();
 
   // Set document title
   document.title = to.meta.title || APP_NAME;

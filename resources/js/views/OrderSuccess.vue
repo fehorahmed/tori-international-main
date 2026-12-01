@@ -161,6 +161,7 @@
 
 <script>
 import axios from "axios";
+import { trackMetaPurchase } from '../utils/metaPixel';
 
 export default {
     name: "OrderSuccess",
@@ -178,6 +179,7 @@ export default {
                 if (res.data && res.data.id) {
                     this.order = res.data;
                     this.orderFound = true;
+                    trackMetaPurchase(res.data);
                 } else {
                     this.orderFound = false;
                 }

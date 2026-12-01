@@ -7,6 +7,9 @@ import router from './router';
 import store from './store';
 import axios from './axios';
 import { formatCurrency } from './utils/formatters';
+import { initMetaPixel } from './utils/metaPixel';
+
+initMetaPixel();
 
 if (document.getElementById('app')) {
     const app = createApp(App);

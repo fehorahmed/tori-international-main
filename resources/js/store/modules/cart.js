@@ -1,5 +1,6 @@
 import axios from '@/axios';
 import { useToast } from 'vue-toastification';
+import { trackMetaAddToCart } from '@/utils/metaPixel';
 
 export default {
   namespaced: true,
@@ -74,6 +75,7 @@ export default {
       try {
         await axios.post('/api/cart/add', { product_id: product.id, quantity: 1, discount: product.discount });
         await dispatch('fetchCart');
+        trackMetaAddToCart(product);
         toast.success(`Product added to cart!`);
         return true;
       } catch (err) {

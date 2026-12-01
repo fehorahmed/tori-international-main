@@ -164,6 +164,7 @@ import RelatedProducts from '../components/product/RelatedProducts.vue';
 import { useHead } from '@vueuse/head';
 import ProductTabs from '../components/product/ProductTabs.vue';
 import { useToast } from "vue-toastification";
+import { trackMetaViewContent } from '../utils/metaPixel';
 
 export default {
   name: "ProductDetailPage",
@@ -202,6 +203,11 @@ export default {
     }
   },
   watch: {
+    product: {
+      handler(product) {
+        if (product?.id) trackMetaViewContent(product);
+      },
+    },
     '$route.params.slug'(newSlug) {
       this.fetchProductData(newSlug);
     },

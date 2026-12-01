@@ -47,6 +47,10 @@ return [
         'key' => env('OPENCAGE_API_KEY'),
     ],
 
+    'meta' => [
+        'pixel_id' => env('META_PIXEL_ID'),
+    ],
+
     'sendmysms' => [
         'send_in_local' => env('SENDMYSMS_SEND_IN_LOCAL', false),
     ],
