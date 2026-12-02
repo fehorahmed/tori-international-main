@@ -101,6 +101,23 @@
     </a>
 </li>
 @endif
+@if(auth()->user()->can('ecommerce_product'))
+<li class="nav-item">
+    <a href="{{ route('membership-app.products') }}" class="nav-link {{ request()->routeIs('membership-app.products*') ? 'active' : '' }}">
+        <i class="nav-icon fas fa-mobile-alt"></i><p>App Product</p>
+    </a>
+</li>
+@endif
+@if(auth()->user()->can('ecommerce_banner'))
+<li class="nav-item">
+    <a href="{{ route('membership-app.banners') }}" class="nav-link {{ request()->routeIs('membership-app.banners*') ? 'active' : '' }}">
+        <i class="nav-icon fas fa-images"></i><p>App Banner</p>
+    </a>
+</li>
+@endif
+@can('ecommerce_product')
+<li class="nav-item"><a class="nav-link {{ request()->routeIs('product-packages.*') ? 'active' : '' }}" href="{{ route('product-packages.index') }}"><i class="nav-icon fas fa-box-open"></i><p>Product Packages</p></a></li>
+@endcan
 @if(auth()->user()->role === 'Admin' || auth()->user()->can('ecommerce_product_edit'))
 <li class="nav-item"><a class="nav-link {{ request()->routeIs('offer-campaigns.*') ? 'active' : '' }}" href="{{ route('offer-campaigns.index') }}"><i class="nav-icon fas fa-tags"></i><p>Special Offers</p></a></li>
 @endif
@@ -154,7 +171,3 @@
     </a>
 </li>
 @endif
-
-@can('ecommerce_product')
-<li class="nav-item"><a class="nav-link {{ request()->routeIs('product-packages.*') ? 'active' : '' }}" href="{{ route('product-packages.index') }}"><i class="nav-icon fas fa-box-open"></i><p>Product Packages</p></a></li>
-@endcan

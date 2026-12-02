@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\API\Membership\AgentTransactionController;
 use App\Http\Controllers\API\Membership\AuthController;
+use App\Http\Controllers\API\Membership\AppContentImageController;
 use App\Http\Controllers\API\Membership\BeneficiaryController;
 use App\Http\Controllers\API\Membership\CardController;
 use App\Http\Controllers\API\Membership\CashoutController;
@@ -24,6 +25,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::prefix('v1')->group(function () {
+    Route::get('app-content/banners/{banner}/image', [AppContentImageController::class, 'banner'])->whereNumber('banner');
+    Route::get('app-content/products/{appProduct}/image', [AppContentImageController::class, 'product'])->whereNumber('appProduct');
     Route::get('auth/registration/locations', [RegistrationController::class, 'locations'])->middleware('throttle:60,1');
     // Guest / Authentication Routes (Rate Limited)
     Route::prefix('auth')->middleware(['throttle:10,1'])->group(function () {

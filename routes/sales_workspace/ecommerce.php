@@ -183,6 +183,17 @@ Route::prefix('ecommerce/packages')->name('product-packages.')->controller(\App\
  Route::put('{package}', 'update')->name('update');
 });
 
+Route::prefix('ecommerce/member-app')->name('membership-app.')->controller(\App\Http\Controllers\Ecommerce\MembershipAppContentController::class)->group(function () {
+    Route::get('products', 'products')->name('products');
+    Route::post('products', 'saveProduct')->name('products.save');
+    Route::put('products/{appProduct}', 'updateProduct')->name('products.update');
+    Route::delete('products/{appProduct}', 'deleteProduct')->name('products.delete');
+    Route::get('banners', 'banners')->name('banners');
+    Route::post('banners', 'saveBanner')->name('banners.save');
+    Route::put('banners/{appBanner}', 'updateBanner')->name('banners.update');
+    Route::delete('banners/{appBanner}', 'deleteBanner')->name('banners.delete');
+});
+
 Route::prefix('ecommerce/package-orders')->name('package-orders.')->controller(\App\Http\Controllers\Ecommerce\PackageOrderController::class)->group(function () {
  Route::get('datatable', 'dataTable')->name('datatable');
  Route::get('/', 'index')->name('index');

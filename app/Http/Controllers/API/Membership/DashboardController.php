@@ -4,6 +4,8 @@ namespace App\Http\Controllers\API\Membership;
 
 use App\Http\Controllers\Controller;
 use App\Models\MembershipAgent;
+use App\Models\Membership\AppBanner;
+use App\Models\Membership\AppProduct;
 use App\Models\MembershipCashout;
 use App\Models\ShomriddhiAdvance\ShomriddhiAccount;
 use App\Models\ShomriddhiDps\DpsAccount;
@@ -95,6 +97,25 @@ class DashboardController extends Controller
                 ],
                 'cash_flow' => app(CashFlowService::class)->forCustomer($customer),
                 'recent_transactions' => app(RecentTransactionService::class)->forCustomer($customer),
+                'app_banners' => AppBanner::where('status', true)->orderBy('sort_order')->orderByDesc('id')->get()
+                    ->map(fn ($banner) => [
+                        'id' => $banner->id,
+                        'title' => $banner->title,
+                        'image_path' => 'app-content/banners/'.$banner->id.'/image',
+                        'url' => $banner->url,
+                    ])->values(),
+                'app_products' => AppProduct::with(['product' => fn ($query) => $query->where('status', 1)->where('is_show', 1)])
+                    ->where('status', true)->orderBy('sort_order')->orderByDesc('id')->get()
+                    ->filter(fn ($item) => $item->product !== null)
+                    ->map(fn ($item) => [
+                        'id' => $item->product->id,
+                        'name' => $item->product->name,
+                        'slug' => $item->product->slug,
+                        'image_path' => $item->product->image ? 'app-content/products/'.$item->id.'/image' : null,
+                        'price' => (float) $item->product->selling_price,
+                        'old_price' => (float) ($item->product->old_selling_price ?? 0),
+                        'discount_percent' => (float) ($item->product->discount_percent ?? 0),
+                    ])->values(),
                 'upcoming_loan_emi' => $upcomingEmi,
             ],
         ]);
