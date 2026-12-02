@@ -87,20 +87,6 @@
             $('#area_manager_id').change(function(){
                 table.ajax.reload();
             });
-
-                            } else {
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Oops...',
-                                    text: response.message,
-                                });
-                            }
-                        });
-
-                    }
-                })
-
             });
-        });
     </script>
 @endsection
