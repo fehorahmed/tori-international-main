@@ -230,8 +230,9 @@
                                     <label for="date">Date <span
                                             class="text-danger">*</span></label>
                                     <input type="text" autocomplete="off"
-                                           name="date" id="date" class="form-control business-date-picker"
-                                           placeholder="Enter date" readonly>
+                                           value="{{ old('date', \Carbon\Carbon::parse(auth()->user()->business_date)->format('d-m-Y')) }}"
+                                           name="date" id="date" class="form-control date-picker"
+                                           placeholder="Enter date">
                                     @error('date')
                                     <span class="help-block">{{ $message }}</span>
                                     @enderror

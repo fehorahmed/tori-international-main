@@ -13,7 +13,6 @@ use App\Enumeration\TransactionType;
 use App\Enumeration\VoucherType;
 use App\Models\Account\AccountHead;
 use App\Models\Division;
-use App\Rules\BusinessDate;
 use App\Models\Inventory\Inventory;
 use App\Models\Inventory\InventoryLog;
 use App\Models\Settings\Product;
@@ -194,7 +193,7 @@ class PurchaseOrderController extends Controller
             'total_payable' => 'required|numeric|min:0',
             'paid_amount' => 'nullable|numeric|min:0',
             'payment_method' => Rule::requiredIf($request->paid_amount > 0),
-            'date' => ['required', 'date', new BusinessDate()],
+            'date' => ['required', 'date_format:d-m-Y'],
             'notes' => 'nullable|string|max:255',
         ];
         $request->validate($rules);
@@ -564,7 +563,7 @@ class PurchaseOrderController extends Controller
             'tax_percent' => 'nullable|numeric',
             'tax_amount' => 'nullable|numeric',
             'total_payable' => 'required|numeric|min:0',
-            'date' => ['required', 'date', new BusinessDate()],
+            'date' => ['required', 'date_format:d-m-Y'],
             'notes' => 'nullable|string|max:255',
         ];
 
