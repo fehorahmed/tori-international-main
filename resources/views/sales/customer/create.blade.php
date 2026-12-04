@@ -53,11 +53,20 @@
                                     @enderror
                                 </div>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-4">
                                 <div class="form-group {{ $errors->has('opening_balance') ? 'has-error' :'' }}">
                                     <label for="opening_balance">Opening Balance <span class="text-danger">*</span></label>
                                     <input type="number" step="0.01" value="{{ old('opening_balance', 0) }}" name="opening_balance" class="form-control" id="opening_balance" placeholder="Enter Amount">
                                     @error('opening_balance')
+                                    <span class="help-block text-danger">{{ $message }}</span>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <div class="form-group {{ $errors->has('opening_balance_date') ? 'has-error' :'' }}">
+                                    <label for="opening_balance_date">Opening Balance Date</label>
+                                    <input type="text" autocomplete="off" value="{{ old('opening_balance_date', now()->format('d-m-Y')) }}" name="opening_balance_date" class="form-control date-picker" id="opening_balance_date" placeholder="Select date">
+                                    @error('opening_balance_date')
                                     <span class="help-block text-danger">{{ $message }}</span>
                                     @enderror
                                 </div>

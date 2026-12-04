@@ -155,6 +155,7 @@ class CustomerController extends Controller
             ],
             'balance_type' => 'required|in:1,2',
             'opening_balance' => 'required|numeric|min:0',
+            'opening_balance_date' => [Rule::requiredIf((float) $request->input('opening_balance', 0) > 0), 'nullable', 'date_format:d-m-Y'],
             'division' => 'required',
             'district' => 'required',
             'upazila' => 'required',
@@ -191,7 +192,7 @@ class CustomerController extends Controller
             }
 
             unset($validatedData['division'], $validatedData['district'], $validatedData['upazila'], $validatedData['union']);
-            unset($validatedData['opening_balance'], $validatedData['balance_type']);
+            unset($validatedData['opening_balance'], $validatedData['balance_type'], $validatedData['opening_balance_date']);
             $customer = Supplier::create($validatedData);
 
             // Create a new Account Head record in the database
@@ -220,14 +221,13 @@ class CustomerController extends Controller
                 $voucherNo = generateVoucherNo(VoucherType::$JOURNAL_VOUCHER);
                 $voucherNoGroupSl = abs((int) filter_var($voucherNo, FILTER_SANITIZE_NUMBER_INT));
                 
-                $activeSisterConcern = SisterConcern::find(auth()->user()->activeConcernId());
-                $today = $activeSisterConcern && $activeSisterConcern->business_date ? Carbon::parse($activeSisterConcern->business_date)->subDay()->format('Y-m-d') : Carbon::now()->subDay()->format('Y-m-d');
+                $openingBalanceDate = Carbon::createFromFormat('d-m-Y', $request->opening_balance_date)->format('Y-m-d');
 
                 $voucher = new Voucher();
                 $voucher->sister_concern_id = auth()->user()->activeConcernId();
                 $voucher->voucher_type = VoucherType::$JOURNAL_VOUCHER;
                 $voucher->amount = $request->opening_balance;
-                $voucher->date = $today;
+                $voucher->date = $openingBalanceDate;
                 $voucher->voucher_no = $voucherNo;
                 $voucher->voucher_no_group_sl = $voucherNoGroupSl;
                 $voucher->account_head_payee_depositor_id = $accountHead->id;
@@ -260,7 +260,7 @@ class CustomerController extends Controller
                 $txDebit->voucher_type = VoucherType::$JOURNAL_VOUCHER;
                 $txDebit->transaction_type = TransactionType::$DEBIT;
                 $txDebit->amount = $request->opening_balance;
-                $txDebit->date = $today;
+                $txDebit->date = $openingBalanceDate;
                 $txDebit->voucher_no = $voucherNo;
                 $txDebit->voucher_no_group_sl = $voucherNoGroupSl;
                 $txDebit->account_head_payee_depositor_id = $accountHead->id;
@@ -277,7 +277,7 @@ class CustomerController extends Controller
                 $txCredit->voucher_type = VoucherType::$JOURNAL_VOUCHER;
                 $txCredit->transaction_type = TransactionType::$CREDIT;
                 $txCredit->amount = $request->opening_balance;
-                $txCredit->date = $today;
+                $txCredit->date = $openingBalanceDate;
                 $txCredit->voucher_no = $voucherNo;
                 $txCredit->voucher_no_group_sl = $voucherNoGroupSl;
                 $txCredit->account_head_payee_depositor_id = $accountHead->id;

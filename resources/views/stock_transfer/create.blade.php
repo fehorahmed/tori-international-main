@@ -32,7 +32,7 @@
                         <div class="col-md-3">
                             <div class="form-group">
                                 <label for="date">Date <span class="text-danger">*</span></label>
-                                <input type="text" autocomplete="off" value="{{ old('date',date('d-m-Y')) }}" name="date" id="date" class="form-control business-date-picker" placeholder="Enter date">
+                                <input type="text" autocomplete="off" value="{{ old('date',date('d-m-Y')) }}" name="date" id="date" class="form-control date-picker" placeholder="Enter date">
                                 <span class="text-danger error-message" id="date-error"></span>
                             </div>
                         </div>

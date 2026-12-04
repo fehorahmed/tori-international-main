@@ -273,9 +273,13 @@ class AccountHeadController extends Controller
             ->get();
             
         $sister_concerns = \App\Models\BranchManagement\SisterConcern::where('status',1)->get();
+        $openingBalanceVoucher = Voucher::where('sister_concern_id', auth()->user()->activeConcernId())
+            ->where('account_head_payee_depositor_id', $account_head->id)
+            ->where('is_opening_balance', 1)
+            ->first();
         try {
             // If the Account head exists, display the edit view
-            return view('accounts.account_head.edit', compact('account_head','paymentMode','accountHeadTitle','accountGroups', 'sister_concerns'));
+            return view('accounts.account_head.edit', compact('account_head','paymentMode','accountHeadTitle','accountGroups', 'sister_concerns', 'openingBalanceVoucher'));
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             // Handle the case where the Account head is not found
             return redirect()->route('account-head.index')->with('error', 'Account head not found: '.$e->getMessage());
@@ -294,6 +298,11 @@ class AccountHeadController extends Controller
         abort_if(!auth()->user()->hasPermissionTo($permission) || !$account_head->is_editable, 403, 'Unauthorized');
         abort_if($account_head->sister_concern_id !== null && $account_head->sister_concern_id != auth()->user()->activeConcernId(), 403, 'Unauthorized');
 
+        $existingObVoucher = Voucher::where('sister_concern_id', auth()->user()->activeConcernId())
+            ->where('account_head_payee_depositor_id', $account_head->id)
+            ->where('is_opening_balance', 1)
+            ->first();
+
         // Validate the request data
         $rules = [
             'name' =>[
@@ -303,6 +312,7 @@ class AccountHeadController extends Controller
             ],
             'account_group'=>'required',
             'opening_balance'=>'required|numeric|min:0',
+            'opening_balance_date' => [Rule::requiredIf(!$existingObVoucher && (float) $request->input('opening_balance', 0) > 0), 'nullable', 'date_format:d-m-Y'],
         ];
         if ($paymentMode === 1){
             $rules['payment_mode_type'] = 'required|in:1,2,3';
@@ -339,20 +349,16 @@ class AccountHeadController extends Controller
             $account_head->update($validatedData);
 
             // --- Opening Balance Journal Entry (update or create) ---
-            $existingObVoucher = Voucher::where('sister_concern_id', auth()->user()->activeConcernId())
-                ->where('account_head_payee_depositor_id', $account_head->id)
-                ->where('is_opening_balance', 1)
-                ->first();
-
             if ($request->opening_balance > 0) {
                 $obHeadId = reservedAccountHeadId(ReservedAccountHead::OPENING_BALANCE_EQUITY);
-                $activeSisterConcern = SisterConcern::find(auth()->user()->activeConcernId());
-                $today = $activeSisterConcern && $activeSisterConcern->business_date ? Carbon::parse($activeSisterConcern->business_date)->subDay()->format('Y-m-d') : Carbon::now()->subDay()->format('Y-m-d');
+                $openingBalanceDate = $existingObVoucher
+                    ? Carbon::parse($existingObVoucher->date)->format('Y-m-d')
+                    : Carbon::createFromFormat('d-m-Y', $request->opening_balance_date)->format('Y-m-d');
                 $isDebitNature = in_array($topReservedId, [1, 5]);
  
                 if ($existingObVoucher) {
                     $existingObVoucher->amount = $request->opening_balance;
-                    $existingObVoucher->date = $today;
+                    $existingObVoucher->date = $openingBalanceDate;
                     $existingObVoucher->notes = 'Opening Balance - ' . $request->name;
                     $existingObVoucher->save();
 
@@ -360,7 +366,7 @@ class AccountHeadController extends Controller
                         ->where('account_head_id', $account_head->id)
                         ->update([
                             'amount' => $request->opening_balance,
-                            'date' => $today,
+                            'date' => $openingBalanceDate,
                             'notes' => 'Opening Balance - ' . $request->name,
                             'transaction_type' => $isDebitNature ? TransactionType::$DEBIT : TransactionType::$CREDIT
                         ]);
@@ -369,7 +375,7 @@ class AccountHeadController extends Controller
                         ->where('account_head_id', $obHeadId)
                         ->update([
                             'amount' => $request->opening_balance,
-                            'date' => $today,
+                            'date' => $openingBalanceDate,
                             'notes' => 'Opening Balance - ' . $request->name,
                             'transaction_type' => $isDebitNature ? TransactionType::$CREDIT : TransactionType::$DEBIT
                         ]);
@@ -381,7 +387,7 @@ class AccountHeadController extends Controller
                     $voucher->sister_concern_id = auth()->user()->activeConcernId();
                     $voucher->voucher_type = VoucherType::$JOURNAL_VOUCHER;
                     $voucher->amount = $request->opening_balance;
-                    $voucher->date = $today;
+                    $voucher->date = $openingBalanceDate;
                     $voucher->voucher_no = $voucherNo;
                     $voucher->voucher_no_group_sl = $voucherNoGroupSl;
                     $voucher->account_head_payee_depositor_id = $account_head->id;
@@ -397,7 +403,7 @@ class AccountHeadController extends Controller
                     $tx1->voucher_type = VoucherType::$JOURNAL_VOUCHER;
                     $tx1->transaction_type = $isDebitNature ? TransactionType::$DEBIT : TransactionType::$CREDIT;
                     $tx1->amount = $request->opening_balance;
-                    $tx1->date = $today;
+                    $tx1->date = $openingBalanceDate;
                     $tx1->voucher_no = $voucherNo;
                     $tx1->voucher_no_group_sl = $voucherNoGroupSl;
                     $tx1->account_head_payee_depositor_id = $account_head->id;
@@ -413,7 +419,7 @@ class AccountHeadController extends Controller
                     $tx2->voucher_type = VoucherType::$JOURNAL_VOUCHER;
                     $tx2->transaction_type = $isDebitNature ? TransactionType::$CREDIT : TransactionType::$DEBIT;
                     $tx2->amount = $request->opening_balance;
-                    $tx2->date = $today;
+                    $tx2->date = $openingBalanceDate;
                     $tx2->voucher_no = $voucherNo;
                     $tx2->voucher_no_group_sl = $voucherNoGroupSl;
                     $tx2->account_head_payee_depositor_id = $account_head->id;

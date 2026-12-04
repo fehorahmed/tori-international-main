@@ -250,7 +250,7 @@
                                 <div class="form-group {{ $errors->has('date') ? 'has-error' :'' }}">
                                     <label for="date">Date <span
                                             class="text-danger">*</span></label>
-                                    <input type="text" autocomplete="off" value="{{ old('date',date('d-m-Y')) }}" name="date" id="date" class="form-control business-date-picker" placeholder="Enter date" readonly>
+                                    <input type="text" autocomplete="off" value="{{ old('date',date('d-m-Y')) }}" name="date" id="date" class="form-control date-picker" placeholder="Enter date">
                                     @error('date')
                                     <span class="help-block">{{ $message }}</span>
                                     @enderror

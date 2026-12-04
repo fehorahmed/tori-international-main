@@ -37,10 +37,12 @@ class MemberController extends Controller
      */
     public function index()
     {
+        $isAdmin = auth()->user()->role === 'Admin';
         $divisions = Division::orderBy('name')->get();
         $groups = ShomriddhiGroup::where('status', 1)->orderBy('code')->get();
-        $branches = SisterConcern::orderBy('code')->orderBy('name')->get(['id', 'code', 'name']);
-        return view('shomriddhi_advance.members.index', compact('divisions', 'groups', 'branches'));
+        $branches = SisterConcern::when(!$isAdmin, fn ($query) => $query->where('id', auth()->user()->activeConcernId()))
+            ->orderBy('code')->orderBy('name')->get(['id', 'code', 'name']);
+        return view('shomriddhi_advance.members.index', compact('divisions', 'groups', 'branches', 'isAdmin'));
     }
 
     public function printEmptyForm()
@@ -62,10 +64,14 @@ class MemberController extends Controller
             $dateRules['joined_to'][] = 'after_or_equal:joined_from';
         }
         $request->validate($dateRules);
+        $isAdmin = auth()->user()->role === 'Admin';
         $query = Supplier::where('type', SupplierType::$CUSTOMER)
-            // where('origin_sister_concern_id', auth()->user()->activeConcernId())
             ->with('division', 'district', 'upazila', 'union', 'shomriddhiGroup', 'originSisterConcern')
             ->orderBy('id', 'desc');
+
+        if (!$isAdmin) {
+            $query->where('origin_sister_concern_id', auth()->user()->activeConcernId());
+        }
 
         // Joining date is the member registration timestamp, including the full end day.
         if ($request->filled('joined_from')) {
@@ -75,7 +81,7 @@ class MemberController extends Controller
             $query->where('suppliers.created_at', '<', \Carbon\Carbon::parse($request->joined_to)->addDay()->format('Y-m-d').' 00:00:00');
         }
 
-        if ($request->filled('branch_id')) {
+        if ($isAdmin && $request->filled('branch_id')) {
             $query->where('origin_sister_concern_id', $request->integer('branch_id'));
         }
 

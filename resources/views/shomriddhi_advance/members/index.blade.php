@@ -15,19 +15,20 @@
                     <div class="row">
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label for="joined_from">Joining Date — From <small class="text-muted">(Default Today)</small></label>
-                                <input type="date" id="joined_from" name="joined_from" class="form-control" value="{{ request('joined_from', now()->toDateString()) }}">
+                                <label for="joined_from">Joining Date — From</label>
+                                <input type="date" id="joined_from" name="joined_from" class="form-control" value="{{ request('joined_from') }}">
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label for="joined_to">Joining Date — To <small class="text-muted">(Default Today)</small></label>
-                                <input type="date" id="joined_to" name="joined_to" class="form-control" value="{{ request('joined_to', now()->toDateString()) }}">
+                                <label for="joined_to">Joining Date — To</label>
+                                <input type="date" id="joined_to" name="joined_to" class="form-control" value="{{ request('joined_to') }}">
                             </div>
                         </div>
                         <div class="col-md-3 d-flex align-items-end">
                             <button type="button" id="clear-joining-dates" class="btn btn-secondary mb-3">Clear Dates</button>
                         </div>
+                        @if($isAdmin)
                         <div class="col-md-3">
                             <div class="form-group">
                                 <label for="branch_id">Branch</label>
@@ -39,6 +40,7 @@
                                 </select>
                             </div>
                         </div>
+                        @endif
                         <div class="col-md-3">
                             <div class="form-group">
                                 <label for="shomriddhi_group_id">Group</label>

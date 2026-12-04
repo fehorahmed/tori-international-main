@@ -91,6 +91,18 @@
                                 @enderror
                             </div>
                         </div>
+                        <div class="form-group row {{ $errors->has('opening_balance_date') ? 'has-error' :'' }}">
+                            <label for="opening_balance_date" class="col-sm-2 col-form-label">Opening Balance Date</label>
+                            <div class="col-sm-10">
+                                <input type="text" autocomplete="off" name="opening_balance_date" id="opening_balance_date" class="form-control {{ $openingBalanceVoucher ? '' : 'date-picker' }}" value="{{ old('opening_balance_date', $openingBalanceVoucher ? \Carbon\Carbon::parse($openingBalanceVoucher->date)->format('d-m-Y') : now()->format('d-m-Y')) }}" placeholder="Select opening balance date" {{ $openingBalanceVoucher ? 'disabled' : '' }}>
+                                @if($openingBalanceVoucher)
+                                    <small class="form-text text-muted">Opening balance date is locked because an opening balance already exists.</small>
+                                @endif
+                                @error('opening_balance_date')
+                                <span class="help-block">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
 
                     </div>
                     <!-- /.card-body -->
