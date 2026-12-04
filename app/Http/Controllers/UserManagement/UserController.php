@@ -109,7 +109,7 @@ class UserController extends Controller
             abort(403, 'Unauthorized');
         }
 
-        $roles = Role::where('is_system', false)->pluck('name', 'name')->toArray();
+        $roles = Role::orderBy('name')->pluck('name', 'name')->toArray();
 
         $employees = Employee::where('sister_concern_id', auth()->user()->activeConcernId())
             ->whereDoesntHave('user')
@@ -193,10 +193,9 @@ class UserController extends Controller
             abort(403, 'Unauthorized');
         }
 
-        $roles = Role::where('is_system', false)->pluck('name', 'name')->toArray();
+        $roles = Role::orderBy('name')->pluck('name', 'name')->toArray();
         $assignedRoles = $user->roles->pluck('name')->toArray();
         $secondaryRoles = array_diff($assignedRoles, [$user->role]);
-        $isSystemUser = Role::where('name', $user->role)->where('is_system', true)->exists();
 
         $employees = Employee::where('sister_concern_id', auth()->user()->activeConcernId())
             ->where(function($query) use ($user) {
@@ -206,7 +205,7 @@ class UserController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('user_management.user.edit', compact('user', 'employees', 'roles', 'secondaryRoles', 'isSystemUser'));
+        return view('user_management.user.edit', compact('user', 'employees', 'roles', 'secondaryRoles'));
     }
 
     public function update(User $user,Request $request)
@@ -256,13 +255,8 @@ class UserController extends Controller
                 unset($validatedData['password']);
             }
             
-            // If the user already holds a system-managed role, preserve it server-side
-            $isSystemUser = Role::where('name', $user->role)->where('is_system', true)->exists();
-            if ($isSystemUser) {
-                $validatedData['role'] = $user->role;
-            } else {
-                $validatedData['role'] = $request->role;
-            }
+            // Keep the legacy primary role and Spatie role assignments in sync.
+            $validatedData['role'] = $request->role;
             $validatedData['employee_id'] = $request->employee_id;
 
             // Create a new User record in the database

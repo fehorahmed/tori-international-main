@@ -99,24 +99,14 @@
                         <div class="form-group row {{ $errors->has('role') ? 'has-error' :'' }}">
                             <label for="role" class="col-sm-2 col-form-label">Primary Role <span class="text-danger">*</span></label>
                             <div class="col-sm-10">
-                                @if($isSystemUser)
-                                    <select class="form-control select2" disabled>
-                                        <option value="{{ $user->role }}" selected>{{ str_replace('_', ' ', $user->role) }}</option>
-                                    </select>
-                                    <input type="hidden" name="role" id="role" value="{{ $user->role }}">
-                                    <span class="help-block text-warning font-weight-bold">
-                                        <i class="fa fa-exclamation-triangle"></i> This user holds a system-managed role ({{ str_replace('_', ' ', $user->role) }}). To manage their role, please use their respective module.
-                                    </span>
-                                @else
-                                    <select name="role" class="form-control select2" id="role">
-                                        <option value="">Select Primary Role</option>
-                                        @foreach($roles as $roleKey => $roleValue)
-                                            <option value="{{ $roleKey }}" {{ old('role', $user->role) == $roleKey ? 'selected' : '' }}>
-                                                {{ str_replace('_', ' ', $roleValue) }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                @endif
+                                <select name="role" class="form-control select2" id="role">
+                                    <option value="">Select Primary Role</option>
+                                    @foreach($roles as $roleKey => $roleValue)
+                                        <option value="{{ $roleKey }}" {{ old('role', $user->role) == $roleKey ? 'selected' : '' }}>
+                                            {{ str_replace('_', ' ', $roleValue) }}
+                                        </option>
+                                    @endforeach
+                                </select>
                                 @error('role')
                                 <span class="help-block">{{ $message }}</span>
                                 @enderror

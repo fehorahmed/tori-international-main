@@ -19,6 +19,12 @@ class CheckHeadOffice
         $user = auth()->user();
 
         if ($user) {
+            // Admins can use Head Office modules while working in a switched branch
+            // context; branch-aware controllers still scope records by activeConcernId.
+            if ($user->role === 'Admin') {
+                return $next($request);
+            }
+
             $sisterConcern = SisterConcern::find($user->activeConcernId());
             
             if ($sisterConcern && $sisterConcern->is_head_office == 1) {
