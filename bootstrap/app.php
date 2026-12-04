@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\CheckHeadOffice;
+use App\Http\Middleware\CheckAdminPanelAccess;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\CheckOtpSessionExpire;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -29,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->alias([ 
             'role_check' => RoleMiddleware::class,
+            'admin_panel_access' => CheckAdminPanelAccess::class,
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
             'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,

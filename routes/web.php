@@ -44,7 +44,7 @@ Route::prefix('admin')->group(function () {
         return view('ecommerce.app', compact('setting'));
     });
 
-    Route::middleware(['auth','role_check:Admin,Area_Manager,Branch_Manager,SR,Technician,Trainee,Lead_Collector', 'verified', CheckUserStatus::class, 'checkOtpSessionExpire'])->group(function () {
+    Route::middleware(['auth','admin_panel_access', 'verified', CheckUserStatus::class, 'checkOtpSessionExpire'])->group(function () {
         require __DIR__ . '/dashboard.php';
         require __DIR__ . '/settings.php';
         require __DIR__ . '/branch_management.php';
