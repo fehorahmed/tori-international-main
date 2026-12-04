@@ -110,6 +110,9 @@
                                 @error('role')
                                 <span class="help-block">{{ $message }}</span>
                                 @enderror
+                                @unless($isHeadOffice)
+                                    <small class="form-text text-muted">System roles can only be assigned from Head Office.</small>
+                                @endunless
                             </div>
                         </div>
 

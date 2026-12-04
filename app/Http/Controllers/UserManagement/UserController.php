@@ -15,10 +15,36 @@ use App\Models\UserManagement\Permission;
 use Yajra\DataTables\Facades\DataTables;
 use App\Enumeration\RoleType;
 use App\Models\Hrm\Employee;
+use App\Models\BranchManagement\SisterConcern;
 
 
 class UserController extends Controller
 {
+    private function isHeadOfficeContext(): bool
+    {
+        return SisterConcern::whereKey(auth()->user()->activeConcernId())
+            ->where('is_head_office', true)
+            ->exists();
+    }
+
+    private function assignableRoleQuery()
+    {
+        $roles = Role::query();
+
+        if (!$this->isHeadOfficeContext()) {
+            $roles->where('is_system', false);
+        }
+
+        return $roles;
+    }
+
+    private function ensureSystemRolesManagedFromHeadOffice(User $user): void
+    {
+        if (!$this->isHeadOfficeContext() && $user->roles()->where('is_system', true)->exists()) {
+            abort(403, 'System role users can only be managed from Head Office.');
+        }
+    }
+
     public function index()
     {
         return view('user_management.user.index');
@@ -109,14 +135,15 @@ class UserController extends Controller
             abort(403, 'Unauthorized');
         }
 
-        $roles = Role::orderBy('name')->pluck('name', 'name')->toArray();
+        $roles = $this->assignableRoleQuery()->orderBy('name')->pluck('name', 'name')->toArray();
+        $isHeadOffice = $this->isHeadOfficeContext();
 
         $employees = Employee::where('sister_concern_id', auth()->user()->activeConcernId())
             ->whereDoesntHave('user')
             ->orderBy('name')
             ->get();
 
-        return view('user_management.user.create', compact('employees', 'roles'));
+        return view('user_management.user.create', compact('employees', 'roles', 'isHeadOffice'));
     }
 
     public function store(Request $request)
@@ -125,6 +152,7 @@ class UserController extends Controller
             abort(403, 'Unauthorized');
         }
         // Validate the request data
+        $assignableRoleNames = $this->assignableRoleQuery()->pluck('name')->all();
         $validatedData = $request->validate([
             'name' =>[
                 'required','max:255',
@@ -143,9 +171,9 @@ class UserController extends Controller
             ],
             'password' => ['required', 'confirmed',Password::defaults()],
             'status' => 'required|boolean',
-            'role' => ['required', Rule::in(Role::pluck('name')->toArray())],
+            'role' => ['required', Rule::in($assignableRoleNames)],
             'roles' => ['nullable', 'array'],
-            'roles.*' => [Rule::in(Role::pluck('name')->toArray())],
+            'roles.*' => [Rule::in($assignableRoleNames)],
             'employee_id' => [
                 'nullable',
                 Rule::exists('employees', 'id')->where(function($query) {
@@ -192,8 +220,10 @@ class UserController extends Controller
         if (!auth()->user()->hasPermissionTo('user_edit')) {
             abort(403, 'Unauthorized');
         }
+        $this->ensureSystemRolesManagedFromHeadOffice($user);
 
-        $roles = Role::orderBy('name')->pluck('name', 'name')->toArray();
+        $roles = $this->assignableRoleQuery()->orderBy('name')->pluck('name', 'name')->toArray();
+        $isHeadOffice = $this->isHeadOfficeContext();
         $assignedRoles = $user->roles->pluck('name')->toArray();
         $secondaryRoles = array_diff($assignedRoles, [$user->role]);
 
@@ -205,7 +235,7 @@ class UserController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('user_management.user.edit', compact('user', 'employees', 'roles', 'secondaryRoles'));
+        return view('user_management.user.edit', compact('user', 'employees', 'roles', 'secondaryRoles', 'isHeadOffice'));
     }
 
     public function update(User $user,Request $request)
@@ -213,6 +243,8 @@ class UserController extends Controller
         if (!auth()->user()->hasPermissionTo('user_edit')) {
             abort(403, 'Unauthorized');
         }
+        $this->ensureSystemRolesManagedFromHeadOffice($user);
+        $assignableRoleNames = $this->assignableRoleQuery()->pluck('name')->all();
         // Validate the request data
         $validatedData = $request->validate([
             'name' =>[
@@ -235,9 +267,9 @@ class UserController extends Controller
             ],
             'password' => ['nullable', 'confirmed',Password::defaults()],
             'status' => 'required|boolean',
-            'role' => ['required', Rule::in(Role::pluck('name')->toArray())],
+            'role' => ['required', Rule::in($assignableRoleNames)],
             'roles' => ['nullable', 'array'],
-            'roles.*' => [Rule::in(Role::pluck('name')->toArray())],
+            'roles.*' => [Rule::in($assignableRoleNames)],
             'employee_id' => [
                 'nullable',
                 Rule::exists('employees', 'id')->where(function($query) {
