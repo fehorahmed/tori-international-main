@@ -346,6 +346,7 @@ class AccountHeadController extends Controller
             unset($validatedData['account_group']);
             unset($validatedData['payment_mode_type']);
             unset($validatedData['opening_balance']);
+            unset($validatedData['opening_balance_date']);
             $account_head->update($validatedData);
 
             // --- Opening Balance Journal Entry (update or create) ---
