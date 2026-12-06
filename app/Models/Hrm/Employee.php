@@ -191,13 +191,18 @@ class Employee extends Model
 
         $nextSequence = 1;
         if ($lastEmployee) {
-            $lastSequenceStr = str_replace($branchCode, '', $lastEmployee->id_no);
+            $lastSequenceStr = substr($lastEmployee->id_no, strlen($branchCode));
             if (is_numeric($lastSequenceStr)) {
                 $nextSequence = (int)$lastSequenceStr + 1;
             }
         }
 
-        return $branchCode . str_pad($nextSequence, 5, '0', STR_PAD_LEFT);
+        do {
+            $candidate = $branchCode . str_pad($nextSequence++, 5, '0', STR_PAD_LEFT);
+        } while (self::withTrashed()->where('id_no', $candidate)->exists()
+            || User::withTrashed()->where('username', $candidate)->exists());
+
+        return $candidate;
     }
 
     // --- Role Helpers ---

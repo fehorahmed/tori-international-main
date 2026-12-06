@@ -18,16 +18,19 @@
                 <div class="card-header">
                     <h3 class="card-title">New Employee Registration</h3>
                 </div>
-                <form enctype="multipart/form-data" action="{{ route('employees.store') }}" method="post">
+                <form id="employeeCreateForm" enctype="multipart/form-data" action="{{ route('employees.store') }}" method="post">
                     @csrf
                     <div class="card-body">
+                        @if($errors->any())
+                            <div class="alert alert-danger"><strong>Please correct the following errors:</strong><ul class="mb-0">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
+                        @endif
                         <div class="section-title">Basic Information</div>
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="form-group {{ $errors->has('id_no') ? 'has-error' :'' }}">
-                                    <label for="id_no">ID No. <span class="text-danger">*</span></label>
-                                    <input type="text" value="{{ old('id_no', $nextId) }}" name="id_no" class="form-control" id="id_no" readonly>
-                                    @error('id_no') <span class="text-danger">{{ $message }}</span> @enderror
+                                    <label for="id_no">Employee ID / Username</label>
+                                    <input type="text" class="form-control" id="id_no" value="Generated automatically on save" disabled>
+                                    <small class="form-text text-muted">A unique employee ID and username will be generated automatically when you save.</small>
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -171,7 +174,7 @@
                                             <select name="current_division" class="form-control select2 division" id="current_division">
                                                 <option value="">Select Division</option>
                                                 @foreach($divisions as $division)
-                                                    <option value="{{ $division->id }}">{{ $division->name }}</option>
+                                                    <option value="{{ $division->id }}" {{ old('current_division') == $division->id ? 'selected' : '' }}>{{ $division->name }}</option>
                                                 @endforeach
                                             </select>
                                         </div>
@@ -216,7 +219,7 @@
                                 <div class="section-title">
                                     Permanent Address
                                     <div class="icheck-primary d-inline float-right" style="font-size: 14px; font-weight: normal;">
-                                        <input type="checkbox" id="same_as_current" name="same_as_current">
+                                        <input type="checkbox" id="same_as_current" name="same_as_current" {{ old('same_as_current') ? 'checked' : '' }}>
                                         <label for="same_as_current">Same as current</label>
                                     </div>
                                 </div>
@@ -275,7 +278,7 @@
                             <div class="col-md-3">
                                 <div class="form-group {{ $errors->has('salary_structure_id') ? 'has-error' :'' }}">
                                     <label>Salary Structure <span class="text-danger">*</span></label>
-                                    <select name="salary_structure_id" class="form-control select2" required>
+                                    <select name="salary_structure_id" class="form-control select2">
                                         <option value="">Select Structure</option>
                                         @foreach($salaryStructures as $structure)
                                             <option {{ old('salary_structure_id') == $structure->id ? 'selected' : '' }} value="{{ $structure->id }}">{{ $structure->name }}</option>
@@ -287,19 +290,22 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>Gross Salary <span class="text-danger">*</span></label>
-                                    <input type="number" step="any" name="gross_salary" class="form-control" value="{{ old('gross_salary') }}" placeholder="Enter Gross Salary" required>
+                                    <input type="number" step="any" name="gross_salary" class="form-control" value="{{ old('gross_salary') }}" placeholder="Enter Gross Salary" min="0">
+                                    @error('gross_salary') <span class="text-danger">{{ $message }}</span> @enderror
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>Bank Name</label>
-                                    <input type="text" name="bank_name" class="form-control" placeholder="Enter Bank Name">
+                                    <input type="text" name="bank_name" class="form-control" value="{{ old('bank_name') }}" placeholder="Enter Bank Name">
+                                    @error('bank_name') <span class="text-danger">{{ $message }}</span> @enderror
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>Account No.</label>
-                                    <input type="text" name="bank_account_no" class="form-control" placeholder="Enter Account No.">
+                                    <input type="text" name="bank_account_no" class="form-control" value="{{ old('bank_account_no') }}" placeholder="Enter Account No.">
+                                    @error('bank_account_no') <span class="text-danger">{{ $message }}</span> @enderror
                                 </div>
                             </div>
                         </div>
@@ -310,24 +316,28 @@
                                 <div class="form-group">
                                     <label>Photo</label>
                                     <input type="file" name="photo" class="form-control">
+                                    @error('photo') <span class="text-danger">{{ $message }}</span> @enderror
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>Signature Photo</label>
                                     <input type="file" name="signature_photo" class="form-control">
+                                    @error('signature_photo') <span class="text-danger">{{ $message }}</span> @enderror
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>NID Copy</label>
                                     <input type="file" name="nid" class="form-control">
+                                    @error('nid') <span class="text-danger">{{ $message }}</span> @enderror
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>CV (PDF)</label>
                                     <input type="file" name="cv" class="form-control">
+                                    @error('cv') <span class="text-danger">{{ $message }}</span> @enderror
                                 </div>
                             </div>
                         </div>
@@ -356,7 +366,7 @@
                 } else {
                     $('#permanent_address_section').show();
                 }
-            });
+            }).trigger('change');
 
             // Designation Loading Logic
             var selectedDesignation = '{{ old('designation') }}';
@@ -382,7 +392,7 @@
                 let data = (target == 'district') ? {divisionId: parentId} : {districtId: parentId};
                 let targetEl = $('#' + type + '_' + target);
 
-                $.ajax({
+                return $.ajax({
                     method: "GET",
                     url: url,
                     data: data
@@ -396,7 +406,7 @@
 
             function loadUnions(type, upazilaId, selectedId) {
                 let targetEl = $('#' + type + '_union');
-                $.ajax({
+                return $.ajax({
                     method: "GET",
                     url: "{{ route('get_unions') }}",
                     data: {upazilaId: upazilaId}
@@ -412,7 +422,7 @@
             function loadPourashavas(type, districtId, selectedId) {
                 let targetEl = $('#' + type + '_union');
                 targetEl.html('<option value="">Select Union/Pourashava</option>');
-                $.ajax({
+                return $.ajax({
                     method: "GET",
                     url: "{{ route('get_pourashavas') }}",
                     data: {districtId: districtId}
@@ -424,15 +434,6 @@
                     });
                 });
             }
-
-            // Initial Load for Validation Fail
-            @if(old('current_division')) loadLocation('current', 'district', {{ old('current_division') }}, {{ old('current_district', 'null') }}); @endif
-            @if(old('current_district')) loadLocation('current', 'upazila', {{ old('current_district') }}, {{ old('current_upazila', 'null') }}); loadPourashavas('current', {{ old('current_district') }}, '{{ old('current_union') }}'); @endif
-            @if(old('current_upazila')) loadUnions('current', {{ old('current_upazila') }}, '{{ old('current_union') }}'); @endif
-
-            @if(old('permanent_division')) loadLocation('permanent', 'district', {{ old('permanent_division') }}, {{ old('permanent_district', 'null') }}); @endif
-            @if(old('permanent_district')) loadLocation('permanent', 'upazila', {{ old('permanent_district') }}, {{ old('permanent_upazila', 'null') }}); loadPourashavas('permanent', {{ old('permanent_district') }}, '{{ old('permanent_union') }}'); @endif
-            @if(old('permanent_upazila')) loadUnions('permanent', {{ old('permanent_upazila') }}, '{{ old('permanent_union') }}'); @endif
 
             $('.union').change(function() {
                 let type = $(this).attr('id').split('_')[0];
@@ -465,9 +466,6 @@
                 }
             });
 
-            @if(old('current_union')) $('#current_union').trigger('change'); @endif
-            @if(old('permanent_union')) $('#permanent_union').trigger('change'); @endif
-
             $('.division').change(function () {
                 let divisionId = $(this).val();
                 let type = $(this).attr('id').split('_')[0];
@@ -495,6 +493,21 @@
                 }).remove();
                 if (upazilaId != '') loadUnions(type, upazilaId, null);
             });
+            async function restoreAddress(type, oldValues) {
+                if (oldValues.division) await loadLocation(type, 'district', oldValues.division, oldValues.district);
+                if (oldValues.district) {
+                    await loadLocation(type, 'upazila', oldValues.district, oldValues.upazila);
+                    await loadPourashavas(type, oldValues.district, oldValues.union);
+                }
+                if (oldValues.upazila) await loadUnions(type, oldValues.upazila, oldValues.union);
+                if (oldValues.union) $('#' + type + '_union').val(oldValues.union).trigger('change');
+            }
+            @php
+                $oldCurrentAddress = ['division' => old('current_division'), 'district' => old('current_district'), 'upazila' => old('current_upazila'), 'union' => old('current_union')];
+                $oldPermanentAddress = ['division' => old('permanent_division'), 'district' => old('permanent_district'), 'upazila' => old('permanent_upazila'), 'union' => old('permanent_union')];
+            @endphp
+            restoreAddress('current', @json($oldCurrentAddress));
+            restoreAddress('permanent', @json($oldPermanentAddress));
         });
     </script>
 @endsection

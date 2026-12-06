@@ -87,6 +87,27 @@
                 return;
             }
             
+            if (form && form.id === 'employeeCreateForm') {
+                const requiredFields = [
+                    ['name', 'Employee Name'], ['mobile_no', 'Mobile No.'],
+                    ['gender', 'Gender'], ['date_of_birth', 'Date of Birth'],
+                    ['marital_status', 'Marital Status'], ['department', 'Department'],
+                    ['designation', 'Designation'], ['shift', 'Shift'],
+                    ['employee_status', 'Employee Status'], ['salary_structure_id', 'Salary Structure'],
+                    ['gross_salary', 'Gross Salary']
+                ];
+                const missing = requiredFields.filter(([field]) => !$.trim($(form).find('[name="' + field + '"]').val() || ''));
+                if (missing.length) {
+                    Swal.fire({icon: 'warning', title: 'Incomplete Data', text: 'Please complete: ' + missing.map(([, label]) => label).join(', ')});
+                    return;
+                }
+                const mobile = $(form).find('[name="mobile_no"]').val().trim();
+                if (!/^\+?[0-9]{7,15}$/.test(mobile)) {
+                    Swal.fire({icon: 'warning', title: 'Invalid Mobile No.', text: 'Use 7 to 15 digits, optionally starting with +.'});
+                    return;
+                }
+            }
+
             // Reset Confirm Button state just in case
             $('#btnConfirmSave').html('<i class="fa fa-check-circle"></i> Confirm & Save').prop('disabled', false);
             

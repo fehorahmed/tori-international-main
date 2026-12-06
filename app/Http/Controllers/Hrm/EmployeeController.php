@@ -114,9 +114,7 @@ class EmployeeController extends Controller
         $employeeStatuses = EmployeeStatus::orderBy('sort')->get();
         $divisions       = Division::all();
         $salaryStructures = SalaryStructure::where('status', 1)->get();
-        $nextId          = Employee::generateEmployeeId(auth()->user()->activeConcernId());
-
-        return view('hrm.employees.create', compact('departments', 'shifts', 'employeeStatuses', 'divisions', 'salaryStructures', 'nextId'));
+        return view('hrm.employees.create', compact('departments', 'shifts', 'employeeStatuses', 'divisions', 'salaryStructures'));
     }
 
     public function store(StoreEmployeeRequest $request)
@@ -128,10 +126,9 @@ class EmployeeController extends Controller
         try {
             $branchId = auth()->user()->activeConcernId();
 
-            // Ensure id_no uniqueness (race condition safety)
-            $idNo = Employee::where('id_no', $request->id_no)->exists()
-                ? Employee::generateEmployeeId($branchId)
-                : $request->id_no;
+            // Serialize employee ID generation for this concern until the transaction commits.
+            DB::table('sister_concerns')->where('id', $branchId)->lockForUpdate()->first();
+            $idNo = Employee::generateEmployeeId($branchId);
 
             // Handle file uploads
             $files = $this->handleEmployeeFileUploads($request);

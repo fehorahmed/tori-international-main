@@ -15,13 +15,12 @@ class StoreEmployeeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'id_no'              => ['required', 'max:255', Rule::unique('employees')],
             'name'               => 'required|max:255',
-            'department'         => 'required',
-            'designation'        => 'required',
-            'employee_status'    => 'required',
+            'department'         => ['required', Rule::exists('departments', 'id')->whereNull('deleted_at')],
+            'designation'        => ['required', Rule::exists('designations', 'id')->where('department_id', $this->input('department'))->whereNull('deleted_at')],
+            'employee_status'    => ['required', Rule::exists('employee_statuses', 'id')],
             'mobile_no'          => [
-                'required', 'string', 'max:15',
+                'required', 'string', 'regex:/^\+?[0-9]{7,15}$/', 'max:16',
                 Rule::unique('employees', 'mobile_no'),
                 Rule::unique('users', 'mobile_no'),
             ],
@@ -30,8 +29,12 @@ class StoreEmployeeRequest extends FormRequest
                 Rule::unique('users', 'email'),
                 Rule::unique('employees', 'email'),
             ],
-            'shift'              => 'required',
-            'salary_structure_id'=> 'required',
+            'gender'             => 'required|in:1,2,3',
+            'date_of_birth'      => 'required|date_format:d-m-Y|before:today',
+            'marital_status'     => 'required|in:1,2,3,4',
+            'blood_group'        => 'nullable|in:A+,A-,B+,B-,AB+,AB-,O+,O-',
+            'shift'              => ['required', Rule::exists('shifts', 'id')->whereNull('deleted_at')],
+            'salary_structure_id'=> ['required', Rule::exists('salary_structures', 'id')->where('status', 1)],
             'gross_salary'       => 'required|numeric|min:0',
             'bank_name'          => 'nullable|max:255',
             'bank_account_no'    => 'nullable|max:255',
