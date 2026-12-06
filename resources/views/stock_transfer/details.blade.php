@@ -64,7 +64,7 @@
                 <!-- /.card-header -->
                 <div class="card-body">
                     <div class="table-responsive" id="printAreaChallan">
-                        @include('layouts.partial.__report_header')
+                        @include('layouts.partial.__report_header', ['report_title' => 'Stock Transfer'])
                         <div class="row pt-3 pb-3" >
                             <div class="col-3">
                                 <h5 class="text-center m-0">
