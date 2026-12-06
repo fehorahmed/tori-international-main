@@ -39,6 +39,14 @@
                 <div class="odoo-label" style="font-weight: 600; color: #475569;">Customer Form</div>
             </a>
 
+            <!-- Agent Form -->
+            <a href="{{ route('forms_hub.agent') }}" target="_blank" class="odoo-app" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; text-align: center;">
+                <div class="odoo-icon-wrapper" style="width: 80px; height: 80px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; color: #fff; background: linear-gradient(135deg, #14b8a6 0%, #0f766e 100%); box-shadow: 0 10px 25px rgba(0,0,0,0.15); margin-bottom: 12px; transition: transform 0.3s;">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="odoo-label" style="font-weight: 600; color: #475569;">Agent Form</div>
+            </a>
+
             <!-- Example Form 2 -->
             <a href="{{ route('forms_hub.supplier') }}" target="_blank" class="odoo-app" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; text-align: center;">
                 <div class="odoo-icon-wrapper bg-purchase" style="width: 80px; height: 80px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; color: #fff; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); box-shadow: 0 10px 25px rgba(0,0,0,0.15); margin-bottom: 12px; transition: transform 0.3s;">

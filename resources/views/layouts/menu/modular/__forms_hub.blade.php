@@ -14,6 +14,12 @@
     </a>
 </li>
 <li class="nav-item">
+    <a href="{{ route('forms_hub.agent') }}" class="nav-link {{ $currentRoute == 'forms_hub.agent' ? 'active' : '' }}" target="_blank">
+        <i class="nav-icon fas fa-user-tie"></i>
+        <p>Agent Form</p>
+    </a>
+</li>
+<li class="nav-item">
     <a href="{{ route('forms_hub.supplier') }}" class="nav-link {{ $currentRoute == 'forms_hub.supplier' ? 'active' : '' }}" target="_blank">
         <i class="nav-icon fas fa-truck"></i>
         <p>Supplier Form</p>

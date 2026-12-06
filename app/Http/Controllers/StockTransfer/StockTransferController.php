@@ -1203,7 +1203,7 @@ class StockTransferController extends Controller
             }
         }
 
-        if (request()->has('start_date') && request('end_date') != '') {
+        if (request()->filled('start_date') && request()->filled('end_date')) {
             $query->whereBetween('date', [Carbon::parse(request('start_date'))->format('Y-m-d'), Carbon::parse(request('end_date'))->format('Y-m-d')]);
         }
 

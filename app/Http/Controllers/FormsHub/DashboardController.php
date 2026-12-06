@@ -21,6 +21,13 @@ class DashboardController extends Controller
         return view('forms_hub.forms.customer', compact('pageTitle'));
     }
 
+    public function agentForm()
+    {
+        abort_if(!auth()->user()->hasPermissionTo('forms_hub'), 403, 'Unauthorized');
+        $pageTitle = 'Agent Data Collection Form';
+        return view('forms_hub.forms.agent', compact('pageTitle'));
+    }
+
     public function supplierForm()
     {
         abort_if(!auth()->user()->hasPermissionTo('forms_hub'), 403, 'Unauthorized');

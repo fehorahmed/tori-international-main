@@ -64,8 +64,8 @@ $(function () {
         ajax: {
             url: "{{ route('stock-transfers.datatable') }}",
             data: function (d) {
-                d.start_date = $("#standard-transfers .start_date").val();
-                d.end_date = $("#standard-transfers .end_date").val();
+                d.start_date = $(".start_date").val();
+                d.end_date = $(".end_date").val();
             }
         },
         "pagingType": "full_numbers",

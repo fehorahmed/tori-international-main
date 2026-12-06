@@ -336,6 +336,7 @@ class DashboardController extends Controller
             // Forms Hub
             ['title' => 'Forms Hub Dashboard', 'route' => 'forms_hub.dashboard', 'permission' => 'forms_hub', 'icon' => 'fas fa-file-pdf', 'category' => 'Forms Hub'],
             ['title' => 'Customer Data Collection Form', 'route' => 'forms_hub.customer', 'permission' => 'forms_hub', 'icon' => 'fas fa-file-pdf', 'category' => 'Forms Hub'],
+            ['title' => 'Agent Data Collection Form', 'route' => 'forms_hub.agent', 'permission' => 'forms_hub', 'icon' => 'fas fa-file-pdf', 'category' => 'Forms Hub'],
             ['title' => 'Supplier Data Collection Form', 'route' => 'forms_hub.supplier', 'permission' => 'forms_hub', 'icon' => 'fas fa-file-pdf', 'category' => 'Forms Hub'],
             ['title' => 'Dealer Data Collection Form', 'route' => 'forms_hub.dealer', 'permission' => 'forms_hub', 'icon' => 'fas fa-file-pdf', 'category' => 'Forms Hub'],
             ['title' => 'Sales Orders List', 'route' => 'sales.index', 'permission' => 'sales', 'icon' => 'fas fa-shopping-bag', 'category' => 'Sales'],

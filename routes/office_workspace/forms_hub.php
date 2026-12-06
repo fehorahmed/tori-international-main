@@ -8,6 +8,7 @@ Route::prefix('forms-hub')->name('forms_hub.')->middleware(['permission:forms_hu
     
     // Forms
     Route::get('/customer', [DashboardController::class, 'customerForm'])->name('customer');
+    Route::get('/agent', [DashboardController::class, 'agentForm'])->name('agent');
     Route::get('/supplier', [DashboardController::class, 'supplierForm'])->name('supplier');
     Route::get('/dealer', [DashboardController::class, 'dealerForm'])->name('dealer');
     

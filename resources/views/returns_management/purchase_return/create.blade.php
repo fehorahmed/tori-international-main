@@ -53,7 +53,7 @@
                         </div>
                         <div class="col-md-3">
                             <label for="date" class="form-label">Date <span class="text-danger">*</span></label>
-                            <input type="text" name="date" id="date" class="form-control business-date-picker" value="{{ old('date', date('d-m-Y')) }}" readonly required>
+                            <input type="text" name="date" id="date" class="form-control date-picker" value="{{ old('date', date('d-m-Y')) }}" readonly required>
                         </div>
                     </div>
 
