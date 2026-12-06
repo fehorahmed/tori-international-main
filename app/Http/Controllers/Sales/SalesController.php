@@ -206,7 +206,7 @@ class SalesController extends Controller
             'notes' => 'nullable|max:255',
             'warehouse' => 'required',
             'customer' => 'required',
-            'date' => ['required', 'date', new BusinessDate()],
+            'date' => ['required', 'date'],
             'sub_total' => 'required|numeric|min:0.1',
             'total_amount' => 'required|numeric|min:0.1',
             'sr' => 'required|exists:suppliers,id',
