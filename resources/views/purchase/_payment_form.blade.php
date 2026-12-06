@@ -24,7 +24,7 @@
                         <div class="col-md-4">
                             <div class="form-group">
                                 <label for="payment_date">Date *</label>
-                                <input type="text" name="date" id="payment_date" class="form-control business-date-picker" value="{{ date('Y-m-d') }}" required readonly>
+                                <input type="text" name="date" id="payment_date" class="form-control date-picker" value="{{ date('d-m-Y') }}" required readonly>
                             </div>
                         </div>
                         <div class="col-md-4">
