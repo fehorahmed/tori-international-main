@@ -59,7 +59,7 @@
                                <select class="form-control select2" id="select_account_head" name="select_account_head">
                                    <option value="">Search {{ $headLabel }}</option>
                                    @foreach($accountHeads as $accountHead)
-                                   <option value="{{ $accountHead->id }}">{{ $accountHead->name }} - {{ $accountHead->code }}</option>
+                                   <option value="{{ $accountHead->id }}">{{ $accountHead->name }} - {{ $accountHead->code }}@if($accountHead->supplier?->member_no) - {{ $accountHead->supplier->member_no }}@endif</option>
                                    @endforeach
                                </select>
                            </div>

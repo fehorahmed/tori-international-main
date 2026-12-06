@@ -324,7 +324,11 @@ class ReceiptPaymentController extends Controller
     public function create(Request $request)
     {
         $paymentModes = AccountHead::where(function($q) { $q->whereNull('sister_concern_id')->orWhere('sister_concern_id', auth()->user()->activeConcernId()); })->where('payment_mode', '>', 0)->where('status',1)->get();
-        $accountHeads = AccountHead::where('payment_mode', 0)->where('is_control_account', 0)->where('status',1)->get();
+        $accountHeads = AccountHead::with('supplier:id,name,member_no')
+            ->where('payment_mode', 0)
+            ->where('is_control_account', 0)
+            ->where('status', 1)
+            ->get();
         $parties = AccountHead::whereNotNull('supplier_id')->where('status',1)->get();
         $voucherType = $request->voucher_type;
 
