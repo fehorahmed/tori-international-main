@@ -111,6 +111,85 @@ class AgentTransactionTest extends TestCase
         }
     }
 
+    public function test_create_independent_agent_from_registration_form(): void
+    {
+        $this->withoutMiddleware();
+        $this->operator->update(['role' => 'Admin']);
+        $this->actingAs($this->operator)->withSession(['active_sister_concern_id' => $this->branch->id]);
+        $group = \App\Models\ShomriddhiAdvance\ShomriddhiGroup::where('status', 1)->firstOrFail();
+        $division = \App\Models\Division::firstOrFail();
+        $upazila = \App\Models\Upazila::firstOrFail();
+        $district = \App\Models\District::findOrFail($upazila->district_id);
+        $division = \App\Models\Division::findOrFail($district->division_id);
+        $mobile = '019'.substr((string) random_int(10000000, 99999999), 0, 8);
+        $response = $this->post(route('card-management.agents.store'), [
+            'name' => 'Test Independent Agent', 'mobile_no' => $mobile,
+            'division' => $division->id, 'district' => $district->id, 'upazila' => $upazila->id,
+            'shomriddhi_group_id' => $group->id, 'shop_name' => 'Test Shop', 'trade_licence' => 'TL-123',
+            'business_division' => $division->id, 'business_district' => $district->id, 'business_upazila' => $upazila->id,
+            'business_address' => 'Shop 5',
+        ]);
+        $this->assertNull(session('error'), (string) session('error'));
+        $response->assertSessionHasNoErrors()->assertRedirect(route('card-management.agents.index'));
+        $agent = Supplier::where('mobile_no', $mobile)->firstOrFail();
+        $this->assertSame('Agent', $agent->type);
+        $this->assertSame('Test Shop', $agent->shop_name);
+        $this->assertSame('TL-123', $agent->trade_licence);
+        $this->assertSame($upazila->name, $agent->business_upazila);
+        $this->assertDatabaseHas('membership_agents', ['customer_id' => $agent->id, 'status' => 'Suspended']);
+    }
+
+    public function test_agent_business_fields_are_optional_on_create_and_edit(): void
+    {
+        $this->withoutMiddleware();
+        $this->operator->update(['role' => 'Admin']);
+        $this->actingAs($this->operator)->withSession(['active_sister_concern_id' => $this->branch->id]);
+        $upazila = \App\Models\Upazila::firstOrFail();
+        $district = \App\Models\District::findOrFail($upazila->district_id);
+        $group = \App\Models\ShomriddhiAdvance\ShomriddhiGroup::where('status', 1)->firstOrFail();
+        $mobile = '019'.random_int(10000000, 99999999);
+        $this->post(route('card-management.agents.store'), ['name'=>'Optional Business', 'mobile_no'=>$mobile,
+            'division'=>$district->division_id, 'district'=>$district->id, 'upazila'=>$upazila->id,
+            'shomriddhi_group_id'=>$group->id])->assertSessionHasNoErrors()->assertRedirect(route('card-management.agents.index'));
+        $customer = Supplier::where('mobile_no', $mobile)->firstOrFail();
+        $agent = MembershipAgent::where('customer_id', $customer->id)->firstOrFail();
+        $this->put(route('card-management.agents.update', $agent->id), ['name'=>'Optional Business', 'mobile_no'=>$mobile])
+            ->assertSessionHasNoErrors()->assertRedirect(route('card-management.agents.index'));
+        $this->assertNull($customer->fresh()->business_division);
+    }
+
+    public function test_independent_agent_can_be_edited_without_changing_status(): void
+    {
+        $this->withoutMiddleware();
+        $this->operator->update(['role' => 'Admin']);
+        $this->actingAs($this->operator)->withSession(['active_sister_concern_id' => $this->branch->id]);
+        $this->agentMember->update(['type' => 'Agent']);
+        $union = \App\Models\Union::whereNotNull('upazila_id')->firstOrFail();
+        $upazila = \App\Models\Upazila::findOrFail($union->upazila_id);
+        $district = \App\Models\District::findOrFail($upazila->district_id);
+        view()->share('errors', new \Illuminate\Support\ViewErrorBag);
+        $this->get(route('card-management.agents.edit', $this->agent->id))->assertOk();
+        $this->put(route('card-management.agents.update', $this->agent->id), [
+            'name' => 'Updated Agent', 'mobile_no' => '019'.random_int(10000000, 99999999),
+            'shop_name' => 'Updated Shop', 'trade_licence' => 'TL-456',
+            'business_division' => $district->division_id, 'business_district' => $district->id,
+            'business_upazila' => $upazila->id, 'business_union' => 'union_'.$union->id, 'business_address' => 'New address',
+        ])->assertSessionHasNoErrors()->assertRedirect(route('card-management.agents.index'));
+        $this->assertDatabaseHas('suppliers', ['id' => $this->agentMember->id, 'type' => 'Agent', 'shop_name' => 'Updated Shop']);
+        $this->assertDatabaseHas('membership_agents', ['id' => $this->agent->id, 'status' => 'Active']);
+    }
+
+    public function test_independent_agent_type_can_perform_cashout_and_cashin(): void
+    {
+        $this->agentMember->update(['type' => 'Agent']);
+        $this->agentMember->refresh();
+        $cashout = $this->complete('agent_cashout');
+        $this->assertSame('agent_cashout', $cashout->type);
+        $cashin = $this->complete('agent_cashin');
+        $this->assertSame('agent_cashin', $cashin->type);
+        $this->assertDatabaseHas('suppliers', ['id' => $this->agentMember->id, 'type' => 'Agent']);
+    }
+
     public function test_cashout_is_immediate_charge_and_commission_are_separate_and_retry_is_safe(): void
     {
         $q = $this->quote();

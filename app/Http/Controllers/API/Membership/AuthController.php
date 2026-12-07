@@ -294,7 +294,7 @@ class AuthController extends Controller
         return \Illuminate\Support\Facades\DB::transaction(function () use ($d) {
             $mobile = $this->normalizeMobile($d['mobile_no']);
             $customer = Supplier::whereIn('mobile_no', [$mobile, substr($mobile, 1), '88'.$mobile, '+88'.$mobile])
-                ->where('type', 'Customer')->where('status', 1)->lockForUpdate()->first();
+                ->whereIn('type', ['Customer', 'Agent'])->where('status', 1)->lockForUpdate()->first();
             $device = $customer ? \App\Models\CustomerDevice::where('customer_id', $customer->id)
                 ->where('device_id', $d['device_id'])->lockForUpdate()->first() : null;
             if (!$customer || !$customer->is_biometric_enabled || !$device || !$device->is_biometric_registered || !$device->biometric_token_hash
@@ -314,7 +314,7 @@ class AuthController extends Controller
         $d = $request->validate(['enable' => 'required|boolean', 'device_id' => 'required|string|max:128',
             'pin' => 'required_if:enable,true|nullable|digits:6', 'device_token' => 'nullable|string|max:128']);
         return \Illuminate\Support\Facades\DB::transaction(function () use ($request, $d) {
-            $customer = Supplier::whereKey($request->user()->id)->where('type', 'Customer')->where('status', 1)->lockForUpdate()->firstOrFail();
+            $customer = Supplier::whereKey($request->user()->id)->whereIn('type', ['Customer', 'Agent'])->where('status', 1)->lockForUpdate()->firstOrFail();
             $device = \App\Models\CustomerDevice::where('customer_id', $customer->id)->where('device_id', $d['device_id'])->lockForUpdate()->first();
             abort_unless($device, 403, 'Sign in on this device first.');
             $credential = null;

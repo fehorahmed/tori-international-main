@@ -172,7 +172,8 @@ class MemberController extends Controller
      */
     public function store(Request $request)
     {
-        if (!auth()->user()->hasPermissionTo('customer_create')) {
+        $creatingAgent = $request->routeIs('card-management.agents.store');
+        if ($creatingAgent ? auth()->user()->role !== 'Admin' : !auth()->user()->hasPermissionTo('customer_create')) {
             abort(403, 'Unauthorized');
         }
 
@@ -203,13 +204,48 @@ class MemberController extends Controller
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
+        if ($creatingAgent) {
+            $validatedData += $request->validate([
+                'shop_name' => 'nullable|string|max:255',
+                'trade_licence' => 'nullable|string|max:255',
+                'business_division' => 'nullable|required_with:business_district,business_upazila,business_union,business_village|integer|exists:divisions,id',
+                'business_district' => ['nullable', 'required_with:business_upazila,business_union,business_village', 'integer', Rule::exists('districts', 'id')->where('division_id', $request->business_division)],
+                'business_upazila' => ['nullable', 'required_with:business_union,business_village', 'integer', Rule::exists('upazilas', 'id')->where('district_id', $request->business_district)],
+                'business_union' => ['nullable', 'regex:/^(union|pourashava)_[0-9]+$/'],
+                'business_village' => 'nullable|integer',
+                'trade_licence_document' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+                'business_address' => 'nullable|string|max:1000',
+            ]);
+        }
+
+        if ($creatingAgent) {
+            $unionValue = $request->input('business_union');
+            $union = null;
+            if ($unionValue) {
+                [$kind, $id] = explode('_', $unionValue, 2);
+                $union = $kind === 'union'
+                    ? \App\Models\Union::where('upazila_id', $request->business_upazila)->find($id)
+                    : \App\Models\Pourashava::where('district_id', $request->business_district)->find($id);
+                if (!$union) throw \Illuminate\Validation\ValidationException::withMessages(['business_union' => 'Select a valid union or pourashava.']);
+            }
+            $village = $request->filled('business_village') && $union && $kind === 'union'
+                ? \App\Models\Village::where('union_id', $union->id)->find($request->business_village) : null;
+            if ($request->filled('business_village') && !$village) throw \Illuminate\Validation\ValidationException::withMessages(['business_village' => 'Select a valid village.']);
+            $validatedData['business_division'] = $request->filled('business_division') ? Division::findOrFail($request->business_division)->name : null;
+            $validatedData['business_district'] = $request->filled('business_district') ? \App\Models\District::findOrFail($request->business_district)->name : null;
+            $validatedData['business_upazila'] = $request->filled('business_upazila') ? \App\Models\Upazila::findOrFail($request->business_upazila)->name : null;
+            $validatedData['business_union'] = $union?->name;
+            $validatedData['business_village'] = $village?->name;
+            unset($validatedData['trade_licence_document']);
+        }
+
         // Start a database transaction
         DB::beginTransaction();
 
         try {
             // Create a new Supplier record in the database
             $validatedData['origin_sister_concern_id'] = auth()->user()->activeConcernId();
-            $validatedData['type'] = SupplierType::$CUSTOMER;
+            $validatedData['type'] = $creatingAgent ? SupplierType::$AGENT : SupplierType::$CUSTOMER;
             $validatedData['member_no'] = generatePartyMemberNo(auth()->user()->activeConcernId(), SupplierType::$CUSTOMER);
             $validatedData['division_id'] = $request->division;
             $validatedData['district_id'] = $request->district;
@@ -236,7 +272,13 @@ class MemberController extends Controller
 
             unset($validatedData['division'], $validatedData['district'], $validatedData['upazila'], $validatedData['union']);
             unset($validatedData['opening_balance']);
+            if ($creatingAgent && $request->hasFile('trade_licence_document')) {
+                $validatedData['trade_licence_document'] = $request->file('trade_licence_document')->store('agent-trade-licences', 'local');
+            }
             $member = Supplier::create($validatedData);
+            if ($creatingAgent) {
+                \App\Models\MembershipAgent::create(['customer_id' => $member->id, 'agent_code' => 'AG-'.$member->id, 'status' => 'Suspended', 'approved_by' => auth()->id(), 'approved_at' => now()]);
+            }
 
             // Create a new Account Head record in the database
             $receivablesGroup = AccountGroup::where('reserved_id', ReservedAccountGroup::ACCOUNTS_RECEIVABLE)->first();
@@ -294,13 +336,13 @@ class MemberController extends Controller
             DB::commit();
 
             // Redirect to the index page with a success message
-            return redirect()->route('shomriddhi-advance.members.index')->with('success', 'Client created successfully');
+            return redirect()->route($creatingAgent ? 'card-management.agents.index' : 'shomriddhi-advance.members.index')->with('success', $creatingAgent ? 'Agent created. Complete KYC and create a savings account before activation.' : 'Client created successfully');
         } catch (\Exception $e) {
             // Roll back the transaction in case of an error
             DB::rollback();
 
             // Handle the error and redirect with an error message
-            return redirect()->route('shomriddhi-advance.members.create')
+            return redirect()->route($creatingAgent ? 'card-management.agents.create' : 'shomriddhi-advance.members.create')
                 ->withInput()
                 ->with('error', 'An error occurred while creating the Customer: '.$e->getMessage());
         }

@@ -1,13 +1,13 @@
 @extends('layouts.app')
-@section('title','Member Create')
+@section('title', !empty($creatingAgent) ? 'Agent Create' : 'Member Create')
 @section('content')
     <div class="row">
         <div class="col-md-12">
             <div class="card card-default">
                 <div class="card-header">
-                    <h3 class="card-title">Member Information</h3>
+                    <h3 class="card-title">{{ !empty($creatingAgent) ? 'Agent Information' : 'Member Information' }}</h3>
                 </div>
-                <form enctype="multipart/form-data" action="{{ route('shomriddhi-advance.members.store') }}" class="form-horizontal" method="post">
+                <form enctype="multipart/form-data" action="{{ route(!empty($creatingAgent) ? 'card-management.agents.store' : 'shomriddhi-advance.members.store') }}" class="form-horizontal" method="post">
                     @csrf
                     <div class="card-body">
                         <h6 class="mt-2 mb-4 border-bottom pb-2 font-weight-bold text-primary">
@@ -228,6 +228,23 @@
                             </div>
                         </div>
 
+                        @if(!empty($creatingAgent))
+                        <h6 class="mt-4 mb-4 border-bottom pb-2 font-weight-bold text-info"><i class="fas fa-store mr-2"></i>Business Information</h6>
+                        <div class="row">
+                            @foreach(['shop_name' => 'Shop Name', 'trade_licence' => 'Trade Licence Number'] as $key => $label)
+                            <div class="col-md-6"><div class="form-group"><label for="{{ $key }}">{{ $label }}</label><input type="text" name="{{ $key }}" id="{{ $key }}" value="{{ old($key) }}" class="form-control" maxlength="255">@error($key)<span class="text-danger">{{ $message }}</span>@enderror</div></div>
+                            @endforeach
+                        </div>
+                        <h6 class="mt-4 mb-4 border-bottom pb-2 font-weight-bold text-info"><i class="fas fa-map-marker-alt mr-2"></i>Business Address Information</h6>
+                        <div class="row">
+                            @foreach(['business_division' => 'Division', 'business_district' => 'District', 'business_upazila' => 'Upazila', 'business_union' => 'Pourashava/Union', 'business_village' => 'Village/Road'] as $key => $label)
+                            <div class="col-md-6"><div class="form-group"><label for="{{ $key }}">{{ $label }}</label><select name="{{ $key }}" id="{{ $key }}" class="form-control select2"><option value="">Select {{ $label }}</option>@if($key === 'business_division') @foreach($divisions as $division)<option value="{{ $division->id }}" @selected(old($key) == $division->id)>{{ $division->name }}</option>@endforeach @endif</select>@error($key)<span class="text-danger">{{ $message }}</span>@enderror</div></div>
+                            @endforeach
+                            <div class="col-md-12"><div class="form-group"><label for="trade_licence_document">Trade Licence Document (PDF, JPG, PNG; max 5 MB)</label><input type="file" name="trade_licence_document" id="trade_licence_document" class="form-control" accept=".pdf,.jpg,.jpeg,.png">@error('trade_licence_document')<span class="text-danger">{{ $message }}</span>@enderror</div></div>
+                            <div class="col-md-12"><div class="form-group"><label for="business_address">Detailed Business Address</label><textarea name="business_address" id="business_address" class="form-control" maxlength="1000">{{ old('business_address') }}</textarea>@error('business_address')<span class="text-danger">{{ $message }}</span>@enderror</div></div>
+                        </div>
+                        @endif
+
                         <h6 class="mt-4 mb-4 border-bottom pb-2 font-weight-bold text-warning">
                             <i class="fas fa-users mr-2"></i>Nominee Information
                         </h6>
@@ -351,7 +368,7 @@
                     <div class="card-footer">
                         <button type="button" class="btn btn-primary bg-gradient-primary btn-sm" id="btnPreview">Save</button>
                         <button type="submit" class="btn btn-info bg-gradient-info btn-sm d-none" id="btnRealSubmit">Save</button>
-                        <a href="{{ route('shomriddhi-advance.members.index') }}" class="btn btn-danger bg-gradient-danger btn-sm float-right">Cancel</a>
+                        <a href="{{ route(!empty($creatingAgent) ? 'card-management.agents.index' : 'shomriddhi-advance.members.index') }}" class="btn btn-danger bg-gradient-danger btn-sm float-right">Cancel</a>
                     </div>
                 </form>
             </div>
@@ -459,6 +476,39 @@
             var oldDistrict = "{{ old('district') }}";
             var oldUpazila = "{{ old('upazila') }}";
             var oldUnion = "{{ old('union') }}";
+
+            @if(!empty($creatingAgent))
+            const savedBusiness = @json(old());
+            async function loadBusiness(target, url, params, saved, prefix = '') {
+                const items = await $.get(url, params);
+                items.forEach(item => $(target).append(new Option(item.name, prefix + item.id)));
+                if (saved) $(target).val(saved).trigger('change');
+            }
+            $('#business_division').on('change', async function () {
+                $('#business_district, #business_upazila, #business_union, #business_village').each(function(){ $(this).find('option:not(:first)').remove(); });
+                if (this.value) await loadBusiness('#business_district', @json(route('get_districts')), {divisionId:this.value}, savedBusiness.business_district);
+                savedBusiness.business_district = null;
+            });
+            $('#business_district').on('change', async function () {
+                $('#business_upazila, #business_union, #business_village').each(function(){ $(this).find('option:not(:first)').remove(); });
+                if (this.value) await loadBusiness('#business_upazila', @json(route('get_upazilas')), {districtId:this.value}, savedBusiness.business_upazila);
+                savedBusiness.business_upazila = null;
+            });
+            $('#business_upazila').on('change', async function () {
+                $('#business_union, #business_village').each(function(){ $(this).find('option:not(:first)').remove(); });
+                if (this.value) {
+                    await loadBusiness('#business_union', @json(route('get_pourashavas')), {districtId:$('#business_district').val()}, null, 'pourashava_');
+                    await loadBusiness('#business_union', @json(route('get_unions')), {upazilaId:this.value}, savedBusiness.business_union, 'union_');
+                    savedBusiness.business_union = null;
+                }
+            });
+            $('#business_union').on('change', async function () {
+                $('#business_village').find('option:not(:first)').remove();
+                if (this.value && this.value.startsWith('union_')) await loadBusiness('#business_village', @json(route('get_villages')), {unionId:this.value.slice(6)}, savedBusiness.business_village);
+                savedBusiness.business_village = null;
+            });
+            if ($('#business_division').val()) $('#business_division').trigger('change');
+            @endif
 
             $('#division').change(function () {
                 let divisionId = $(this).val();

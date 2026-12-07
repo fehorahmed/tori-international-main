@@ -235,7 +235,7 @@
                 </div>
 
                 <!-- Submit -->
-                <button type="submit" :disabled="placingOrder || !cartItems.length || (paymentMethod === 'points' && !enoughPoints)" class="w-full py-2 bg-primary_color text-white rounded-lg font-bold text-lg hover:bg-[#5ca327] transition">
+                <button type="submit" :disabled="placingOrder || !cartItems.length || (paymentMethod === 'points' && !enoughPoints)" class="w-full py-2 bg-primary_color text-white rounded-lg font-bold text-lg hover:bg-[#d95513] transition">
                   Place Order
                 </button>
 
@@ -385,7 +385,7 @@ export default {
             showCancelButton: true,
             confirmButtonText: 'Pay & Place Order',
             cancelButtonText: 'Go back',
-            confirmButtonColor: getComputedStyle(document.documentElement).getPropertyValue('--primary-color').trim() || '#70c332',
+            confirmButtonColor: getComputedStyle(document.documentElement).getPropertyValue('--primary-color').trim() || '#ff792f',
             cancelButtonColor: '#64748b',
             reverseButtons: true,
             focusCancel: true,

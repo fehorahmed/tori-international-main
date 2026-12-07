@@ -94,7 +94,7 @@ export default {
 }
 #featured_category .swiper-button-next,
 #featured_category .swiper-button-prev {
-  color: #70c332;
+  color: #ff792f;
   width: 40px;
   height: 40px;
   background: rgba(0,0,0,0.1);
@@ -104,7 +104,7 @@ export default {
 
 #featured_category .swiper-button-next:hover,
 #featured_category .swiper-button-prev:hover {
-  background: #70c332;
+  background: #ff792f;
   color: #fff;
 }
 

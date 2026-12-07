@@ -151,7 +151,7 @@
             </p>
             <router-link
                 to="/"
-                class="px-6 py-2 rounded-lg bg-primary_color text-white font-semibold hover:bg-[#5ca327] transition"
+                class="px-6 py-2 rounded-lg bg-primary_color text-white font-semibold hover:bg-[#d95513] transition"
             >
                 Back to Home
             </router-link>

@@ -21,7 +21,11 @@ Route::prefix('card-management')->name('card-management.')->group(function () {
     });
 
     Route::get('agents', [AgentController::class, 'index'])->name('agents.index');
-    Route::post('agents', [AgentController::class, 'store'])->name('agents.store');
+    Route::get('agents/create', [AgentController::class, 'create'])->name('agents.create');
+    Route::post('agents', [\App\Http\Controllers\ShomriddhiAdvance\MemberController::class, 'store'])->name('agents.store');
+    Route::get('agents/{id}/trade-licence', [AgentController::class, 'tradeLicence'])->whereNumber('id')->name('agents.trade-licence');
+    Route::get('agents/{id}/edit', [AgentController::class, 'edit'])->whereNumber('id')->name('agents.edit');
+    Route::put('agents/{id}', [AgentController::class, 'update'])->whereNumber('id')->name('agents.update');
     Route::get('agents/{id}/qr', [AgentController::class, 'qr'])->whereNumber('id')->name('agents.qr');
     Route::post('agents/{id}/status', [AgentController::class, 'status'])->whereNumber('id')->name('agents.status');
     Route::get('agent-transactions', [AgentController::class, 'transactions'])->name('agents.transactions');

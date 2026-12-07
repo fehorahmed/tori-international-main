@@ -6,7 +6,7 @@ use App\Models\Supplier;
 
 class RecipientService
 {
-    public static function resolve(Supplier $sender, string $identifier = '', ?int $id = null): Supplier
+    public static function resolve(Supplier $sender, string $identifier = '', ?int $id = null, bool $allowAgent = false): Supplier
     {
         $identifier = trim($identifier);
         $digits = preg_replace('/\D/', '', $identifier);
@@ -16,7 +16,7 @@ class RecipientService
         if (strlen($digits) === 10 && str_starts_with($digits, '1')) {
             $digits = '0'.$digits;
         }
-        $query = Supplier::where('type', 'Customer')->where('status', 1);
+        $query = Supplier::whereIn('type', $allowAgent ? ['Customer', 'Agent'] : ['Customer'])->where('status', 1);
         if ($id !== null) {
             $query->whereKey($id);
         } else {

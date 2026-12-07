@@ -2,7 +2,7 @@
   <div
     v-for="product in products"
     :key="product.id"
-    class="w-full flex flex-col xl:flex-row overflow-hidden box-border rounded-lg bg-white border border-gray-200 transition-all duration-300 ease-linear cursor-pointer group hover:border-[#70c332] hover:shadow-[0_15px_35px_#0000001a]"
+    class="w-full flex flex-col xl:flex-row overflow-hidden box-border rounded-lg bg-white border border-gray-200 transition-all duration-300 ease-linear cursor-pointer group hover:border-[#ff792f] hover:shadow-[0_15px_35px_#0000001a]"
   >
     <span v-if="product.special_offer" class="text-xs font-semibold text-red-600 p-2">Special Offer</span>
     <!-- Left: Product Image -->

@@ -365,6 +365,7 @@ function generatePartyMemberNo($branchId, $type)
     } else {
         $maxNumberQuery->whereIn('type', [
             SupplierType::$CUSTOMER,
+            SupplierType::$AGENT,
             SupplierType::$DEALER,
             SupplierType::$CORPORATE_CUSTOMER
         ]);

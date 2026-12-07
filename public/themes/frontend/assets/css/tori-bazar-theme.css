@@ -1,0 +1,7 @@
+/* Storefront palette aligned with the Tori Bazar app. */
+body { background-color: var(--tori-warm-background); color: var(--tori-ink); }
+.header-top, .header-top.bg-white { background-color: var(--tori-warm-surface) !important; }
+.header-top .input-group input.form-control { background-color: #f3ebe2 !important; }
+.header-top .input-group-btn .btn { background-color: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+.header-top .input-group-btn .btn:hover { background-color: #d95513; border-color: #d95513; }
+::selection { background: var(--tori-peach); color: var(--tori-ink); }

@@ -38,7 +38,11 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         :root {
-            --primary-color: {{ $setting->primary_color ?? '#70c332' }};
+            --primary-color: #ff792f;
+            --tori-warm-background: #fff9f2;
+            --tori-warm-surface: #fffaf5;
+            --tori-peach: #ffdcb3;
+            --tori-ink: #202532;
         }
     </style>
     <link rel="stylesheet" type="text/css" href="{{ asset('themes/frontend/assets/css/bootstrap.min.css') }}">
@@ -54,6 +58,7 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link rel="shortcut icon" type="image/x-icon" href="{{ asset('img/logo.png') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('themes/frontend/assets/css/owl.theme.default.css') }}">
+    <link rel="stylesheet" href="{{ asset('themes/frontend/assets/css/tori-bazar-theme.css') }}">
     
 </head>
 <body>

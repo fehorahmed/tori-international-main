@@ -163,7 +163,7 @@ body {
 .form-control.is-invalid,
 .form-control.is-invalid:focus,
 .was-validated .form-control:invalid:focus {
-    border-color: #70c332 !important;
+    border-color: var(--primary-color) !important;
     box-shadow: none;
 }
 .border {
@@ -470,7 +470,7 @@ select {
     padding-top: 3px;
 }
 .head-right li:hover svg {
-    fill: #70c332;
+    fill: var(--primary-color);
 }
 .head-right li:hover .comp_wish {
     transition: 0.1s ease-in-out;
@@ -630,7 +630,7 @@ select {
     margin-right: 15px;
 }
 .service:hover li.ser-svg {
-    border: 1px solid #70c332;
+    border: 1px solid var(--primary-color);
 }
 .service {
     padding: 30px 20px;
@@ -947,7 +947,7 @@ del {
     position: absolute;
     top: 0;
     left: 0;
-    background: #70c332;
+    background: var(--primary-color);
     height: 60px;
     width: 60px;
     border-radius: 5px 0 0 0;
@@ -1016,7 +1016,7 @@ del {
     margin-top: 30px;
 }
 .blog_class .btn-danger {
-    background-color: #70c332;
+    background-color: var(--primary-color);
 }
 .blog_class .btn-danger:hover {
     background-color: #ffcc00;
@@ -1055,7 +1055,7 @@ del {
 /*first_footer*/
 
 .first_footer {
-    background-color: #70c332;
+    background-color: var(--primary-color);
 }
 .newsletter p {
     color: #e8e8e8;
@@ -1347,7 +1347,7 @@ del {
 .sp_color .btn:focus,
 .sp_color .active,
 .sp_size .active {
-    border: 2px solid #70c332;
+    border: 2px solid var(--primary-color);
 }
 .sp_color .btn {
     margin-right: 10px;
@@ -1427,7 +1427,7 @@ del {
     padding: 0.25rem 0 1.25rem;
 }
 .btn-link:hover {
-    color: #70c332 !important;
+    color: var(--primary-color) !important;
     text-decoration: none;
 }
 .btn-link:focus {
@@ -1446,7 +1446,7 @@ del {
     height: auto !important;
 }
 .sp_collapse_block .form-control:focus {
-    border: 1px solid #70c332;
+    border: 1px solid var(--primary-color);
 }
 .sp_collapse_block .sp_form .btn {
     padding: 8px 30px;
@@ -1534,7 +1534,7 @@ del {
     margin-top: 3px;
 }
 .shop_grid_list_row .btn:hover {
-    color: #70c332;
+    color: var(--primary-color);
 }
 .sort {
     display: inline-block;
@@ -1647,7 +1647,7 @@ del {
     padding: 0.375rem 1.75rem;
 }
 .form-control:focus {
-    border: 1px solid #70c332 !important;
+    border: 1px solid var(--primary-color) !important;
 }
 .renew_pass.text-muted {
     font-size: 12px;
@@ -1873,11 +1873,11 @@ del {
     margin: 5px;
 }
 .portfolio .btn:hover {
-    background-color: #70c332;
+    background-color: var(--primary-color);
     color: #fff;
 }
 .portfolio .btn.active {
-    background-color: #70c332;
+    background-color: var(--primary-color);
     color: white;
 }
 .portfolio img {
@@ -1938,7 +1938,7 @@ del {
     position: absolute;
     height: 5px;
     width: 70px;
-    background-color: #70c332;
+    background-color: var(--primary-color);
     content: "";
     left: 0;
     right: 0;
@@ -1946,13 +1946,13 @@ del {
     bottom: 0;
 }
 .title1 h5 {
-    color: #70c332;
+    color: var(--primary-color);
 }
 .title2 h2::after {
     position: absolute;
     height: 5px;
     width: 100%;
-    background-color: #70c332;
+    background-color: var(--primary-color);
     content: "";
     left: 0;
     right: 0;
@@ -1964,7 +1964,7 @@ del {
 .title3 .title_line::after,
 .title3 .title_line::before {
     height: 5px;
-    background-color: #70c332;
+    background-color: var(--primary-color);
     content: "";
 }
 .title3 .title_line {
@@ -1990,14 +1990,14 @@ del {
 .title3 .title_line::after,
 .title3 .title_line::before {
     height: 5px;
-    background-color: #70c332;
+    background-color: var(--primary-color);
     content: "";
 }
 .title4 .title_line {
     position: relative;
     height: 1px;
     width: 180px;
-    background-color: #70c332;
+    background-color: var(--primary-color);
     margin: 0 auto 0;
     bottom: 0;
     top: 0;
@@ -2014,7 +2014,7 @@ del {
     height: 10px;
     width: 10px;
     content: "";
-    background-color: #70c332;
+    background-color: var(--primary-color);
     top: -4px;
 }
 .title4 .title_line span::before {
@@ -2029,13 +2029,13 @@ del {
     height: 10px;
     width: 10px;
     content: "";
-    background-color: #70c332;
+    background-color: var(--primary-color);
     top: -4px;
 }
 .title5 .title_line {
     position: absolute;
     content: "";
-    background-color: #70c332;
+    background-color: var(--primary-color);
     top: 50px;
     right: 0;
     height: 3px;
@@ -2065,14 +2065,14 @@ del {
     background-color: #fff;
     display: inline-block;
     padding: 12px 30px;
-    border: 1px solid #70c332;
+    border: 1px solid var(--primary-color);
 }
 .cats-img img {
     transform: scale(1);
     transition: 0.5s ease;
 }
 .cats_effect:hover img {
-    border: 1px solid #70c332;
+    border: 1px solid var(--primary-color);
 }
 .cats_effect img {
     border: 1px solid transparent;
@@ -2099,7 +2099,7 @@ del {
     font-size: 18px;
 }
 .s-3-button:hover {
-    background-color: #70c332;
+    background-color: var(--primary-color);
 }
 .s-3-button:hover a {
     color: #fff !important;

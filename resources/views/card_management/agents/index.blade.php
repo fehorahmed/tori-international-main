@@ -4,10 +4,8 @@
 <div class="card"><div class="card-body">
 @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
 @if($errors->any() && !$errors->has('member'))<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
-<form method="post" action="{{ route('card-management.agents.store') }}" class="form-inline mb-3 agent-confirm-form" data-agent-action="make">@csrf
-<label class="mr-2">Member number / mobile</label><input name="member" value="{{ old('member') }}" class="form-control mr-2 @error('member') is-invalid @enderror" required maxlength="64"><button class="btn btn-primary">Make Agent</button></form>
-@error('member')<div class="text-danger mb-3" role="alert">{{ $message }}</div>@enderror
-<p class="text-muted small">Make Agent applies to members registered under the selected branch. Current branch: <strong>{{ auth()->user()->active_sister_concern?->name ?? 'No branch selected' }}</strong>.</p>
+<a href="{{ route('card-management.agents.create') }}" class="btn btn-primary mb-3">Create Agent</a>
+<p class="text-muted small">New agents are created under the selected branch. Complete KYC and create an active savings account before activation.</p>
 <div id="agent-table-error" class="alert alert-danger d-none" role="alert"></div>
 <button type="button" id="reset-agents" class="btn btn-secondary mb-3">Reset Search</button>
 <div class="table-responsive">
@@ -21,7 +19,7 @@
 <script>
 $(function () {
     @if($errors->any())
-    Swal.fire({icon: 'error', title: 'Unable to make agent', text: @json($errors->first())});
+    Swal.fire({icon: 'error', title: 'Unable to create agent', text: @json($errors->first())});
     @endif
     const error = $('#agent-table-error');
     const table = $('#agents-table').DataTable({

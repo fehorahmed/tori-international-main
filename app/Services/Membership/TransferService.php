@@ -85,7 +85,7 @@ class TransferService
     {
         KycEligibilityService::ensureApproved($sender);
         $s = $this->config();
-        $recipient = RecipientService::resolve($sender, $identifier, $recipientId);
+        $recipient = RecipientService::resolve($sender, $identifier, $recipientId, $this->channel === 'agent_cashout');
         $this->participants($sender, $recipient);
         $source = $this->account($sender->id);
         $target = $this->account($recipient->id);
@@ -126,7 +126,7 @@ class TransferService
 
                 return $existing;
             }
-            if ($customers->count() !== 2 || $customers->contains(fn ($c) => $c->type !== 'Customer' || $c->status != 1)) {
+            if ($customers->count() !== 2 || $customers->contains(fn ($c) => $c->status != 1 || !in_array($c->type, $this->channel === 'transfer' ? ['Customer'] : ['Customer', 'Agent'], true))) {
                 $this->fail('Member account is inactive.', 'মেম্বারের হিসাব নিষ্ক্রিয়।');
             }
             if (MembershipTransfer::where('sender_id', $sender->id)->where('quote_hash', hash('sha256', $quote))->exists()) {

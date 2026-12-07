@@ -340,7 +340,7 @@ class AccountController extends Controller
 
         $customers = Supplier::whereNotNull('id')
             ->where('origin_sister_concern_id', $sisterConcernId)
-            ->whereIn('type', [SupplierType::$CUSTOMER, SupplierType::$CORPORATE_CUSTOMER, SupplierType::$DEALER])
+            ->whereIn('type', [SupplierType::$CUSTOMER, SupplierType::$AGENT, SupplierType::$CORPORATE_CUSTOMER, SupplierType::$DEALER])
             ->whereNotIn('id', $existingAccountCustomerIds)
             ->orderBy('name')
             ->get(['id', 'name', 'member_no', 'father_name', 'mother_name', 'nid_number', 'dob']);

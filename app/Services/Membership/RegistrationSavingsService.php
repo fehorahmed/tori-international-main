@@ -16,7 +16,7 @@ class RegistrationSavingsService
     {
         return DB::transaction(function () use ($member) {
             $branch = SisterConcern::whereKey($member->origin_sister_concern_id)->where('status', 1)->lockForUpdate()->firstOrFail();
-            $member = Supplier::whereKey($member->id)->where('type', 'Customer')->where('status', 1)->lockForUpdate()->firstOrFail();
+            $member = Supplier::whereKey($member->id)->whereIn('type', ['Customer', 'Agent'])->where('status', 1)->lockForUpdate()->firstOrFail();
             $accounts = ShomriddhiAccount::withTrashed()->where('customer_id', $member->id)->lockForUpdate()->get();
             if ($accounts->count() > 1 || ($accounts->count() === 1 && ($accounts->first()->trashed() || $accounts->first()->status !== 'Active'
                 || $accounts->first()->origin_sister_concern_id != $branch->id))) {
