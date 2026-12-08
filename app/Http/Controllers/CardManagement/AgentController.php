@@ -149,7 +149,11 @@ class AgentController extends Controller
             if ($r->status === 'Active') {
                 abort_unless($member->status == 1, 422);
                 KycEligibilityService::ensureApproved($member);
-                abort_unless($member->shomriddhiAccount && $member->shomriddhiAccount->status === 'Active', 422, 'An active savings account is required.');
+                if (! $member->shomriddhiAccount || $member->shomriddhiAccount->status !== 'Active') {
+                    throw ValidationException::withMessages([
+                        'savings_account' => 'This agent needs an active Shomriddhi savings account before activation. Create or activate the account, then try again.',
+                    ]);
+                }
             }
             $a->update(['status' => $r->status] + ($r->status === 'Active' ? ['approved_by' => auth()->id(), 'approved_at' => now()] : []));
         }, 3);

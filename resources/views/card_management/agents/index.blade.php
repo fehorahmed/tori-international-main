@@ -19,7 +19,7 @@
 <script>
 $(function () {
     @if($errors->any())
-    Swal.fire({icon: 'error', title: 'Unable to create agent', text: @json($errors->first())});
+    Swal.fire({icon: 'error', title: 'Unable to complete action', text: @json($errors->first())});
     @endif
     const error = $('#agent-table-error');
     const table = $('#agents-table').DataTable({
