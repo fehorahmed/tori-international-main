@@ -102,6 +102,7 @@ class CardCollectionController extends Controller
                 ->get();
 
             if ($cards->isEmpty()) {
+                DB::rollBack();
                 return response()->json(['success' => false, 'message' => 'No pending cards found for this user.']);
             }
 
@@ -147,12 +148,6 @@ class CardCollectionController extends Controller
 
         $creatingUser = User::find($userId);
         
-        // Find the reserved Card Commission Payable Head
-        $cardCommissionPayableHead = AccountHead::where('reserved_id', ReservedAccountHead::CARD_COMMISSION_PAYABLE)->first();
-        if (!$cardCommissionPayableHead) {
-            throw new \Exception('Card Commission Payable Account Head not found.');
-        }
-
         $customerCommissions = [];
         $employeeCommission = 0;
         $companyIncome = 0;
@@ -202,6 +197,15 @@ class CardCollectionController extends Controller
                 $customerCommissions[$cardableHeadId] += $custPortion;
             } else {
                 $companyIncome += $custPortion;
+            }
+        }
+
+        // A payable ledger is only needed when an employee commission is due.
+        $cardCommissionPayableHead = null;
+        if ($employeeCommission > 0) {
+            $cardCommissionPayableHead = AccountHead::where('reserved_id', ReservedAccountHead::CARD_COMMISSION_PAYABLE)->first();
+            if (! $cardCommissionPayableHead) {
+                throw new \Exception('Card Commission Payable Account Head not found. Configure it before collecting cards with employee commission.');
             }
         }
 
@@ -259,7 +263,6 @@ class CardCollectionController extends Controller
             ]);
         }
 
-        // We always have the payable head now, so no need to fallback to companyIncome.
         // Credit Employee Commission
         if ($employeeCommission > 0) {
             Transaction::create([

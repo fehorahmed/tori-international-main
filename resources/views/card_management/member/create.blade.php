@@ -20,14 +20,14 @@
                         @endif
 
                         <div class="form-group" id="customer_wrapper">
-                            <label class="small font-weight-bold text-dark">Select Member <span class="text-danger">*</span></label>
+                            <label class="small font-weight-bold text-dark">Select Member / Agent <span class="text-danger">*</span></label>
                             <select name="holder_id" id="holder_id_customer" class="form-control select2" style="width: 100%;" required>
-                                <option value="">Select Member</option>
+                                <option value="">Select Member / Agent</option>
                                 @foreach($customers as $customer)
-                                    <option value="{{ $customer->id }}">{{ $customer->name }} ({{ $customer->mobile_no ?? 'No Mobile' }})</option>
+                                    <option value="{{ $customer->id }}" {{ old('holder_id') == $customer->id ? 'selected' : '' }}>{{ $customer->name }} — {{ $customer->type === 'Agent' ? 'Agent' : 'Member' }} ({{ $customer->member_no ?: 'No Member No' }} / {{ $customer->mobile_no ?? 'No Mobile' }})</option>
                                 @endforeach
                             </select>
-                            <span class="text-muted small">Only members who do not currently have an active card are shown.</span>
+                            <span class="text-muted small">Members and agents with a savings account and no active card are shown for the current branch.</span>
                         </div>
 
                         <div class="form-group">
@@ -49,7 +49,7 @@
     <script>
         $(function () {
             $('.select2').select2({
-                placeholder: "Select a Member",
+                placeholder: "Select a Member or Agent",
                 allowClear: true
             });
 
@@ -59,7 +59,7 @@
                 
                 let selectedMember = $('#holder_id_customer option:selected').text();
                 if(!$('#holder_id_customer').val()) {
-                    Swal.fire('Error', 'Please select a member first!', 'error');
+                    Swal.fire('Error', 'Please select a member or agent first!', 'error');
                     return;
                 }
 

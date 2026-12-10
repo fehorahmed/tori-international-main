@@ -78,7 +78,9 @@ class MemberCardController extends Controller
                 return '<span class="text-danger">Deleted Record</span>';
             })
             ->addColumn('holder_type', function (Card $card) {
-                return '<span class="badge badge-info">Customer / Member</span>';
+                return $card->cardable?->type === SupplierType::$AGENT
+                    ? '<span class="badge badge-info">Agent</span>'
+                    : '<span class="badge badge-info">Customer / Member</span>';
             })
             ->addColumn('holder_mobile', function (Card $card) {
                 return $card->cardable ? $card->cardable->mobile_no : '-';
@@ -154,11 +156,11 @@ class MemberCardController extends Controller
 
         $customers = Supplier::whereNotNull('id')
             ->where('origin_sister_concern_id', $sisterConcernId)
-            ->whereIn('type', [SupplierType::$CUSTOMER, SupplierType::$CORPORATE_CUSTOMER, SupplierType::$DEALER])
+            ->whereIn('type', [SupplierType::$CUSTOMER, SupplierType::$AGENT, SupplierType::$CORPORATE_CUSTOMER, SupplierType::$DEALER])
             ->whereNotIn('id', $activeCardCustomerIds)
             ->whereHas('shomriddhiAccount')
             ->orderBy('name')
-            ->get(['id', 'name', 'mobile_no']);
+            ->get(['id', 'name', 'mobile_no', 'member_no', 'type']);
 
         $setting = CardSetting::first();
         $feeAmount = $setting ? $setting->card_fee : 100;
@@ -176,17 +178,22 @@ class MemberCardController extends Controller
         $sisterConcernId = auth()->user()->activeConcernId();
         $id = $request->holder_id;
         
-        $existingActive = Card::where('cardable_type', Supplier::class)
-            ->where('cardable_id', $id)
-            ->where('status', 'Active')
-            ->first();
-
-        if ($existingActive) {
-            return redirect()->back()->with('error', 'This member already has an Active Card. Revoke or change status of the current card to issue a new one.');
-        }
-
         try {
             DB::beginTransaction();
+
+            $holder = Supplier::whereKey($id)
+                ->where('origin_sister_concern_id', $sisterConcernId)
+                ->whereIn('type', [SupplierType::$CUSTOMER, SupplierType::$AGENT, SupplierType::$CORPORATE_CUSTOMER, SupplierType::$DEALER])
+                ->whereHas('shomriddhiAccount')
+                ->lockForUpdate()->first();
+            if (! $holder) {
+                DB::rollBack();
+                return redirect()->back()->withInput()->with('error', 'Select an eligible member or agent with a savings account in the current branch.');
+            }
+            if (Card::where('cardable_type', Supplier::class)->where('cardable_id', $id)->where('status', 'Active')->exists()) {
+                DB::rollBack();
+                return redirect()->back()->withInput()->with('error', 'This member or agent already has an active card.');
+            }
 
             $setting = CardSetting::first();
             $feeAmount = $setting ? $setting->card_fee : 100;
