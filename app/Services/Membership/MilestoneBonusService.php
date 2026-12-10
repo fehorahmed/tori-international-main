@@ -15,7 +15,7 @@ class MilestoneBonusService
     public static function collect(int $customerId): void
     {
         DB::transaction(function () use ($customerId) {
-            $member = Supplier::whereKey($customerId)->where('type', 'Customer')->where('status', 1)->lockForUpdate()->first();
+            $member = Supplier::whereKey($customerId)->whereIn('type', ['Customer', 'Agent'])->where('status', 1)->lockForUpdate()->first();
             if (! $member) return;
             $config = membership_transaction_settings('referral_milestones');
             $referral = membership_transaction_settings('referral');

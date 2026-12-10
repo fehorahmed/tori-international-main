@@ -167,7 +167,7 @@ class MembershipReports
         if (($f['bonus_kind'] ?? '') !== 'milestone') {
             $q = DB::table('membership_referral_rewards as b')->join('membership_referrals as r', 'r.id', '=', 'b.referral_id')
                 ->leftJoin('suppliers as c', 'c.id', '=', 'r.customer_id')
-                ->leftJoin('suppliers as m', fn ($q) => $q->on('m.id', '=', 'b.referrer_id')->where('b.referrer_type', 'member'))
+                ->leftJoin('suppliers as m', fn ($q) => $q->on('m.id', '=', 'b.referrer_id')->whereIn('b.referrer_type', ['member', 'membership_agent']))
                 ->leftJoin('users as u', fn ($q) => $q->on('u.id', '=', 'b.referrer_id')->where('b.referrer_type', 'agent'))
                 ->whereReportBranch('b.branch_id', $branch);
             $this->dates($q, 'b.created_at', $f);
@@ -178,7 +178,7 @@ class MembershipReports
             if (($f['payment_status'] ?? '') === 'pending') $q->where('b.referrer_type', 'agent')->whereNull('b.paid_at')->where('b.amount', '>', 0);
             $rewards = $q->select('b.*', 'c.name as customer_name', 'c.member_no', 'r.referral_code', 'm.name as member_referrer', 'm.member_no as referrer_member_no', 'u.name as employee_referrer', 'u.username')->orderBy('b.created_at')->orderBy('b.id')->get();
             foreach ($rewards as $reward) {
-                $isMember = $reward->referrer_type === 'member';
+                $isMember = in_array($reward->referrer_type, ['member', 'membership_agent'], true);
                 $points += (int) $reward->points;
                 $cash += $this->minor($reward->amount);
                 if ($reward->paid_at) $paid += $this->minor($reward->amount);

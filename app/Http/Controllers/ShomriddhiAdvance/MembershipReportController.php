@@ -60,7 +60,7 @@ class MembershipReportController extends Controller
             'deposit_withdraw' => ['customer_id' => 'nullable|integer|min:1', 'type' => 'nullable|in:deposit,withdraw', 'status' => 'nullable|in:Approved,Pending,Rejected', 'source' => 'nullable|in:savings,branch_cashout'],
             'members' => ['customer_id' => 'nullable|integer|min:1', 'group_id' => 'nullable|integer|min:1', 'status' => 'nullable|in:0,1', 'source' => 'nullable|in:app,ecommerce,unknown'],
             'agents' => ['agent_id' => 'nullable|integer|min:1', 'status' => 'nullable|in:Active,Suspended,Removed'],
-            'referrals' => ['referrer_type' => 'nullable|in:member,agent', 'referrer_key' => ['nullable', 'regex:/^(member|agent):[1-9][0-9]*$/'],
+            'referrals' => ['referrer_type' => 'nullable|in:member,agent,membership_agent', 'referrer_key' => ['nullable', 'regex:/^(member|agent|membership_agent):[1-9][0-9]*$/'],
                 'bonus_kind' => 'nullable|in:referral,milestone', 'payment_status' => 'nullable|in:paid,pending'],
         };
         $filters = $request->validate($rules);
@@ -94,12 +94,16 @@ class MembershipReportController extends Controller
             // Include members eligible for milestone-only history, including retired records.
             $referrers = Supplier::withTrashed()->where(fn ($q) => $q->whereIn('id', $memberIds)->orWhereReportBranch('origin_sister_concern_id', $branchId))
                 ->orderBy('name')->get()->mapWithKeys(fn ($m) => ['member:'.$m->id => 'Member / '.$m->name.' / '.$m->member_no])->all();
+            $agentIds = DB::table('membership_referral_rewards')->whereReportBranch('branch_id', $branchId)->where('referrer_type', 'membership_agent')->pluck('referrer_id');
+            foreach (Supplier::withTrashed()->whereIn('id', $agentIds)->orderBy('name')->get() as $agent) {
+                $referrers['membership_agent:'.$agent->id] = 'Agent / '.$agent->name.' / '.$agent->member_no;
+            }
             $employeeIds = DB::table('membership_referral_rewards')->whereReportBranch('branch_id', $branchId)->where('referrer_type', 'agent')->pluck('referrer_id');
             foreach (User::withTrashed()->whereIn('id', $employeeIds)->orderBy('name')->get() as $employee) {
                 $referrers['agent:'.$employee->id] = 'Employee / '.$employee->name.' / '.$employee->username;
             }
             $options = ['referrer_key' => ['Referrer / Beneficiary', $referrers],
-                'referrer_type' => ['Referrer Type', ['member' => 'Member', 'agent' => 'Employee']],
+                'referrer_type' => ['Referrer Type', ['member' => 'Member', 'membership_agent' => 'Agent', 'agent' => 'Employee']],
                 'bonus_kind' => ['Bonus Type', ['referral' => 'Referral Points / Commission', 'milestone' => 'Milestone Cash Bonus']],
                 'payment_status' => ['Payment Status', ['paid' => 'Paid / Points Credited', 'pending' => 'Pending Cash']],
             ];

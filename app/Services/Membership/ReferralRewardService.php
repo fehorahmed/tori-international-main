@@ -29,7 +29,7 @@ class ReferralRewardService
         if (! $referral || DB::table('membership_referral_rewards')->where('referral_id', $referral->id)->exists()) return;
         $s = membership_transaction_settings('referral');
         // Snapshot a zero reward when disabled; later settings changes never retroactively award old fees.
-        $points = $s->enabled && $referral->referrer_type === 'member' ? (int) $s->member_points : 0;
+        $points = $s->enabled && in_array($referral->referrer_type, ['member', 'membership_agent'], true) ? (int) $s->member_points : 0;
         $amount = $s->enabled && $referral->referrer_type === 'agent' ? CashoutService::minor($s->agent_bonus) : 0;
         $voucher = null;
         $payable = null;
@@ -52,7 +52,7 @@ class ReferralRewardService
 
     public static function pointUnits(int $customer, bool $locked = false): int
     {
-        $earned = DB::table('membership_referral_rewards')->where('referrer_type', 'member')->where('referrer_id', $customer);
+        $earned = DB::table('membership_referral_rewards')->whereIn('referrer_type', ['member', 'membership_agent'])->where('referrer_id', $customer);
         $spent = DB::table('membership_point_redemptions')->where('customer_id', $customer);
         $orders = DB::table('membership_point_transactions')->where('customer_id', $customer);
         if ($locked) {
@@ -80,7 +80,7 @@ class ReferralRewardService
         $earned = DB::table('membership_referral_rewards as rewards')
             ->leftJoin('membership_referrals as referrals', 'referrals.id', '=', 'rewards.referral_id')
             ->leftJoin('suppliers as members', 'members.id', '=', 'referrals.customer_id')
-            ->where('rewards.referrer_type', 'member')->where('rewards.referrer_id', $customer)->where('rewards.points', '>', 0)
+            ->whereIn('rewards.referrer_type', ['member', 'membership_agent'])->where('rewards.referrer_id', $customer)->where('rewards.points', '>', 0)
             ->selectRaw("CONCAT('referral-', rewards.id) as id, 'referral' as type, 'credit' as direction, CAST(rewards.points AS DECIMAL(20,6)) as points, NULL as amount, NULL as point_value, rewards.created_at, NULL as order_no, members.name as reference");
         $redeemed = DB::table('membership_point_redemptions')->where('customer_id', $customer)
             ->selectRaw("CONCAT('redemption-', id) as id, 'redemption' as type, 'debit' as direction, CAST(points AS DECIMAL(20,6)) as points, amount, point_value, created_at, NULL as order_no, NULL as reference");
@@ -115,8 +115,8 @@ class ReferralRewardService
         $points = self::points($customer);
         return ['customer_id' => $customer, 'enabled' => (bool) $s->enabled, 'points' => $points,
             'point_value' => $s->point_value, 'redeemable_amount' => CashoutService::money((int) floor(self::pointUnits($customer) * CashoutService::minor($s->point_value) / PointOrderPaymentService::SCALE)),
-            'referral_count' => DB::table('membership_referrals')->where('referrer_type', 'member')->where('referrer_id', $customer)->count(),
-            'rewarded_count' => DB::table('membership_referral_rewards')->where('referrer_type', 'member')->where('referrer_id', $customer)->where('points', '>', 0)->count(),
+            'referral_count' => DB::table('membership_referrals')->whereIn('referrer_type', ['member', 'membership_agent'])->where('referrer_id', $customer)->count(),
+            'rewarded_count' => DB::table('membership_referral_rewards')->whereIn('referrer_type', ['member', 'membership_agent'])->where('referrer_id', $customer)->where('points', '>', 0)->count(),
             'history' => self::history($customer),
             'milestones' => MilestoneBonusService::summary($customer),
             'point_transactions' => DB::table('membership_point_transactions as t')
@@ -137,7 +137,7 @@ class ReferralRewardService
                 if ($old->points != $points || CashoutService::minor($old->point_value) !== CashoutService::minor($rate)) self::fail('Request key already used.', 'অনুরোধটি আগে ব্যবহার হয়েছে।');
                 return $old;
             }
-            if ($customer->type !== 'Customer' || $customer->status != 1 || ! $customer->pin || ! Hash::check($pin, $customer->pin)) self::fail('Member is inactive or PIN is incorrect.', 'মেম্বার নিষ্ক্রিয় অথবা পিন সঠিক নয়।');
+            if (! in_array($customer->type, ['Customer', 'Agent'], true) || $customer->status != 1 || ! $customer->pin || ! Hash::check($pin, $customer->pin)) self::fail('Member is inactive or PIN is incorrect.', 'মেম্বার নিষ্ক্রিয় অথবা পিন সঠিক নয়।');
             $s = membership_transaction_settings('referral');
             $value = CashoutService::minor($s->point_value);
             if (! $s->enabled || $value <= 0) self::fail('Point redemption is currently unavailable.', 'পয়েন্ট রিডিম বর্তমানে বন্ধ আছে।');

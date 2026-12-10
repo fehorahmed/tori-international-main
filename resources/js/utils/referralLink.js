@@ -2,7 +2,7 @@ const KEY = 'tori_registration_referral';
 const TTL = 30 * 24 * 60 * 60 * 1000;
 export function saveReferral(type, code) {
   try {
-    if (!['member', 'agent'].includes(type) || typeof code !== 'string' || !code.trim() || code.trim().length > 64) {
+    if (!['member', 'agent', 'membership_agent'].includes(type) || typeof code !== 'string' || !code.trim() || code.trim().length > 64) {
       localStorage.removeItem(KEY);
       return;
     }
@@ -14,7 +14,7 @@ export function saveReferral(type, code) {
 export function readReferral() {
   try {
     const value = JSON.parse(localStorage.getItem(KEY));
-    if (value && ['member', 'agent'].includes(value.type) && typeof value.code === 'string' && value.code.length <= 64 && value.expires > Date.now()) return value;
+    if (value && ['member', 'agent', 'membership_agent'].includes(value.type) && typeof value.code === 'string' && value.code.length <= 64 && value.expires > Date.now()) return value;
     localStorage.removeItem(KEY);
   } catch { /* Invalid or unavailable browser storage. */ }
   return null;

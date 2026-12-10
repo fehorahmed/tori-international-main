@@ -35,10 +35,10 @@ class FrontendController extends Controller
 {
     public function registrationReferrer(Request $request)
     {
-        $d = $request->validate(['type' => 'required|in:member,agent', 'code' => 'required|string|max:64']);
+        $d = $request->validate(['type' => 'required|in:member,agent,membership_agent', 'code' => 'required|string|max:64']);
         $code = trim($d['code']);
         $id = \App\Services\Membership\ReferralService::resolve($d['type'], $code);
-        $referrer = $d['type'] === 'member' ? Supplier::findOrFail($id) : User::findOrFail($id);
+        $referrer = $d['type'] === 'agent' ? User::findOrFail($id) : Supplier::findOrFail($id);
         return response()->json(['name' => $referrer->name, 'type' => $d['type'], 'code' => $code]);
     }
 
@@ -57,7 +57,7 @@ class FrontendController extends Controller
                 'branch_id' => 'nullable|integer|exists:sister_concerns,id',
                 'division_id' => 'required|integer', 'district_id' => 'required|integer', 'upazila_id' => 'required|integer',
                 'referral_code' => 'nullable|string|max:64',
-                'referral_type' => 'nullable|required_with:referral_code|in:member,agent',
+                'referral_type' => 'nullable|required_with:referral_code|in:member,agent,membership_agent',
             ], ['mobile.regex' => 'Enter a valid 11-digit Bangladesh mobile number (e.g. 01712345678), without commas or other characters.']);
 
             $address = \App\Services\Membership\RegistrationAddressService::validate($request->all());

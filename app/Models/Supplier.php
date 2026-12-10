@@ -177,6 +177,11 @@ class Supplier extends Authenticatable
         return $this->hasMany(AccountHead::class, 'supplier_id');
     }
 
+    public function membershipAgent()
+    {
+        return $this->hasOne(\App\Models\MembershipAgent::class, 'customer_id');
+    }
+
     public function shomriddhiAccount()
     {
         return $this->hasOne(ShomriddhiAccount::class, 'customer_id');

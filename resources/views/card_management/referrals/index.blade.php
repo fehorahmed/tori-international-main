@@ -8,7 +8,7 @@
 <form id="referral-filters" class="form-inline mb-3">
     <label for="referral-from" class="mr-2">From Date</label><input type="date" id="referral-from" name="start_date" value="{{ request('start_date') }}" class="form-control mr-3 mb-2">
     <label for="referral-to" class="mr-2">To Date</label><input type="date" id="referral-to" name="end_date" value="{{ request('end_date') }}" class="form-control mr-3 mb-2">
-    <select name="type" id="referrer-type" class="form-control mr-2"><option value="">All referrers</option><option value="member" @selected(request('type') === 'member')>Member</option><option value="agent" @selected(request('type') === 'agent')>Agent</option></select>
+    <select name="type" id="referrer-type" class="form-control mr-2"><option value="">All referrers</option><option value="member" @selected(request('type') === 'member')>Member</option><option value="membership_agent" @selected(request('type') === 'membership_agent')>Agent</option><option value="agent" @selected(request('type') === 'agent')>Employee (legacy)</option></select>
     <input name="referrer_id" id="referrer-id" class="form-control mr-2" type="number" min="1" placeholder="Referrer record ID" value="{{ request('referrer_id') }}">
     <button class="btn btn-primary mr-2">Filter</button><button type="reset" class="btn btn-secondary">Reset</button>
 </form>

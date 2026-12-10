@@ -424,7 +424,7 @@ class MemberController extends Controller
         $referral = DB::table('membership_referrals')->where('customer_id', $member->id)->first();
         $referralReward = $referral ? DB::table('membership_referral_rewards')->where('referral_id', $referral->id)->first() : null;
         $registrationFee = DB::table('membership_registration_fees')->where('customer_id', $member->id)->first();
-        $referralCount = DB::table('membership_referrals')->where('referrer_type', 'member')->where('referrer_id', $member->id)->count();
+        $referralCount = DB::table('membership_referrals')->whereIn('referrer_type', ['member', 'membership_agent'])->where('referrer_id', $member->id)->count();
         $referralPoints = \App\Services\Membership\ReferralRewardService::points($member->id);
         $kyc = \App\Models\CustomerKyc::where('customer_id', $member->id)->latest('id')->first();
         $kycStatus = \App\Services\Membership\KycEligibilityService::status($member);

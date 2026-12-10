@@ -71,7 +71,7 @@ class RegistrationController extends Controller
             'email' => 'nullable|email|max:255', 'branch_id' => 'required|integer|exists:sister_concerns,id',
             'password' => 'required|string|min:8|max:128|confirmed', 'terms_accepted' => 'required|accepted',
             'referral_code' => 'nullable|string|max:64', 'device_id' => 'required|string|max:128',
-            'referral_type' => 'required_with:referral_code|nullable|in:member,agent',
+            'referral_type' => 'required_with:referral_code|nullable|in:member,agent,membership_agent',
             'device_name' => 'nullable|string|max:255', 'platform' => 'nullable|string|max:32',
         ]);
         $address = \App\Services\Membership\RegistrationAddressService::validate($r->all());
@@ -160,7 +160,7 @@ class RegistrationController extends Controller
             if (! $branch) $this->fail($r, 'The selected branch is inactive.', 'নির্বাচিত শাখা নিষ্ক্রিয়।');
             $this->ensureNew($r, $row->mobile_no, $row->email);
             if ($row->referral_code !== null && $row->referral_code !== '') {
-                if (! in_array($row->referral_type, ['member', 'agent'], true) || ! $row->referrer_id) {
+                if (! in_array($row->referral_type, ['member', 'agent', 'membership_agent'], true) || ! $row->referrer_id) {
                     $this->fail($r, 'Select Member or Agent and restart registration.', 'Member অথবা Agent নির্বাচন করে আবার নিবন্ধন শুরু করুন।', 'referral_type');
                 }
                 \App\Services\Membership\ReferralService::ensureActive($row->referral_type, $row->referrer_id);
