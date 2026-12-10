@@ -154,7 +154,7 @@ class PurchaseOrderController extends Controller
         }
         $suppliers = Supplier::where('origin_sister_concern_id', auth()->user()->activeConcernId())
             ->where('status', 1)
-            ->where('type',1)
+            ->where('type', SupplierType::$SUPPLIER)
             ->get();
         $paymentModes = AccountHead::where(function($q) { $q->whereNull('sister_concern_id')->orWhere('sister_concern_id', auth()->user()->activeConcernId()); })->where('payment_mode', '>', 0)
             ->get();
