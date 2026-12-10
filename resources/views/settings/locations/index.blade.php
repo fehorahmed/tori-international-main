@@ -46,6 +46,8 @@
                                 @foreach($config['parents'] as $parent)
                                 <th>{{ $parent['title'] }}</th>
                                 @endforeach
+                                @if(in_array($type, ['divisions', 'districts', 'upazilas', 'pourashavas']))<th>Ecommerce</th>@endif
+                                @if(in_array($type, ['upazilas', 'pourashavas']))<th>Delivery Charge</th>@endif
                                 <th>Action</th>
                             </tr>
                         </thead>
@@ -91,6 +93,12 @@
                         orderable: false
                     },
                 @endforeach
+                @if(in_array($type, ['divisions', 'districts', 'upazilas', 'pourashavas']))
+                {data: 'ecommerce_active', name: 'ecommerce_active', render: data => Number(data) === 1 ? 'Active' : 'Inactive'},
+                @endif
+                @if(in_array($type, ['upazilas', 'pourashavas']))
+                {data: 'delivery_charge', name: 'delivery_charge', defaultContent: 'Not set'},
+                @endif
                 {data: 'action', name: 'action', orderable: false},
             ],
             "dom": 'lBfrtip',

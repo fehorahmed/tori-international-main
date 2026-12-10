@@ -34,6 +34,7 @@ Route::middleware(['ecommerce'])->group(function() {
     Route::get('registration-referrer', [FrontendController::class, 'registrationReferrer'])->middleware('throttle:30,1');
     Route::post('register', [FrontendController::class, 'register']);
     Route::get('registration-options', [\App\Http\Controllers\API\Membership\RegistrationController::class, 'options']);
+    Route::get('checkout-locations', [\App\Http\Controllers\Ecommerce\API\CheckoutLocationController::class, 'index']);
     Route::get('registration-locations', [\App\Http\Controllers\API\Membership\RegistrationController::class, 'locations']);
     Route::post('forgot-password', [FrontendController::class, 'forgotPassword']);
     Route::post('reset-password', [FrontendController::class, 'resetPassword']);

@@ -135,25 +135,17 @@
                   />
                 </div>
 
-                <!-- Address -->
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Address</label>
-                  <textarea
-                    v-model="form.address"
-                    rows="3"
-                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring focus:ring-green-200"
-                    required
-                  ></textarea>
-                </div>
-
-                <!-- Delivery -->
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Delivery Charge</label>
-                  <select v-model="deliveryCharge" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring focus:ring-green-200">
-                    <option value="50">Inside City - ৳50</option>
-                    <option value="100">Outside City - ৳100</option>
+                <!-- Address: same location hierarchy as registration -->
+                <div v-for="field in addressFields" :key="field.key">
+                  <label class="block text-sm font-medium text-gray-700 mb-1">{{ field.label }}{{ field.required ? ' *' : ' (Optional)' }}</label>
+                  <select v-model="location[field.key]" @change="locationChanged(field.key)" :disabled="!field.enabled" :required="field.required" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                    <option value="">Select {{ field.label }}</option>
+                    <option v-for="option in field.options" :key="option.value || option.id" :value="option.value || option.id">{{ option.name }}</option>
                   </select>
                 </div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Address details *</label><textarea v-model="form.address" rows="3" maxlength="500" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" required></textarea></div>
+                <p v-if="locationError" class="text-sm text-red-600" role="alert">{{ locationError }}</p>
+                <p v-if="deliveryCharge === null" class="text-sm text-amber-700">Delivery charge is unavailable for this location.</p>
 
                 <!-- Payment -->
                 <div>
@@ -226,7 +218,7 @@
                   </div>
 				          <div class="flex justify-between">
                     <span>Delivery</span>
-                    <span class="font-medium">৳{{ deliveryCharge }}</span>
+                    <span class="font-medium">৳{{ deliveryCharge === null ? '—' : deliveryCharge.toFixed(2) }}</span>
                   </div>
                   <div class="flex justify-between font-bold text-gray-800 text-lg pt-2 border-t">
                     <span>Total</span>
@@ -235,7 +227,7 @@
                 </div>
 
                 <!-- Submit -->
-                <button type="submit" :disabled="placingOrder || !cartItems.length || (paymentMethod === 'points' && !enoughPoints)" class="w-full py-2 bg-primary_color text-white rounded-lg font-bold text-lg hover:bg-[#d95513] transition">
+                <button type="submit" :disabled="placingOrder || !cartItems.length || deliveryCharge === null || (paymentMethod === 'points' && !enoughPoints)" class="w-full py-2 bg-primary_color text-white rounded-lg font-bold text-lg hover:bg-[#d95513] transition">
                   Place Order
                 </button>
 
@@ -267,7 +259,8 @@ export default {
   data() {
     return {
       form: { name: "", mobile: "", address: "" },
-      deliveryCharge: 50,
+      location: { division_id: '', district_id: '', upazila_id: '', area: '', village_id: '' },
+      divisions: [], districts: [], upazilas: [], areas: [], villages: [], locationError: '', locationVersion: 0,
       paymentMethod: "cod",
       couponCode: "",
       placingOrder: false,
@@ -278,6 +271,17 @@ export default {
   computed: {
     ...mapGetters("cart", ["cartLoading", "cartItems", "coupon", "totalCartItem", "cartSubtotal", "cartTotal", "cartDiscount", "productDiscount", "couponDiscount", "membershipPoints"]),
     ...mapGetters("auth", ["isLoggedIn","loginUser"]),
+    addressFields() { return [
+      {key: 'division_id', label: 'Division', options: this.divisions, enabled: true, required: true},
+      {key: 'district_id', label: 'District', options: this.districts, enabled: !!this.location.division_id, required: true},
+      {key: 'upazila_id', label: 'Upazila', options: this.upazilas, enabled: !!this.location.district_id, required: true},
+      {key: 'area', label: 'Pourashava / Union', options: this.areas, enabled: !!this.location.upazila_id},
+      {key: 'village_id', label: 'Village / Road', options: this.villages, enabled: this.location.area.startsWith('union_')},
+    ]; },
+    deliveryCharge() {
+      const chosen = this.location.area.startsWith('pourashava_') ? this.areas.find(x => x.value === this.location.area) : this.upazilas.find(x => String(x.id) === String(this.location.upazila_id));
+      return chosen?.delivery_charge == null ? null : Number(chosen.delivery_charge);
+    },
     requiresAccountPayment() { return this.cartItems.some(item => item.requires_account_payment === true); },
     checkoutItems() {
       if (this.paymentMethod !== 'points') return this.cartItems;
@@ -293,7 +297,7 @@ export default {
       return this.membershipPoints?.enabled && Number(this.membershipPoints.points) >= Number(this.requiredPoints);
     },
     grandTotal() {
-      return (parseFloat(this.cartSubtotal) + parseFloat(this.deliveryCharge) - this.checkoutDiscount).toFixed(2);
+      return (parseFloat(this.cartSubtotal) + Number(this.deliveryCharge || 0) - this.checkoutDiscount).toFixed(2);
     }
   },
   watch: {
@@ -321,6 +325,7 @@ export default {
   },
   mounted() {
     this.$store.dispatch('cart/fetchCart');
+    this.loadLocations('divisions');
     if (this.isLoggedIn) {
       axios.get('/api/user').then(({ data }) => { this.membershipSavings = data.savings; }).catch(() => { this.membershipSavings = null; });
       this.form.name = this.loginUser.name || "";
@@ -334,6 +339,28 @@ export default {
     }
   },
   methods: {
+    async loadLocations(level, parent = null) {
+      try {
+        const {data} = await axios.get('/api/checkout-locations', {params: {level, parent}});
+        this[level] = data; this.locationError = '';
+      } catch (_) { this.locationError = 'Unable to load delivery locations. Please try again.'; }
+    },
+    async locationChanged(field) {
+      const keys = ['division_id', 'district_id', 'upazila_id', 'area', 'village_id'];
+      const index = keys.indexOf(field);
+      for (let i = index + 1; i < keys.length; i++) this.location[keys[i]] = '';
+      const lists = ['districts', 'upazilas', 'areas', 'villages'];
+      for (let i = index; i < lists.length; i++) this[lists[i]] = [];
+      const version = ++this.locationVersion;
+      const level = lists[index];
+      let parent = this.location[field];
+      if (field === 'area') parent = parent.startsWith('union_') ? parent.split('_')[1] : null;
+      if (!level || !parent) return;
+      try {
+        const {data} = await axios.get('/api/checkout-locations', {params: {level, parent}});
+        if (version === this.locationVersion) { this[level] = data; this.locationError = ''; }
+      } catch (_) { if (version === this.locationVersion) this.locationError = 'Unable to load delivery locations. Please try again.'; }
+    },
     ...mapActions("cart", ["updateCart", "removeFromCart", "applyCoupon", "removeCoupon", "clearCartAfterOrder"]),
     increaseQuantity(id, qty) { this.updateCart({ productId: id, quantity: qty + 1 }); },
     decreaseQuantity(id, qty) { if(qty > 1) this.updateCart({ productId: id, quantity: qty - 1 }); },
@@ -368,6 +395,7 @@ export default {
     async placeOrder() {
 	  const toast = useToast();
       if (this.placingOrder || !this.cartItems.length) return;
+      if (this.deliveryCharge === null) { toast.error('Delivery is not available for this location.'); return; }
       if (this.requiresAccountPayment && this.paymentMethod === 'cod') {
         this.paymentMethod = 'membership';
         toast.error('Select Membership Account Balance or Membership Points for this order.');
@@ -400,6 +428,12 @@ export default {
           coupon_discount: this.paymentMethod === 'points' ? 0 : this.couponDiscount,
           point_value: this.paymentMethod === 'points' ? this.membershipPoints?.point_value : null,
           shipping_charge: this.deliveryCharge,
+          location: {
+            division_id: this.location.division_id, district_id: this.location.district_id, upazila_id: this.location.upazila_id,
+            union_id: this.location.area.startsWith('union_') ? this.location.area.split('_')[1] : null,
+            pourashava_id: this.location.area.startsWith('pourashava_') ? this.location.area.split('_')[1] : null,
+            village_id: this.location.village_id || null,
+          },
           payment_method: this.paymentMethod,
           expected_total: this.grandTotal,
           notes: 'Ecommerce',
@@ -407,7 +441,7 @@ export default {
           billing: {
             name: this.form.name,
             phone: this.form.mobile,
-            address: this.form.address
+            address: [this.form.address, ...this.addressFields.map(field => field.options.find(o => String(o.value || o.id) === String(this.location[field.key]))?.name).filter(Boolean).reverse()].join(', ')
           }
         };
         const hasPackage = this.cartItems.some(item => item.product?.catalog_type === 'package');

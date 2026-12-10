@@ -125,7 +125,7 @@ class LocationController extends Controller
                         </form>';
                 return $btn;
                 */
-                return '-';
+                return auth()->user()->can('location_setup_edit') ? '<a href="' . route('locations.edit', [$type, $item->id]) . '" class="btn btn-info btn-sm"><i class="fa fa-edit"></i> Edit</a>' : '-';
             })
             ->addColumn('parents', function($item) use ($config) {
                 $parentsText = [];
@@ -165,6 +165,13 @@ class LocationController extends Controller
         // Ensure parent fields are required
         foreach ($config['parents'] as $parent) {
             $rules[$parent['key']] = 'required|integer';
+        }
+
+        if (in_array($type, ['divisions', 'districts', 'upazilas', 'pourashavas'], true)) {
+            $rules['ecommerce_active'] = 'required|boolean';
+        }
+        if (in_array($type, ['upazilas', 'pourashavas'], true)) {
+            $rules['delivery_charge'] = 'nullable|numeric|min:0|max:99999999.99|decimal:0,2';
         }
 
         // Build unique rule for name based on parents
@@ -218,6 +225,13 @@ class LocationController extends Controller
 
         foreach ($config['parents'] as $parent) {
             $rules[$parent['key']] = 'required|integer';
+        }
+
+        if (in_array($type, ['divisions', 'districts', 'upazilas', 'pourashavas'], true)) {
+            $rules['ecommerce_active'] = 'required|boolean';
+        }
+        if (in_array($type, ['upazilas', 'pourashavas'], true)) {
+            $rules['delivery_charge'] = 'nullable|numeric|min:0|max:99999999.99|decimal:0,2';
         }
 
         // Build unique rule for name based on parents, ignoring current ID

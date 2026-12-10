@@ -61,6 +61,13 @@
                             </div>
                         </div>
 
+                        @if(in_array($type, ['divisions', 'districts', 'upazilas', 'pourashavas']))
+                        <div class="form-group row"><label for="ecommerce_active" class="col-sm-2 col-form-label">Ecommerce Active</label><div class="col-sm-10"><select name="ecommerce_active" id="ecommerce_active" class="form-control"><option value="0" {{ old('ecommerce_active', $item->ecommerce_active) == 0 ? 'selected' : '' }}>Inactive</option><option value="1" {{ old('ecommerce_active', $item->ecommerce_active) == 1 ? 'selected' : '' }}>Active</option></select>@error('ecommerce_active') <span class="text-danger">{{ $message }}</span> @enderror</div></div>
+                        @endif
+                        @if(in_array($type, ['upazilas', 'pourashavas']))
+                        <div class="form-group row"><label for="delivery_charge" class="col-sm-2 col-form-label">Delivery Charge (৳)</label><div class="col-sm-10"><input type="number" min="0" max="99999999.99" step="0.01" name="delivery_charge" id="delivery_charge" class="form-control" value="{{ old('delivery_charge', $item->delivery_charge) }}" placeholder="Enter delivery charge">@error('delivery_charge') <span class="text-danger">{{ $message }}</span> @enderror</div></div>
+                        @endif
+
                         @if($type === 'villages')
                             <div class="form-group row">
                                 <label class="col-sm-2 col-form-label">Status</label>

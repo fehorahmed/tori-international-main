@@ -38,9 +38,6 @@ class PackageOrderService
             ProductPackageService::fail('Select Cash on Delivery, Membership Account or Membership Points.');
         }
         $shipping = CashoutService::minor((string) ($data['shipping_charge'] ?? 0));
-        if (! in_array($shipping, [5000, 10000], true)) {
-            ProductPackageService::fail('Select the supported delivery charge (Tk 50 or Tk 100).');
-        }
         $input = collect($data['items'])->map(fn ($i) => ['product_id' => (int) $i['product_id'], 'quantity' => (int) $i['quantity']])->sortBy('product_id')->values()->all();
         if (count(array_unique(array_column($input, 'product_id'))) !== count($input)) {
             ProductPackageService::fail('Duplicate cart products are not allowed.');
