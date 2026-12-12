@@ -170,6 +170,7 @@ class PurchaseOrderController extends Controller
      */
     public function store(Request $request)
     {
+        Product::validateBranchSelection($request);
         if (!auth()->user()->hasPermissionTo('purchase_create')) {
             abort(403, 'Unauthorized');
         }
@@ -523,7 +524,7 @@ class PurchaseOrderController extends Controller
             ->where('origin_sister_concern_id', auth()->user()->activeConcernId())
             ->where('status', 1)
             ->get();
-        $products = Product::where('status', 1)
+        $products = Product::forActiveBranch()->where('status', 1)
             ->get();
         $warehouses = Warehouse::where('sister_concern_id',auth()->user()->activeConcernId())->where('type', 'main')->get();
 
@@ -536,6 +537,7 @@ class PurchaseOrderController extends Controller
      */
     public function update(Request $request, PurchaseOrder $purchase)
     {
+        Product::validateBranchSelection($request);
 
         if (!auth()->user()->hasPermissionTo('purchase_edit')) {
             abort(403, 'Unauthorized');

@@ -155,7 +155,7 @@ class PurchaseReturnController extends Controller
         $sisterConcernId = auth()->user()->sister_concern_id;
         $suppliers = Supplier::where('type', 1)->get(); // 1 is typically supplier
         $warehouses = Warehouse::where('status', 1)->where('sister_concern_id', $sisterConcernId)->where('type', 'damage')->get();
-        $products = Product::where('status', 1)->get();
+        $products = Product::forActiveBranch()->where('status', 1)->get();
 
         return view('returns_management.purchase_return.create', compact('suppliers', 'warehouses', 'products'));
     }

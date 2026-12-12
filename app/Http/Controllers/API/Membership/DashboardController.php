@@ -67,10 +67,21 @@ class DashboardController extends Controller
             ->get();
         $totalFdrBalance = $fdrAccounts->sum('principal_amount') ?: 0.00;
 
+        $agent = MembershipAgent::data($customer->id);
+        $referral = null;
+        if ((int) $customer->status === 1) {
+            if (($agent['status'] ?? null) === 'Active' && ($agent['code'] || $customer->member_no)) {
+                $referral = ['type' => 'membership_agent', 'ref' => $agent['code'] ?: $customer->member_no];
+            } elseif ($customer->type === 'Customer' && $customer->member_no) {
+                $referral = ['type' => 'member', 'ref' => $customer->member_no];
+            }
+        }
+
         return response()->json([
             'success' => true,
             'data' => [
-                'agent' => MembershipAgent::data($customer->id),
+                'agent' => $agent,
+                'share_referral' => $referral,
                 'transaction_window' => TransactionWindowService::status(),
                 'customer' => [
                     'id' => $customer->id,

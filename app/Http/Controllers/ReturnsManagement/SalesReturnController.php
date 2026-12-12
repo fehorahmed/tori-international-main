@@ -128,7 +128,7 @@ class SalesReturnController extends Controller
         $sisterConcernId = auth()->user()->sister_concern_id;
         $customers = Supplier::where('origin_sister_concern_id', $sisterConcernId)->whereIn('type', [SupplierType::$CUSTOMER, SupplierType::$DEALER, SupplierType::$CORPORATE_CUSTOMER])->get();
         $warehouses = Warehouse::whereIn('type', ["main","damage"])->where('status', 1)->where('sister_concern_id', $sisterConcernId)->get();
-        $products = Product::where('status', 1)->get();
+        $products = Product::forActiveBranch()->where('status', 1)->get();
 
         return view('returns_management.sales_return.create', compact('customers', 'warehouses', 'products'));
     }

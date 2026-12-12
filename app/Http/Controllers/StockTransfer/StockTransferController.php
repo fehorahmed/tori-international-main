@@ -1266,7 +1266,7 @@ class StockTransferController extends Controller
             abort(403, 'Unauthorized');
         }
         $user = auth()->user();
-        $products = Product::all();
+        $products = Product::forActiveBranch()->get();
 
         // From branch: all active warehouses under the user's active concern
         $fromBranches = Warehouse::with('sisterConcern')->where('sister_concern_id', $user->activeConcernId())
@@ -1416,7 +1416,7 @@ class StockTransferController extends Controller
             abort(404, 'Not Fund');
         }
         $user = auth()->user();
-        $products = Product::all();
+        $products = Product::forActiveBranch()->get();
 
         // From branch: all active warehouses under the user's active concern
         $fromBranches = \App\Models\Settings\Warehouse::with('sisterConcern')->where('sister_concern_id', $user->activeConcernId())

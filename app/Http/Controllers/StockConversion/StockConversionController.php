@@ -100,7 +100,7 @@ class StockConversionController extends Controller
             abort(403, 'Unauthorized');
         }
         $user = auth()->user();
-        $products = Product::with('brand', 'category')->get();
+        $products = Product::forActiveBranch()->with('brand', 'category')->get();
         $warehouses = Warehouse::with('sisterConcern')->where('sister_concern_id', $user->sister_concern_id)
             ->where('type', 'main')
             ->where('status', 1)
@@ -223,7 +223,7 @@ class StockConversionController extends Controller
         }
 
         $user = auth()->user();
-        $products = Product::with('brand', 'category')->get();
+        $products = Product::forActiveBranch()->with('brand', 'category')->get();
         $warehouses = Warehouse::with('sisterConcern')->where('sister_concern_id', $user->sister_concern_id)
             ->where('type', 'main')
             ->where('status', 1)

@@ -107,7 +107,7 @@ class CorporateSaleController extends Controller
             abort(403, 'Unauthorized');
         }
         $warehouses = Warehouse::where('sister_concern_id', auth()->user()->activeConcernId())->where('type', 'main')->where('status', 1)->get();
-        $products = Product::where('status', 1)->get();
+        $products = Product::forActiveBranch()->where('status', 1)->get();
         $paymentModes = AccountHead::where(function($q) { $q->whereNull('sister_concern_id')->orWhere('sister_concern_id', auth()->user()->activeConcernId()); })
             ->where('payment_mode', '>', 0)
             ->get();
@@ -122,6 +122,7 @@ class CorporateSaleController extends Controller
 
     public function store(Request $request)
     {
+        Product::validateBranchSelection($request);
         if (!auth()->user()->hasPermissionTo('corporate_sales_create')) {
             abort(403, 'Unauthorized');
         }
@@ -362,7 +363,7 @@ class CorporateSaleController extends Controller
         }
         $corporateSale->load('saleOrderItems.product', 'saleOrderItems.inventory', 'vouchers.transactions');
         $warehouses = Warehouse::where('sister_concern_id', auth()->user()->activeConcernId())->where('type', 'main')->where('status', 1)->get();
-        $products = Product::where('status', 1)->get();
+        $products = Product::forActiveBranch()->where('status', 1)->get();
         $paymentModes = AccountHead::where(function($q) { $q->whereNull('sister_concern_id')->orWhere('sister_concern_id', auth()->user()->activeConcernId()); })
             ->where('payment_mode', '>', 0)
             ->get();
@@ -378,6 +379,7 @@ class CorporateSaleController extends Controller
 
     public function update(Request $request, SaleOrder $corporateSale)
     {
+        Product::validateBranchSelection($request);
         if ($corporateSale->type != SaleType::$CORPORATE) abort(404);
         if (!auth()->user()->hasPermissionTo('corporate_sales_edit')) {
             abort(403, 'Unauthorized');

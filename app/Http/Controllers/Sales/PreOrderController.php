@@ -95,7 +95,7 @@ class PreOrderController extends Controller
         if (!auth()->user()->hasPermissionTo('pre_orders_create')) {
             abort(403, 'Unauthorized');
         }
-        $products = Product::where('status', 1)
+        $products = Product::forActiveBranch()->where('status', 1)
             ->with(['unit', 'brand', 'productCategory', 'inventories' => function($query) {
                 $query->where('sister_concern_id', auth()->user()->activeConcernId())
                     ->orderBy('id', 'desc');
@@ -122,7 +122,7 @@ class PreOrderController extends Controller
 
         $pre_order->load('saleOrderItems.product');
 
-        $products = Product::where('status', 1)
+        $products = Product::forActiveBranch()->where('status', 1)
             ->with(['unit', 'brand', 'productCategory', 'inventories' => function($query) {
                 $query->where('sister_concern_id', auth()->user()->activeConcernId())
                     ->orderBy('id', 'desc');
@@ -147,6 +147,7 @@ class PreOrderController extends Controller
 
     public function store(Request $request)
     {
+        Product::validateBranchSelection($request);
         $rules = [
             'customer' => 'required',
             'date' => 'required|date',
@@ -229,6 +230,7 @@ class PreOrderController extends Controller
 
     public function update(SaleOrder $pre_order, Request $request)
     {
+        Product::validateBranchSelection($request);
         if ($pre_order->is_delivered == 1) abort(403);
         
         $rules = [
@@ -314,7 +316,7 @@ class PreOrderController extends Controller
         if ($pre_order->is_delivered == 1) abort(403, 'Already delivered');
 
         $pre_order->load('saleOrderItems.product');
-        $products = Product::where('status', 1)->get();
+        $products = Product::forActiveBranch()->where('status', 1)->get();
         $warehouses = Warehouse::where('sister_concern_id', auth()->user()->activeConcernId())->where('type', 'main')->where('status', 1)->get();
         $paymentModes = AccountHead::where(function($q) { $q->whereNull('sister_concern_id')->orWhere('sister_concern_id', auth()->user()->activeConcernId()); })->where('payment_mode', '>', 0)->get();
 

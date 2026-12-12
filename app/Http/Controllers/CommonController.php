@@ -32,7 +32,7 @@ class CommonController extends Controller
                     ->where('product_id',$request->product_id)
                     ->where('quantity','>',0)
                     ->first();
-        $product = Product::with('unit')
+        $product = Product::forActiveBranch()->with('unit')
                 ->where('id',$request->product_id)
                 ->first();
         if ($inventory){
@@ -76,7 +76,7 @@ class CommonController extends Controller
     }
     public function getProductDetails(Request $request)
     {
-        $product = Product::where('id',$request->id)
+        $product = Product::forActiveBranch()->where('id',$request->id)
             ->with(['inventory'=>function($query){
                 $query->where('sister_concern_id',auth()->user()->activeConcernId());
             }])->first();
@@ -270,7 +270,7 @@ class CommonController extends Controller
     }
     public function getCategoryGroupWiseProduct(Request $request)
     {
-        $products = Product::where('status', 1)
+        $products = Product::forActiveBranch()->where('status', 1)
             ->where('product_type', 1)
             ->get();
         return response()->json($products);

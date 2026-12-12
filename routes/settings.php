@@ -40,6 +40,8 @@ Route::middleware(['check_head_office','permission:settings'])->group(function (
     Route::get('sub-category/toggle-status/{sub_category}', [SubCategoryController::class, 'toggleStatus'])->name('sub-category.toggle_status')->middleware(['permission:product_category','permission:product_category_edit']);
 
     // Product
+    Route::get('product/{product}/branches', [ProductController::class, 'branches'])->name('product.branches')->middleware(['permission:product','permission:product_edit']);
+    Route::put('product/{product}/branches', [ProductController::class, 'updateBranches'])->name('product.branches.update')->middleware(['permission:product','permission:product_edit']);
     Route::resource('product', ProductController::class)->middleware('permission:product')->except('show')->middlewareFor(['create','store'],'permission:product_create')->middlewareFor(['edit','update'],'permission:product_edit')->middlewareFor('destroy','permission:product_delete');
     Route::get('product-datatable', [ProductController::class, 'dataTable'])->name('product.datatable')->middleware('permission:product');
     Route::get('product-by-category', [ProductController::class, 'getProductsByCategory'])->name('product.by_category')->middleware('permission:product');

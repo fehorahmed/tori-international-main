@@ -6,10 +6,10 @@
         <p class="text-muted">Manage your profile, orders, and preferences from your personal dashboard.</p>
       </div>
 
-      <div v-if="user.type === 'Customer' && user.member_no && Number(user.status) === 1" class="card premium-card shadow-sm border-0 mb-4">
+      <div v-if="referral" class="card premium-card shadow-sm border-0 mb-4">
         <div class="card-body p-4">
           <h5 class="fw-bold">Share your referral link</h5>
-          <p class="text-muted">Referral ID: <strong>{{ user.member_no }}</strong></p>
+          <p class="text-muted">Referral ID: <strong>{{ referral.ref }}</strong></p>
           <div class="d-flex flex-wrap" style="gap: 10px">
             <input ref="referralLinkInput" :value="referralLink" readonly aria-label="Your referral link" class="form-control" style="flex: 1 1 240px; min-width: 0" />
             <button type="button" class="btn btn-primary" @click="copyReferralLink">Copy Link</button>
@@ -136,7 +136,17 @@ export default {
         telegram: 'https://t.me/share/url?url=' + url + '&text=' + text,
       };
     },
-    referralLink() { return new URL(this.$router.resolve({ name: 'register', query: { ref: this.user.member_no, type: 'member' } }).href, window.location.origin).href; },
+    referral() {
+      if (!this.user || Number(this.user.status) !== 1) return null;
+      const agent = this.user.membership_agent;
+      if (agent?.status === 'Active' && (agent.agent_code || this.user.member_no)) {
+        return { type: 'membership_agent', ref: agent.agent_code || this.user.member_no };
+      }
+      return this.user.type === 'Customer' && this.user.member_no
+        ? { type: 'member', ref: this.user.member_no }
+        : null;
+    },
+    referralLink() { return new URL(this.$router.resolve({ name: 'register', query: this.referral }).href, window.location.origin).href; },
     ...mapState('auth', ['user', 'loading']),
     ...mapGetters('auth', ['isLoggedIn']),
   },

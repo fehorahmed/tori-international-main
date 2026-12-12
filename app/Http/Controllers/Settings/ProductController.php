@@ -40,14 +40,14 @@ class ProductController extends Controller
         }
 
         $categories = Category::where('status', 1)->get();
-        $products = Product::where('status', 1)->get();
+        $products = Product::forActiveBranch()->where('status', 1)->get();
 
         return view('settings.product.index',compact('pageTitle',
         'permissionCreate', 'categories', 'products'));
     }
     public function dataTable(Request $request)
     {
-        $query = Product::with('unit','brand','supplier','category');
+        $query = Product::forActiveBranch()->with('unit','brand','supplier','category');
 
         if ($request->filled('category_id')) {
             $query->where('category_id', $request->category_id);
@@ -62,6 +62,9 @@ class ProductController extends Controller
                 $btn = '';
 
                 if(auth()->user()->can('product_edit')) {
+                    if (auth()->user()->active_sister_concern?->is_head_office) {
+                        $btn .= '<a class="btn btn-secondary btn-sm" href="' . route('product.branches', $product) . '">Manage Branches</a> ';
+                    }
                     $btn .= '<a href="' . route('product.edit', ['product' => $product->id,'product_type'=>$product->product_type]) . '" class="btn btn-info bg-gradient-info btn-sm btn-edit"><i class="fa fa-edit"></i></a>';
                 }
                 if(auth()->user()->can('product_delete')) {
@@ -90,9 +93,40 @@ class ProductController extends Controller
             ->toJson();
     }
 
+    public function branches(Product $product)
+    {
+        abort_unless(auth()->user()->active_sister_concern?->is_head_office, 403);
+        $branches = \App\Models\BranchManagement\SisterConcern::where('is_head_office', 0)->orderBy('name')->get();
+        $assigned = $product->branches()->pluck('sister_concerns.id')->all();
+        return view('settings.product.branches', compact('product', 'branches', 'assigned'));
+    }
+
+    public function updateBranches(Request $request, Product $product)
+    {
+        abort_unless(auth()->user()->active_sister_concern?->is_head_office, 403);
+        $request->validate([
+            'branches' => 'array',
+            'branches.*' => ['integer', 'distinct', Rule::exists('sister_concerns', 'id')->where('is_head_office', 0)],
+        ]);
+        $selected = $request->input('branches', []);
+        DB::transaction(function () use ($product, $selected) {
+            Product::whereKey($product->id)->lockForUpdate()->firstOrFail();
+            $removed = $product->branches()->whereNotIn('sister_concerns.id', $selected)
+                ->pluck('sister_concerns.id');
+            $stock = Inventory::with('warehouse')->where('product_id', $product->id)
+                ->whereIn('sister_concern_id', $removed)->where('quantity', '<>', 0)->lockForUpdate()->get();
+            if ($stock->isNotEmpty()) {
+                $details = $stock->map(fn ($row) => ($row->warehouse->name ?? $row->warehouse_id) . ': ' . $row->quantity)->implode(', ');
+                throw \Illuminate\Validation\ValidationException::withMessages(['branches' => "Cannot remove: stock remains ($details)."]);
+            }
+            $product->branches()->sync($selected);
+        }, 3);
+        return back()->with('success', 'Branch assignments saved.');
+    }
+
     public function getProductsByCategory(Request $request)
     {
-        $products = Product::where('status', 1);
+        $products = Product::forActiveBranch()->where('status', 1);
         if ($request->category_id) {
             $products->where('category_id', $request->category_id);
         }

@@ -42,7 +42,7 @@
                                 <select class="form-control select2" id="select_product" name="select_product">
                                     <option value="">Select Product</option>
                                     @php
-                                        $allProducts = \App\Models\Settings\Product::where('status', 1)->get();
+                                        $allProducts = \App\Models\Settings\Product::forActiveBranch()->where('status', 1)->get();
                                     @endphp
                                     @foreach($allProducts as $product)
                                         <option value="{{ $product->id }}">{{ $product->name }}</option>

@@ -109,7 +109,7 @@ class DealerSaleController extends Controller
             abort(403, 'Unauthorized');
         }
         $warehouses = Warehouse::where('sister_concern_id', auth()->user()->activeConcernId())->where('type', 'main')->where('status', 1)->get();
-        $products = Product::where('status', 1)->withSum([
+        $products = Product::forActiveBranch()->where('status', 1)->withSum([
             'inventories' => function ($q) {
                 $q->where('sister_concern_id', auth()->user()->activeConcernId());
             }
@@ -130,6 +130,7 @@ class DealerSaleController extends Controller
 
     public function store(Request $request)
     {
+        Product::validateBranchSelection($request);
         if (!auth()->user()->hasPermissionTo('dealer_sales_create')) {
             abort(403, 'Unauthorized');
         }
@@ -353,7 +354,7 @@ class DealerSaleController extends Controller
         }
         $dealerSale->load('saleOrderItems.product', 'saleOrderItems.inventory', 'vouchers.transactions');
         $warehouses = Warehouse::where('sister_concern_id', auth()->user()->activeConcernId())->where('type', 'main')->where('status', 1)->get();
-        $products = Product::where('status', 1)->withSum([
+        $products = Product::forActiveBranch()->where('status', 1)->withSum([
             'inventories' => function ($q) {
                 $q->where('sister_concern_id', auth()->user()->activeConcernId());
             }
@@ -375,6 +376,7 @@ class DealerSaleController extends Controller
 
     public function update(Request $request, SaleOrder $dealerSale)
     {
+        Product::validateBranchSelection($request);
         if ($dealerSale->type != SaleType::$DEALER)
             abort(404);
         if (!auth()->user()->hasPermissionTo('dealer_sales_edit')) {

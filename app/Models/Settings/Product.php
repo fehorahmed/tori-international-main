@@ -21,6 +21,33 @@ class Product extends Model
     public function packageWarehouse() { return $this->belongsTo(Warehouse::class, 'package_warehouse_id'); }
     public function isPackage(): bool { return $this->catalog_type === 'package'; }
 
+    public function branches()
+    {
+        return $this->belongsToMany(\App\Models\BranchManagement\SisterConcern::class,
+            'branch_products', 'product_id', 'sister_concern_id')->withTimestamps();
+    }
+
+    public function scopeForActiveBranch($query)
+    {
+        $branch = auth()->user()->active_sister_concern;
+        if ($branch?->is_head_office) {
+            return $query;
+        }
+
+        return $query->whereHas('branches', fn ($branches) => $branches->whereKey($branch?->id ?? 0));
+    }
+
+    public static function validateBranchSelection(\Illuminate\Http\Request $request): void
+    {
+        $request->validate(['product_id' => 'required|array', 'product_id.*' => 'required|integer']);
+        $ids = array_unique($request->input('product_id'));
+        if (static::forActiveBranch()->whereKey($ids)->count() !== count($ids)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'product_id' => 'A selected product is not assigned to this branch.',
+            ]);
+        }
+    }
+
     public function supplier()
     {
         return $this->belongsTo(Supplier::class);

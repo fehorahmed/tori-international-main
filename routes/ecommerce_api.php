@@ -74,7 +74,7 @@ Route::middleware(['ecommerce'])->group(function() {
     //Protected Routes
     Route::middleware('auth:customer')->group(function () {
         Route::get('user', function (Request $request) {
-            $customer = Auth::guard('customer')->user()->load('shomriddhiAccount');
+            $customer = Auth::guard('customer')->user()->load('shomriddhiAccount', 'membershipAgent:id,customer_id,agent_code,status');
             $customer->setAttribute('membership_card', app(\App\Services\Membership\CardProfileService::class)->card($customer));
             $accounts = \App\Models\ShomriddhiAdvance\ShomriddhiAccount::where('customer_id', $customer->id)->where('status', 'Active')->get();
             $account = $accounts->count() === 1 ? $accounts->first() : null;

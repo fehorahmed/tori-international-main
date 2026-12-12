@@ -183,7 +183,7 @@ class SalesController extends Controller
             abort(403, 'Unauthorized');
         }
         $warehouses = Warehouse::where('sister_concern_id', auth()->user()->activeConcernId())->where('type', 'main')->where('status', 1)->get();
-        $products = Product::where('status', 1)->get();
+        $products = Product::forActiveBranch()->where('status', 1)->get();
         $paymentModes = AccountHead::where(function ($q) {
             $q->whereNull('sister_concern_id')->orWhere('sister_concern_id', auth()->user()->activeConcernId());
         })
@@ -198,6 +198,7 @@ class SalesController extends Controller
     }
     public function store(Request $request)
     {
+        Product::validateBranchSelection($request);
         if (!auth()->user()->hasPermissionTo('sales_create'))
             abort(403);
 
@@ -335,7 +336,7 @@ class SalesController extends Controller
             abort(403, 'Unauthorized');
         }
         $warehouses = Warehouse::where('sister_concern_id', auth()->user()->activeConcernId())->where('type', 'main')->where('status', 1)->get();
-        $products = Product::where('status', 1)->get();
+        $products = Product::forActiveBranch()->where('status', 1)->get();
         $paymentModes = AccountHead::where(function ($q) {
             $q->whereNull('sister_concern_id')->orWhere('sister_concern_id', auth()->user()->activeConcernId());
         })
@@ -355,6 +356,7 @@ class SalesController extends Controller
     }
     public function update(SaleOrder $sale, Request $request)
     {
+        Product::validateBranchSelection($request);
         abort_if($sale->packageCheckout !== null, 403, 'Use the package order workflow.');
         if (!auth()->user()->hasPermissionTo('sales_edit'))
             abort(403);

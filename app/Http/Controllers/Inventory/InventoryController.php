@@ -358,7 +358,7 @@ class InventoryController extends Controller
             ->pluck('product_id')->toArray();
 
         $categories = Category::where('status', 1)->orderBy('name')->get();
-        $products   = Product::where('status', 1)
+        $products   = Product::forActiveBranch()->where('status', 1)
             ->whereNotIn('id', $existingOpeningStockProductIds)
             ->orderBy('name')->get();
             
