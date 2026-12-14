@@ -6,6 +6,7 @@ use App\Enumeration\SupplierType;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Supplier;
+use App\Models\Ecommerce\PackageOrderCheckout;
 use App\Models\Settings\Warehouse;
 use App\Models\Settings\Product;
 use App\Models\ReturnsManagement\SalesReturn;
@@ -84,7 +85,9 @@ class SalesReturnController extends Controller
             ->addColumn('sale_order', function ($row) {
                 if ($row->saleOrder) {
                     $route = route('sales.details', ['sale' => $row->sale_order_id]);
-                    if ($row->saleOrder->type == SaleType::$CORPORATE) {
+                    if ($row->saleOrder->type == SaleType::$ECOMMERCE) {
+                        $route = route('ecom_order.details', ['order' => $row->sale_order_id]);
+                    } elseif ($row->saleOrder->type == SaleType::$CORPORATE) {
                         $route = route('corporate-sales.show', ['corporate_sale' => $row->sale_order_id]);
                     } elseif ($row->saleOrder->type == SaleType::$DEALER) {
                         $route = route('dealer-sales.show', ['dealer_sale' => $row->sale_order_id]);
@@ -147,6 +150,10 @@ class SalesReturnController extends Controller
         $saleOrderItems = SaleOrderItem::with('product')
             ->where('sale_order_id', $request->sale_order_id)
             ->get();
+        $checkout = PackageOrderCheckout::where('sale_order_id', $request->sale_order_id)->first();
+        if ($checkout) {
+            $saleOrderItems = $saleOrderItems->filter(fn ($item) => $checkout->ordinaryReturnLine($item) !== null)->values();
+        }
         return response()->json($saleOrderItems);
     }
 
@@ -159,6 +166,7 @@ class SalesReturnController extends Controller
             'return_warehouse_id' => 'required',
             'return_items' => 'required|array',
             'return_items.*.product_id' => 'required',
+            'return_items.*.sale_order_item_id' => 'nullable|integer',
             'return_items.*.quantity' => 'required|numeric|min:0',
             'return_items.*.unit_price' => 'required|numeric|min:0',
             'replacement_items.*.inventory_id' => 'required_with:replacement_items'

@@ -116,6 +116,7 @@ class EcomProductController extends Controller
             'alert_quantity' => 'required',
             'selling_price' => 'required|min:0',
             'discount' => 'required|numeric|decimal:0,2|min:0|max:100',
+            'referral_bonus_percent' => 'nullable|numeric|decimal:0,2|min:0|max:100',
             'member_discount_percent' => 'nullable|numeric|decimal:0,2|min:0|max:99.99',
             'is_featured' => 'nullable',
             'is_trending' => 'nullable',
@@ -162,6 +163,9 @@ class EcomProductController extends Controller
             $product->description = $request->description;
             $product->short_description = $request->short_description;
             $product->image = $image;
+            if ($request->has('referral_bonus_percent')) {
+                $product->referral_bonus_percent = $request->input('referral_bonus_percent') ?? 0;
+            }
             $product->member_discount_percent = ($request->input('member_discount_percent') ?? $product->member_discount_percent ?? 0);
             $product->old_selling_price = $request->selling_price; 
             if($request->discount > 0){
@@ -219,6 +223,7 @@ class EcomProductController extends Controller
             'alert_quantity' => 'required',
             'selling_price' => 'required|min:0',
             'discount' => 'required|numeric|decimal:0,2|min:0|max:100',
+            'referral_bonus_percent' => 'nullable|numeric|decimal:0,2|min:0|max:100',
             'member_discount_percent' => 'nullable|numeric|decimal:0,2|min:0|max:99.99',
             'is_featured' => 'nullable',
             'is_trending' => 'nullable',
@@ -251,6 +256,9 @@ class EcomProductController extends Controller
             $product->short_description = $request->short_description;
             $product->description = $request->description;
             $product->image = $image;
+            if ($request->has('referral_bonus_percent')) {
+                $product->referral_bonus_percent = $request->input('referral_bonus_percent') ?? 0;
+            }
             $product->member_discount_percent = ($request->input('member_discount_percent') ?? $product->member_discount_percent ?? 0);
             $product->old_selling_price = $request->selling_price;
             if($request->discount > 0){

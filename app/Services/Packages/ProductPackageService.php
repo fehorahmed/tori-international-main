@@ -5,6 +5,7 @@ namespace App\Services\Packages;
 use App\Models\Inventory\Inventory;
 use App\Models\Settings\Product;
 use App\Models\Settings\Warehouse;
+use App\Services\Membership\CashoutService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -13,6 +14,25 @@ class ProductPackageService
     public static function fail(string $message): never
     {
         throw ValidationException::withMessages(['package' => $message]);
+    }
+
+    public static function allocateComponents(array $line): array
+    {
+        $parts = $line['components'];
+        $total = CashoutService::minor($line['line_total']);
+        $weight = array_sum(array_map(fn ($part) => $part['weight'] * $part['quantity'], $parts));
+        $allocated = 0;
+
+        foreach ($parts as $index => &$part) {
+            $part['sold_quantity'] = $part['quantity'] * $line['quantity'];
+            $part['net'] = $index === array_key_last($parts)
+                ? $total - $allocated
+                : (int) floor($total * (($part['weight'] * $part['quantity']) / $weight));
+            $allocated += $part['net'];
+        }
+        unset($part);
+
+        return $parts;
     }
 
     public function replaceItems(Product $package, array $items): void

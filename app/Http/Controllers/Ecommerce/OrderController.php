@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Ecommerce;
 
 use App\Enumeration\ReservedAccountGroup;
 use App\Http\Controllers\Controller;
+use App\Services\Ecommerce\ReferralCommissionService;
+use App\Services\Membership\CashoutService;
 use App\Models\Account\AccountGroup;
 use App\Models\Account\AccountHead;
 use App\Models\Ecommerce\Cart;
@@ -460,17 +462,20 @@ private function createAccountingEntries($saleOrder, $costingTotal, $request)
         ]);
         DB::beginTransaction();
         try {
-            $order = SaleOrder::find($request->status_order);
+            $order = SaleOrder::lockForUpdate()->findOrFail($request->status_order);
 
             if($request->status == '4'){
                 if($order->status > 0){
+                    DB::rollBack();
                     return response()->json(['success' => false, 'message' => "You can't cancel this Order! Only pending orders can be cancelled."]);
                 }
             }
             if($order->status > $request->status){
+                DB::rollBack();
                 return response()->json(['success' => false, 'message' => "You can't move back to a previous status!"]);
             }
             if($order->status == $request->status){
+                DB::rollBack();
                 return response()->json(['success' => false, 'message' => "Order is already in this status!"]);
             }
 
@@ -478,6 +483,7 @@ private function createAccountingEntries($saleOrder, $costingTotal, $request)
             $order->status = $request->status;
             if($request->status == '4') $order->note = $request->note;
             $order->save();
+            ReferralCommissionService::sync($order);
 
             DB::commit();
             return response()->json(['success' => true, 'message' => 'Order status updated successfully']);
@@ -504,17 +510,17 @@ private function createAccountingEntries($saleOrder, $costingTotal, $request)
         ];
 
         if ($request->payment_type) {
-            $rules['amount'] = 'required|numeric|min:0';
+            $rules['amount'] = 'required|numeric|decimal:0,2|min:0';
             if ($request->payment_type == '2') $rules['account'] = 'required';
             if ($request->payment_type == '3') $rules['mobile_banking'] = 'required';
         }
         if ($request->payment_type_two) {
-            $rules['amount_two'] = 'required|numeric|min:0';
+            $rules['amount_two'] = 'required|numeric|decimal:0,2|min:0';
             if ($request->payment_type_two == '2') $rules['account_two'] = 'required';
             if ($request->payment_type_two == '3') $rules['mobile_banking_two'] = 'required';
         }
         if ($request->payment_type_three) {
-            $rules['amount_three'] = 'required|numeric|min:0';
+            $rules['amount_three'] = 'required|numeric|decimal:0,2|min:0';
             if ($request->payment_type_three == '2') $rules['account_three'] = 'required';
             if ($request->payment_type_three == '3') $rules['mobile_banking_three'] = 'required';
         }
@@ -525,20 +531,9 @@ private function createAccountingEntries($saleOrder, $costingTotal, $request)
             return response()->json(['success' => false, 'message' => $validator->errors()->first()]);
         }
 
-        $order = SaleOrder::find($request->order_id);
-        $totalPayment = (float)($request->amount ?? 0) + (float)($request->amount_two ?? 0) + (float)($request->amount_three ?? 0);
-
-        if ($totalPayment > $order->due) {
-            return response()->json(['success' => false, 'message' => 'Total payment amount is greater than due amount!']);
-        }
-        if ($totalPayment <= 0) {
-            return response()->json(['success' => false, 'message' => 'Payment amount must be greater than 0!']);
-        }
-
         DB::beginTransaction();
         try {
-            $payeeId = $this->getPayeeId($order);
-
+            $order = SaleOrder::lockForUpdate()->findOrFail($request->order_id);
             $payments = [];
             if ($request->payment_type && $request->amount > 0) {
                 $head = null;
@@ -562,6 +557,14 @@ private function createAccountingEntries($saleOrder, $costingTotal, $request)
                 $payments[] = ['head' => $head, 'amount' => $request->amount_three];
             }
 
+            $totalMinor = array_sum(array_map(fn ($payment) => CashoutService::minor($payment['amount']), $payments));
+            if ($totalMinor <= 0 || $totalMinor > CashoutService::minor($order->due)) {
+                DB::rollBack();
+                return response()->json(['success' => false, 'message' => 'Payment must be greater than zero and not exceed the due amount.']);
+            }
+
+            $totalPayment = (float) CashoutService::money($totalMinor);
+            $payeeId = $this->getPayeeId($order);
             foreach ($payments as $p) {
                 $pNo = generateVoucherNo(VoucherType::$COLLECTION_VOUCHER);
                 $pNoGroupSl = abs((int)filter_var($pNo, FILTER_SANITIZE_NUMBER_INT));
@@ -596,6 +599,7 @@ private function createAccountingEntries($saleOrder, $costingTotal, $request)
 
             $order->increment('paid', $totalPayment);
             $order->decrement('due', $totalPayment);
+            ReferralCommissionService::sync($order);
 
             DB::commit();
             return response()->json(['success' => true, 'message' => 'Payment received successfully.', 'redirect_url' => route('ecom_order.details', ['order' => $order->id])]);

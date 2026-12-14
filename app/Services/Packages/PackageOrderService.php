@@ -19,6 +19,7 @@ use App\Models\Settings\Product;
 use App\Models\Settings\Warehouse;
 use App\Models\Supplier;
 use App\Models\User;
+use App\Services\Ecommerce\ReferralCommissionService;
 use App\Services\Membership\CashoutService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -151,6 +152,7 @@ class PackageOrderService
             $order = SaleOrder::create(['sister_concern_id' => $branch->id, 'warehouse_id' => $warehouse->id, 'customer_id' => $customer->id, 'order_no' => ($package ? 'PKO-' : 'ESO-').Str::upper((string) Str::ulid()), 'type' => SaleType::$ECOMMERCE, 'sub_total' => CashoutService::money($gross), 'discount' => CashoutService::money($gross - $total), 'total' => CashoutService::money($total + $shipping), 'paid' => 0, 'due' => CashoutService::money($total + $shipping), 'notes' => 'Ecommerce order, pending stock confirmation', 'date' => now()->toDateString(), 'status' => 0, 'user_id' => $actor->id]);
 
             $checkout = PackageOrderCheckout::create(['sale_order_id' => $order->id, 'customer_id' => $customer->id, 'warehouse_id' => $warehouse->id, 'request_key' => $data['request_key'], 'request_hash' => $hash, 'billing' => $data['billing'], 'lines' => $lines, 'shipping_charge' => CashoutService::money($shipping), 'payment_method' => $data['payment_method']]);
+            ReferralCommissionService::snapshot($order, $lines);
             if ($data['payment_method'] === 'membership') {
                 \App\Services\Membership\OrderPaymentService::capture($checkout, $actor->id);
             }
@@ -210,15 +212,10 @@ class PackageOrderService
                 }
             }
             $cost = 0;
-            foreach ($checkout->lines as $line) {
-                $lineTotal = CashoutService::minor($line['line_total']);
-                $weight = array_sum(array_map(fn ($p) => $p['weight'] * $p['quantity'], $line['components']));
-                $allocated = 0;
-                $parts = $line['components'];
-                foreach ($parts as $index => $part) {
-                    $quantity = $part['quantity'] * $line['quantity'];
-                    $share = $index === array_key_last($parts) ? $lineTotal - $allocated : (int) floor($lineTotal * (($part['weight'] * $part['quantity']) / $weight));
-                    $allocated += $share;
+            foreach ($checkout->lines as $lineNumber => $line) {
+                foreach (ProductPackageService::allocateComponents($line) as $part) {
+                    $quantity = $part['sold_quantity'];
+                    $share = $part['net'];
                     $base = intdiv($share, $quantity);
                     $extra = $share % $quantity;
                     foreach ([[$extra, $base + 1], [$quantity - $extra, $base]] as [$count,$selling]) {
@@ -230,7 +227,7 @@ class PackageOrderService
                             if ($take < 1) {
                                 continue;
                             }
-                            SaleOrderItem::create(['sale_order_id' => $order->id, 'sister_concern_id' => $branch->id, 'product_id' => $part['product_id'], 'inventory_id' => $inventory->id, 'product_code' => $inventory->product_code, 'quantity' => $take, 'unit_price' => $inventory->unit_price, 'selling_price' => CashoutService::money($selling), 'date' => $order->date]);
+                            SaleOrderItem::create(['sale_order_id' => $order->id, 'checkout_line_no' => $lineNumber, 'sister_concern_id' => $branch->id, 'product_id' => $part['product_id'], 'inventory_id' => $inventory->id, 'product_code' => $inventory->product_code, 'quantity' => $take, 'unit_price' => $inventory->unit_price, 'selling_price' => CashoutService::money($selling), 'date' => $order->date]);
                             $cost += (int) round((float) $inventory->unit_price * 100) * $take;
                             $inventory->quantity = (float) $inventory->quantity - $take;
                             $inventory->save();
@@ -286,6 +283,7 @@ class PackageOrderService
             else \App\Services\Membership\OrderPaymentService::refund($checkout, $operator->id);
             $checkout->update(['status' => 'Cancelled']);
             $order->refresh()->update(['status' => 4, 'due' => 0]);
+            ReferralCommissionService::sync($order);
         }, 3);
     }
 

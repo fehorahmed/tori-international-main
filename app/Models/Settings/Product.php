@@ -13,6 +13,8 @@ class Product extends Model
     use HasFactory,SoftDeletes;
     protected $guarded = [];
 
+    protected $hidden = ['referral_bonus_percent'];
+
 
     protected $appends = ['package_info'];
     public function getPackageInfoAttribute(): ?array { return $this->isPackage() ? app(\App\Services\Packages\ProductPackageService::class)->details($this) : null; }

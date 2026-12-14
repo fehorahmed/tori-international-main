@@ -13,24 +13,33 @@ use App\Enumeration\ReservedAccountHead;
 use App\Models\Inventory\Inventory;
 use App\Models\Inventory\InventoryLog;
 use App\Enumeration\InventoryLogType;
+use App\Models\Ecommerce\PackageOrderCheckout;
+use App\Models\Sales\SaleOrder;
 use App\Models\Sales\SaleOrderItem;
+use App\Services\Ecommerce\ReferralCommissionService;
+use App\Services\Membership\CashoutService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class SalesReturnService
 {
     public function createAndApprove($data)
     {
-        if (!empty($data['sale_order_id']) && \App\Models\Ecommerce\PackageOrderCheckout::where('sale_order_id', $data['sale_order_id'])->exists()) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['sale_order_id' => 'Package returns require a dedicated full-package return workflow.']);
-        }
-
         DB::beginTransaction();
 
         try {
             $sisterConcernId = auth()->user()->sister_concern_id;
             $userId = auth()->id();
-            
+            $checkout = PackageOrderCheckout::where('sale_order_id', $data['sale_order_id'] ?? null)->first();
+            if ($checkout) {
+                $order = SaleOrder::lockForUpdate()->findOrFail($checkout->sale_order_id);
+                if ($order->customer_id != $data['customer_id'] || $order->sister_concern_id != $sisterConcernId
+                    || ! in_array((int) $order->status, [1, 2, 3], true)) {
+                    throw ValidationException::withMessages(['sale_order_id' => 'Select a confirmed order for this customer and branch.']);
+                }
+            }
+
             // Format the date for MySQL (from DD-MM-YYYY to YYYY-MM-DD)
             $formattedDate = Carbon::parse($data['date'])->format('Y-m-d');
 
@@ -49,11 +58,30 @@ class SalesReturnService
             $totalReplacementCost = 0;
             $returnDeduction = $data['return_deduction'] ?? 0;
 
+            $checkoutReturnRows = [];
             foreach ($data['return_items'] as $key => $item) {
                 if ($item['quantity'] > 0) {
-                    $orderItem = SaleOrderItem::where('sale_order_id', $data['sale_order_id'])
-                                              ->where('product_id', $item['product_id'])
-                                              ->first();
+                    $orderItems = SaleOrderItem::where('sale_order_id', $data['sale_order_id'])
+                        ->where('product_id', $item['product_id']);
+                    $orderItem = $checkout
+                        ? $orderItems->whereKey($item['sale_order_item_id'] ?? null)->lockForUpdate()->first()
+                        : $orderItems->first();
+                    if ($checkout) {
+                        $quantity = CashoutService::minor($item['quantity']);
+                        $remaining = $orderItem
+                            ? CashoutService::minor($orderItem->quantity) - CashoutService::minor($orderItem->return_quantity)
+                            : 0;
+                        if ($quantity <= 0 || $quantity > $remaining || $quantity / 100 != $item['quantity']
+                            || isset($checkoutReturnRows[$orderItem->id])) {
+                            throw ValidationException::withMessages(['return_items' => 'Select each invoice line once and do not exceed its returnable quantity.']);
+                        }
+                        $lineNumber = $checkout->ordinaryReturnLine($orderItem);
+                        if ($lineNumber === null) {
+                            throw ValidationException::withMessages(['return_items' => 'Package items cannot be returned individually.']);
+                        }
+                        $checkoutReturnRows[$orderItem->id] = $lineNumber;
+                        $data['return_items'][$key]['inventory_id'] = $orderItem->inventory_id;
+                    }
                     if ($orderItem) {
                         $data['return_items'][$key]['unit_price'] = $orderItem->selling_price;
                         $item['unit_price'] = $orderItem->selling_price;
@@ -103,7 +131,8 @@ class SalesReturnService
             // Returned Items (IN)
             foreach ($data['return_items'] as $item) {
                 if ($item['quantity'] > 0) {
-                    SalesReturnItem::create([
+                    $returnItem = SalesReturnItem::create([
+                        'sale_order_item_id' => $checkout ? $item['sale_order_item_id'] : null,
                         'sales_return_id' => $salesReturn->id,
                         'product_id' => $item['product_id'],
                         'inventory_id' => $item['inventory_id'] ?? null,
@@ -115,7 +144,7 @@ class SalesReturnService
                     $originalInv = null;
                     $batchNo = null;
                     if (!empty($item['inventory_id'])) {
-                        $originalInv = Inventory::find($item['inventory_id']);
+                        $originalInv = Inventory::withTrashed()->find($item['inventory_id']);
                         $batchNo = $originalInv ? $originalInv->batch_no : null;
                     }
 
@@ -149,9 +178,12 @@ class SalesReturnService
                     ]);
 
                     if ($salesReturn->sale_order_id) {
-                        $orderItem = SaleOrderItem::where('sale_order_id', $salesReturn->sale_order_id)
-                                                  ->where('product_id', $item['product_id'])
-                                                  ->first();
+                        $orderItems = SaleOrderItem::where('sale_order_id', $salesReturn->sale_order_id)
+                            ->where('product_id', $item['product_id']);
+                        $orderItem = $checkout ? $orderItems->findOrFail($returnItem->sale_order_item_id) : $orderItems->first();
+                        if ($checkout) {
+                            ReferralCommissionService::adjustReturn($salesReturn->sale_order_id, $checkoutReturnRows[$orderItem->id], $returnItem);
+                        }
                         if ($orderItem) {
                             $orderItem->increment('return_quantity', $item['quantity']);
                         }
@@ -392,7 +424,12 @@ class SalesReturnService
     {
         DB::beginTransaction();
         try {
-            $salesReturn = SalesReturn::with('items')->findOrFail($id);
+            $salesReturn = SalesReturn::with('items')->lockForUpdate()->findOrFail($id);
+            $checkout = null;
+            if ($salesReturn->sale_order_id && $salesReturn->items->contains(fn ($item) => $item->sale_order_item_id !== null)) {
+                $order = SaleOrder::lockForUpdate()->findOrFail($salesReturn->sale_order_id);
+                $checkout = $order->packageCheckout;
+            }
 
             // 1. Reverse Inventory
             foreach ($salesReturn->items as $item) {
@@ -400,7 +437,7 @@ class SalesReturnService
                     // It was Return IN, so we must decrement it from the return warehouse
                     $batchNo = null;
                     if ($item->inventory_id) {
-                        $originalInv = Inventory::find($item->inventory_id);
+                        $originalInv = Inventory::withTrashed()->find($item->inventory_id);
                         $batchNo = $originalInv ? $originalInv->batch_no : null;
                     }
 
@@ -416,9 +453,15 @@ class SalesReturnService
 
                     // Reverse SaleOrderItem return_quantity
                     if ($salesReturn->sale_order_id) {
-                        $orderItem = SaleOrderItem::where('sale_order_id', $salesReturn->sale_order_id)
-                                                  ->where('product_id', $item->product_id)
-                                                  ->first();
+                        $orderItems = SaleOrderItem::where('sale_order_id', $salesReturn->sale_order_id)
+                            ->where('product_id', $item->product_id);
+                        $orderItem = $item->sale_order_item_id
+                            ? $orderItems->lockForUpdate()->findOrFail($item->sale_order_item_id)
+                            : $orderItems->first();
+                        $lineNumber = $checkout && $orderItem ? $checkout->ordinaryReturnLine($orderItem) : null;
+                        if ($lineNumber !== null) {
+                            ReferralCommissionService::adjustReturn($salesReturn->sale_order_id, $lineNumber, $item, undo: true);
+                        }
                         if ($orderItem && $orderItem->return_quantity >= $item->quantity) {
                             $orderItem->decrement('return_quantity', $item->quantity);
                         }

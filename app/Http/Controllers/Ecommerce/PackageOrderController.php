@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Ecommerce;
 
 use App\Http\Controllers\Controller;
+use App\Services\Ecommerce\ReferralCommissionService;
 use App\Models\Ecommerce\PackageOrderCheckout;
 use App\Models\Sales\SaleOrder;
 use App\Services\Packages\PackageOrderService;
@@ -62,6 +63,7 @@ class PackageOrderController extends Controller
             abort_unless($order->sister_concern_id == auth()->user()->activeConcernId(), 403);
             abort_unless($checkout->status === 'Confirmed' && $request->integer('status') > $order->status, 422);
             $order->update(['status' => $request->integer('status')]);
+            ReferralCommissionService::sync($order);
         });
 
         return back()->with('success', 'Order status updated.');

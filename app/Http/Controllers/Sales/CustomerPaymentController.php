@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Sales;
 use App\Enumeration\TransactionType;
 use App\Enumeration\VoucherType;
 use App\Http\Controllers\Controller;
+use App\Services\Ecommerce\ReferralCommissionService;
 use App\Models\Account\Transaction;
 use App\Models\Account\Voucher;
 use Carbon\Carbon;
@@ -371,10 +372,11 @@ class CustomerPaymentController extends Controller
 
                 // Update Order Paid Amount
                 if ($allocation['type'] === 'order') {
-                    $order = SaleOrder::find($allocation['id']);
+                    $order = SaleOrder::lockForUpdate()->find($allocation['id']);
                     if($order) {
                         $order->increment('paid', $allocation['amount']);
                         $order->decrement('due', $allocation['amount']);
+                        ReferralCommissionService::sync($order);
                     }
                 }
             }

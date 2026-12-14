@@ -172,6 +172,14 @@
                             </div>
                         </div>
                         <div class="form-group row">
+                            <label for="referral_bonus_percent" class="col-sm-2 col-form-label">Referral Bonus (%)</label>
+                            <div class="col-sm-10 form-group">
+                                <input type="number" id="referral_bonus_percent" name="referral_bonus_percent" class="form-control"
+                                       min="0" max="100" step="0.01" value="{{ old('referral_bonus_percent', 0) }}">
+                                @error('referral_bonus_percent')<span class="help-block">{{ $message }}</span>@enderror
+                            </div>
+                        </div>
+                        <div class="form-group row">
                             <label class="col-sm-2 col-form-label">Youtube Video Link</label>
                             <div class="col-sm-10 form-group {{ $errors->has('youtube_video_link') ? 'has-error' :'' }}">
                                 <input type="text" class="form-control" placeholder="Enter Youtube Video Link"

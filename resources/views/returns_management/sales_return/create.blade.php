@@ -289,6 +289,7 @@
             <td>
                 <input type="hidden" class="template-return-product-id">
                 <input type="hidden" class="template-return-inventory-id">
+                <input type="hidden" class="template-return-sale-item-id">
                 <span class="template-return-product-name"></span>
             </td>
             <td class="text-center template-invoiced-qty"></td>
@@ -449,6 +450,7 @@
 
                                     row.find('.template-return-product-id').attr('name', 'return_items[' + index + '][product_id]').val(item.product_id);
                                     row.find('.template-return-inventory-id').attr('name', 'return_items[' + index + '][inventory_id]').val(item.inventory_id);
+                                    row.find('.template-return-sale-item-id').attr('name', 'return_items[' + index + '][sale_order_item_id]').val(item.id);
                                     row.find('.template-return-product-name').text(item.product ? item.product.name : 'Unknown Product');
                                     row.find('.template-invoiced-qty').text(invoicedQty);
                                     row.find('.template-returned-qty').text(alreadyReturnedQty);
@@ -468,8 +470,8 @@
                                 let oldReturnItems = @json(old('return_items', []));
                                 if (oldReturnItems && oldReturnItems.length > 0) {
                                     $('#return_items_table tbody tr').each(function(index, tr) {
-                                        let pId = $(tr).find('.template-return-product-id').val();
-                                        let match = oldReturnItems.find(item => item.product_id == pId);
+                                        let saleItemId = $(tr).find('.template-return-sale-item-id').val();
+                                        let match = oldReturnItems.find(item => item.sale_order_item_id == saleItemId);
                                         if (match && match.quantity) {
                                             $(tr).find('.return_qty').val(match.quantity);
                                         }
