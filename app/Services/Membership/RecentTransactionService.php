@@ -2,6 +2,7 @@
 
 namespace App\Services\Membership;
 
+use App\Enumeration\PaymentPurpose;
 use App\Models\Account\Voucher;
 use App\Models\MembershipAgentTransaction;
 use App\Models\MembershipCashout;
@@ -19,7 +20,7 @@ class RecentTransactionService
         $ids = $logs->pluck('voucher_id')->filter()->unique();
         $registrationFees = DB::table('membership_registration_fees')->where('customer_id', $customer->id)
             ->whereNotNull('paid_at')->get()->keyBy('voucher_id');
-        $redemptions = Voucher::whereIn('id', $ids)->whereIn('payment_purpose', [ReferralRewardService::REDEMPTION, MilestoneBonusService::PURPOSE])->get()->keyBy('id');
+        $redemptions = Voucher::whereIn('id', $ids)->whereIn('payment_purpose', [ReferralRewardService::REDEMPTION, MilestoneBonusService::PURPOSE, PaymentPurpose::$PURCHASE_REFERRAL_PAYOUT])->get()->keyBy('id');
         $orderVouchers = Voucher::whereIn('id', $ids)->whereIn('payment_purpose', [OrderPaymentService::PAYMENT, OrderPaymentService::REFUND])->get()->keyBy('id');
         $transfers = MembershipTransfer::with(['sender', 'recipient'])->where(fn ($q) => $q->where('sender_id', $customer->id)->orWhere('recipient_id', $customer->id))->where(function ($q) use ($ids) {
             $q->whereIn('voucher_id', $ids)->orWhereIn('recipient_voucher_id', $ids)->orWhereIn('fee_voucher_id', $ids);
@@ -69,6 +70,10 @@ class RecentTransactionService
                 $bn = $redemption->payment_purpose == MilestoneBonusService::PURPOSE ? 'রেফারেল মাইলস্টোন বোনাস' : 'রেফারেল পয়েন্ট রিডিম';
                 $category = 'Referral bonus';
                 $categoryBn = 'রেফারেল বোনাস';
+                if ($redemption->payment_purpose == PaymentPurpose::$PURCHASE_REFERRAL_PAYOUT) {
+                    $en = $category = 'Purchase Referral Bonus';
+                    $bn = $categoryBn = 'কেনাকাটার রেফারেল বোনাস';
+                }
                 $reference = $redemption->voucher_no;
                 $at = $log->created_at;
             } elseif ($orderPayment = $orderVouchers[$log->voucher_id] ?? null) {

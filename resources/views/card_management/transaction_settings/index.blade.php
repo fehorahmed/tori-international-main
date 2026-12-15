@@ -81,6 +81,34 @@
             <button class="btn btn-primary">Save Referral settings</button>
         </form></div>
     </div>
+    <div class="card" id="purchase-referral">
+        <div class="card-header"><h4 class="card-title">Purchase Referral Bonus</h4></div>
+        <div class="card-body">
+            <form method="POST" action="{{ route('card-management.transaction-settings.update', 'purchase_referral') }}">
+                @csrf
+                <input type="hidden" name="_group" value="purchase_referral">
+                @php($purchaseValue = fn ($key) => old('_group') === 'purchase_referral' ? old($key, $purchaseReferral->{$key}) : $purchaseReferral->{$key})
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label for="purchase-referral-hold-days">Savings payout waiting period (days)</label>
+                        <input id="purchase-referral-hold-days" name="hold_days" class="form-control" type="number" min="1" max="365" step="1" required value="{{ $purchaseValue('hold_days') }}">
+                        <small class="form-text text-muted">Counted from order completion and full payment settlement. Changes apply to unpaid bonuses.</small>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label for="purchase-referral-expense">Purchase bonus expense ledger</label>
+                        <select id="purchase-referral-expense" name="expense_head_id" class="form-control">
+                            <option value="">Use the existing referral expense ledger</option>
+                            @foreach($referralHeads->filter(fn ($head) => $head->nature === 'Debit' && $head->accountGroup?->top_reserved_id == 5) as $head)
+                                <option value="{{ $head->id }}" @selected($purchaseValue('expense_head_id') == $head->id)>{{ $head->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary">Save Purchase Bonus Settings</button>
+            </form>
+        </div>
+    </div>
+
     <div class="card" id="referral-milestones">
         <div class="card-header"><h4 class="card-title">Referral Milestone Bonus @include('card_management.transaction_settings.section_help', ['helpTitle' => 'Referral Milestone Bonus', 'helpText' => $sectionDetails['referral_milestones']])</h4></div>
         <div class="card-body"><form method="POST" action="{{ route('card-management.transaction-settings.update', 'referral_milestones') }}">

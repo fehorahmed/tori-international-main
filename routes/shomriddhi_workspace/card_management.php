@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('card-management')->name('card-management.')->group(function () {
     Route::prefix('transaction-settings')->name('transaction-settings.')->controller(TransactionSettingController::class)->group(function () {
         Route::get('/', 'index')->name('index');
-        Route::post('{group}', 'update')->whereIn('group', ['cashout', 'transfer', 'membership', 'membership_discount', 'referral', 'referral_milestones', 'transaction_window', 'agent_cashin', 'agent_cashout'])->name('update');
+        Route::post('{group}', 'update')->whereIn('group', TransactionSettingController::GROUPS)->name('update');
     });
 
     Route::get('agents', [AgentController::class, 'index'])->name('agents.index');

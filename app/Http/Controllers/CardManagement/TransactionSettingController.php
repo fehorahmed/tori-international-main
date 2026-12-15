@@ -12,10 +12,16 @@ use Illuminate\Validation\ValidationException;
 
 class TransactionSettingController extends Controller
 {
+    public const GROUPS = [
+        'cashout', 'transfer', 'membership', 'membership_discount', 'purchase_referral',
+        'referral', 'referral_milestones', 'transaction_window', 'agent_cashin', 'agent_cashout',
+    ];
+
     public function index()
     {
         abort_unless(auth()->user()->role === 'Admin', 403);
         $milestones = membership_transaction_settings('referral_milestones');
+        $purchaseReferral = membership_transaction_settings('purchase_referral');
         $referral = membership_transaction_settings('referral');
         $referralHeads = AccountHead::with('accountGroup')->whereNull('supplier_id')->whereNull('employee_id')->whereNull('sister_concern_id')->where('status', 1)->where(fn ($q) => $q->whereNull('payment_mode')->orWhere('payment_mode', 0))->get();
         $cashout = membership_transaction_settings('cashout');
@@ -25,13 +31,13 @@ class TransactionSettingController extends Controller
         $incomeHeads = AccountHead::with('accountGroup')->where('nature', 'Credit')->whereNull('sister_concern_id')
             ->where('status', 1)->get()->filter(fn ($head) => $head->accountGroup?->top_reserved_id == 4);
 
-        return view('card_management.transaction_settings.index', compact('cashout', 'transfer', 'membership', 'membershipDiscount', 'incomeHeads', 'referral', 'referralHeads', 'milestones'));
+        return view('card_management.transaction_settings.index', compact('cashout', 'transfer', 'membership', 'membershipDiscount', 'incomeHeads', 'referral', 'referralHeads', 'milestones', 'purchaseReferral'));
     }
 
     public function update(Request $request, string $group)
     {
         abort_unless(auth()->user()->role === 'Admin', 403);
-        abort_unless(in_array($group, ['cashout', 'transfer', 'membership', 'membership_discount', 'referral', 'referral_milestones', 'transaction_window', 'agent_cashin', 'agent_cashout'], true), 404);
+        abort_unless(in_array($group, self::GROUPS, true), 404);
         if ($group === 'transaction_window') {
             $data = $request->validate(['enabled' => 'sometimes|boolean',
                 'start_time' => 'required|date_format:H:i', 'end_time' => 'required|date_format:H:i|different:start_time']);
@@ -39,6 +45,16 @@ class TransactionSettingController extends Controller
             MembershipTransactionSetting::writeGroup($group, $data);
 
             return back()->with('success', 'Daily transaction closing hours saved.');
+        }
+        if ($group === 'purchase_referral') {
+            $data = $request->validate(['hold_days' => 'required|integer|min:1|max:365', 'expense_head_id' => 'nullable|integer']);
+            if (! empty($data['expense_head_id'])) {
+                ReferralRewardService::ledger($data['expense_head_id'], 'Debit', 5);
+            }
+            $data['posting_user_id'] = auth()->id();
+            MembershipTransactionSetting::writeGroup($group, $data);
+
+            return redirect()->to(route('card-management.transaction-settings.index').'#purchase-referral')->with('success', 'Purchase referral bonus settings saved.');
         }
         if ($group === 'referral_milestones') {
             $data = $request->validate([

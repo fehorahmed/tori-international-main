@@ -52,11 +52,14 @@ class PaymentPurpose
     public static $MEMBERSHIP_POINT_ORDER_PAYMENT = 38;
     public static $MEMBERSHIP_POINT_ORDER_REFUND = 39;
 
+    public static $PURCHASE_REFERRAL_PAYOUT = 40;
+
     public static function names()
     {
         return [
             self::$MEMBERSHIP_POINT_ORDER_PAYMENT => 'Ecommerce Points Payment',
             self::$MEMBERSHIP_POINT_ORDER_REFUND => 'Ecommerce Points Refund',
+            self::$PURCHASE_REFERRAL_PAYOUT => 'Purchase Referral Bonus Payout',
             self::$REFERRAL_COMMISSION => 'Agent Referral Commission',
             self::$REFERRAL_REDEMPTION => 'Referral Points Redemption',
             self::$REFERRAL_MILESTONE_BONUS => 'Referral Milestone Bonus',

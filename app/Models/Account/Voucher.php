@@ -89,7 +89,7 @@ class Voucher extends Model
 
     public function isReferralReward(): bool
     {
-        return in_array((int) $this->payment_purpose, [34, 35, 36, 37], true);
+        return in_array((int) $this->payment_purpose, [34, 35, 36, 37, \App\Enumeration\PaymentPurpose::$PURCHASE_REFERRAL_PAYOUT], true);
     }
 
     public function isPackageSale(): bool

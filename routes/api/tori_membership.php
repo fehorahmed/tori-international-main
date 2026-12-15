@@ -72,6 +72,8 @@ Route::prefix('v1')->group(function () {
         });
 
         Route::post('referrals/milestones/collect', [ReferralController::class, 'collectMilestones'])->middleware('throttle:6,1');
+        Route::get('referrals/purchases', [ReferralController::class, 'purchaseStatement']);
+        Route::post('referrals/purchases/payout', [ReferralController::class, 'purchasePayout'])->middleware('throttle:6,1');
         Route::get('referrals/history', [ReferralController::class, 'history']);
         Route::get('referrals', [ReferralController::class, 'index']);
         Route::post('referrals/redeem', [ReferralController::class, 'redeem'])->middleware('throttle:6,1');

@@ -17,6 +17,8 @@ class MembershipTransactionSetting extends Model
         return [
             'membership.registration_fee' => '0.00', 'membership.account_hold_amount' => '0.00',
             'membership.income_head_id' => null,
+            'purchase_referral.hold_days' => 7, 'purchase_referral.expense_head_id' => null,
+            'purchase_referral.posting_user_id' => null,
             'referral_milestones.enabled' => true, 'referral_milestones.tiers' => [
                 ['id' => 'bc276331-ae45-43e8-8230-000000000001', 'threshold' => 100, 'percentage' => '25.00', 'enabled' => true],
                 ['id' => 'bc276331-ae45-43e8-8230-000000000002', 'threshold' => 200, 'percentage' => '50.00', 'enabled' => true],
@@ -77,7 +79,7 @@ class MembershipTransactionSetting extends Model
                     $value = (bool) $value;
                 } elseif (in_array($field, ['minimum_amount', 'maximum_amount', 'minimum_balance', 'charge_rate', 'registration_fee', 'account_hold_amount', 'point_value', 'agent_bonus', 'commission_rate'], true)) {
                     $value = number_format((float) $value, 2, '.', '');
-                } elseif (in_array($field, ['hold_minutes', 'income_head_id', 'posting_user_id', 'expense_head_id', 'payable_head_id', 'member_points'], true)) {
+                } elseif (in_array($field, ['hold_minutes', 'hold_days', 'income_head_id', 'posting_user_id', 'expense_head_id', 'payable_head_id', 'member_points'], true)) {
                     $value = $value === null || $value === '' ? null : (int) $value;
                 }
                 static::updateOrCreate(['key' => $key], ['value' => $value]);
