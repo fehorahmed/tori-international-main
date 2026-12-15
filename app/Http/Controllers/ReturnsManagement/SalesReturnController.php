@@ -140,6 +140,7 @@ class SalesReturnController extends Controller
     {
         $invoices = SaleOrder::where('customer_id', $request->customer_id)
             ->where('status', '>', 0)
+            ->where(fn ($query) => $query->has('saleOrderItems')->orDoesntHave('serviceItems'))
             ->orderBy('id', 'desc')
             ->get();
         return response()->json($invoices);

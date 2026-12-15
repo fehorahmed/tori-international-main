@@ -7,6 +7,7 @@ use App\Http\Controllers\CommonController;
 use App\Http\Controllers\Sales\ReportController;
 use App\Http\Controllers\Sales\DashboardController;
 use App\Http\Controllers\Sales\SalesController;
+use App\Http\Controllers\Sales\ServiceCatalogController;
 use App\Http\Controllers\Sales\PreOrderController;
 
 use App\Http\Controllers\Sales\SalesReturnController;
@@ -46,6 +47,10 @@ Route::prefix('tasks/{role}')->group(function () {
  
 // Main Sales
 Route::middleware('permission:sales')->group(function () {
+    Route::resource('service-catalog', ServiceCatalogController::class)
+        ->only(['index', 'store', 'update'])
+        ->middlewareFor('store', 'permission:sales_create')
+        ->middlewareFor('update', 'permission:sales_edit');
     Route::get('sales-dashboard', [DashboardController::class, 'index'])->name('sales.dashboard');
     Route::get('pos/{saleOrder?}', [SalesController::class, 'pos'])->name('pos')->middleware('permission:sales_create|sales_edit');
     Route::get('sales-datatable', [SalesController::class, 'dataTable'])->name('sales.datatable');

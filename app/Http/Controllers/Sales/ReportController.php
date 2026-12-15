@@ -236,7 +236,7 @@ class ReportController extends Controller
     public function invoiceProfitLossReport(Request $request)
     {
         $orders = [];
-        $query = SaleOrder::with(['customer', 'saleOrderItems']); 
+        $query = SaleOrder::with(['customer', 'saleOrderItems', 'serviceItems']);
         
         if ($request->has('search')) {
             $query->whereReportBranch('sister_concern_id');
@@ -254,8 +254,9 @@ class ReportController extends Controller
                      return $item->unit_price * $item->quantity; // unit_price holds the purchase cost
                 });
                 
+                $order->service_revenue = $order->serviceItems->sum('line_total');
                 $order->total_cost = $totalCost;
-                $order->profit = $totalSalesValue - $totalCost;
+                $order->profit = $order->serviceItems->isEmpty() ? $totalSalesValue - $totalCost : null;
                 return $order;
             });
 

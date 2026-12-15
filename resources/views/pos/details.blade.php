@@ -111,10 +111,21 @@
                                     $totalSalesPrice += $item->quantity * $item->selling_price;
                                 @endphp
                             @endforeach
+                            @foreach($sale->serviceItems as $service)
+                                <tr>
+                                    <td class="text-center">{{ $sale->saleOrderItems->count() + $loop->iteration }}</td>
+                                    <td>{{ $service->service_name }}</td>
+                                    <td class="text-center" colspan="2">Service</td>
+                                    <td class="text-center">{{ $service->quantity }}</td>
+                                    <td class="text-right">{{ number_format($service->unit_sale_price, 2) }}</td>
+                                    <td class="text-center">—</td>
+                                    <td class="text-right">{{ number_format($service->line_total, 2) }}</td>
+                                </tr>
+                            @endforeach
                                 <tr>
                                     <th class="text-right" colspan="4">Sub Total</th>
-                                    <th class="text-center">{{ number_format($sale->saleOrderItems->sum('quantity')) }}</th>
-                                    <th class="text-right" colspan="3">{{ number_format($totalSalesPrice,2) }}</th>
+                                    <th class="text-center">{{ $sale->saleOrderItems->sum('quantity') + $sale->serviceItems->sum('quantity') }}</th>
+                                    <th class="text-right" colspan="3">{{ number_format($totalSalesPrice + $sale->serviceItems->sum('line_total'), 2) }}</th>
                                 </tr>
                                 <tr>
                                     <th class="text-right" colspan="6">

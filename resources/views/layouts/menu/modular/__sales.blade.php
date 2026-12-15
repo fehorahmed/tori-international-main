@@ -61,6 +61,15 @@
         </li>
     @endif
 
+    @can('sales')
+        <li class="nav-item">
+            <a href="{{ route('service-catalog.index') }}" class="nav-link {{ request()->routeIs('service-catalog.*') ? 'active' : '' }}">
+                <i class="fas fa-list nav-icon"></i>
+                <p>Service List</p>
+            </a>
+        </li>
+    @endcan
+
     <!-- Category 2: Corporate Sales -->
     <li class="nav-header text-uppercase font-weight-bold text-muted"
         style="font-size: 0.7rem; padding-left: 10px; margin-top: 15px;">

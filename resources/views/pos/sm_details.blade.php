@@ -78,7 +78,7 @@
     </div>
     <div class="row">
         <div class="col-12" style="overflow: hidden !important;">
-            @if(count($sale->saleOrderItems) > 0)
+            @if($sale->saleOrderItems->isNotEmpty() || $sale->serviceItems->isNotEmpty())
                 <table class="table table-bordered"  style="width: 100% !important;border-collapse: collapse;">
                     <tr>
                         <th width="2%">#</th>
@@ -109,12 +109,22 @@
                             $totalSalesPrice += $saleOrderItem->quantity * $saleOrderItem->selling_price;
                         @endphp
                     @endforeach
+                    @foreach($sale->serviceItems as $service)
+                        <tr>
+                            <td>{{ $sale->saleOrderItems->count() + $loop->iteration }}</td>
+                            <td>{{ $service->service_name }}</td>
+                            <td>Service</td>
+                            <td>{{ $service->quantity }}</td>
+                            <td style="text-align: right">{{ number_format($service->unit_sale_price, 2) }}</td>
+                            <td style="text-align: right">{{ number_format($service->line_total, 2) }}</td>
+                        </tr>
+                    @endforeach
                     <tr>
                         <th colspan="3" style="text-align: right !important;">Sub Total</th>
                         <th colspan="" style="text-align: center !important;" class="text-center">
-                            {{ ($sale->saleOrderItems->sum('quantity')) }}
+                            {{ $sale->saleOrderItems->sum('quantity') + $sale->serviceItems->sum('quantity') }}
                         </th>
-                        <th colspan="2" style="text-align: right !important;">{{ number_format($totalSalesPrice,2) }}</th>
+                        <th colspan="2" style="text-align: right !important;">{{ number_format($totalSalesPrice + $sale->serviceItems->sum('line_total'), 2) }}</th>
                     </tr>
                     @if ($sale->is_return == 0)
                         @if($sale->discount > 0)

@@ -1,7 +1,7 @@
 <?php
 $subMenu = [
     'customer.index','customer.create','customer.edit','customer.show','sales.create',
-    'pos','sales.index','sales.edit','sales.details','customer.advance',
+    'pos','service-catalog.index','sales.index','sales.edit','sales.details','customer.advance',
     'advance-sales.index','advance-sales.create','advance-sales.show','advance-sales.edit', 'advance-sales.delivery',
     'emi-sales.index','emi-sales.create','emi-sales.show','emi-sales.edit',
 
@@ -100,6 +100,12 @@ $subMenu = [
 
             @include('layouts.menu.__corporate_management')
             @include('layouts.menu.__dealer_management')
+            <li class="nav-item">
+                <a href="{{ route('service-catalog.index') }}" class="nav-link {{ request()->routeIs('service-catalog.*') ? 'active' : '' }}">
+                    <i class="fas fa-list nav-icon"></i>
+                    <p>Service List</p>
+                </a>
+            </li>
             @include('layouts.menu.__service')
         </ul>
     </li>

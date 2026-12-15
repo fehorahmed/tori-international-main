@@ -65,6 +65,7 @@
                                     @method('PUT')
                                 @endif
                                 <input type="hidden" name="is_pos" value="1">
+                                @include('sales.service_catalog._sale_lines', ['invoice' => $saleOrder])
                                 <table class="table table-bordered">
                                     <thead>
                                     <tr>
@@ -93,9 +94,7 @@
                                                     <input type="hidden" value="{{ $saleOrderItem->product->name ?? '' }}" name="product_name[]" class="product_name">
                                                     <input type="hidden" value="{{ $saleOrderItem->product_code }}" name="product_code[]" class="product_code">
                                                     <input type="hidden" value="{{ $saleOrderItem->product->unit->name ?? '' }}" name="product_unit[]" class="product_unit">
-                                                    <input type="hidden" value="{{ $saleOrderItem->quantity }}" name="product_quantity[]" class="product_quantity">
-                                                    <input type="hidden" value="{{ $saleOrderItem->selling_price }}" name="product_unit_price[]" class="product_unit_price">
-                                                    <input type="hidden" value="{{ $saleOrderItem->quantity }}" name="prev_product_quantity[]" class="prev_product_quantity">
+                                                            <input type="hidden" value="{{ $saleOrderItem->quantity }}" name="prev_product_quantity[]" class="prev_product_quantity">
                                                     <span class="product_code_text">{{ $saleOrderItem->product_code }}</span>
                                                 </td>
                                                 <td class="text-center product_unit_text">{{ $saleOrderItem->product->unit->name ?? '' }}</td>
@@ -113,7 +112,7 @@
                                                 {{-- <td class="text-center product_quantity_text">{{ $saleOrderItem->quantity }}</td>
                                                 <td class="text-right product_unit_price_text">{{ $saleOrderItem->selling_unit_price }}</td> --}}
                                                 <td class="text-right total-sale-cost"></td>
-                                                <td class="text-center"><button class="btn btn-danger bg-gradient-danger btn-sm btn-remove"><i class="fa fa-trash"></i></button></td>
+                                                <td class="text-center"><button type="button" class="btn btn-danger bg-gradient-danger btn-sm btn-remove"><i class="fa fa-trash"></i></button></td>
                                             </tr>
                                         @endforeach
                                     </tbody>
@@ -142,8 +141,8 @@
                 <div class="card-body">
                     <div class="customer-card-body"  style="padding-right: 6px;scrollbar-width: thin;overflow-y: auto;">
                         <div class="form-group {{ $errors->has('warehouse') ? 'has-error' :'' }}">
-                            <label for="warehouse">Warehouse <span class="text-danger">*</span></label>
-                            @if ($saleOrder->id)
+                            <label for="warehouse">Warehouse <small>(products only)</small></label>
+                            @if ($saleOrder->warehouse_id)
                                 <input type="text" class="form-control" value="{{ $saleOrder->warehouse->name??'' }}" readonly/>   
                                 <input type="hidden" class="form-control" id="warehouse" name="warehouse" value="{{ $saleOrder->warehouse_id }}"/>   
                             @else
@@ -198,6 +197,7 @@
                 <div class="modal-body">
                     <form>
                         <span class="text-danger error-message" id="customer-error"></span>
+                        <input type="hidden" id="pos-advance" value="0">
                         <div class="form-group">
                             <label for="date" class="text-dark">Date <span class="text-danger">*</span></label>
                             @if ($saleOrder->id)
@@ -208,12 +208,29 @@
                             
                             <span class="text-danger error-message" id="date-error"></span>
                         </div>
+                        <div class="form-row">
+                            <div class="form-group col">
+                                <label for="memo_no">Memo No.</label>
+                                <input type="text" class="form-control" id="memo_no" value="{{ $saleOrder->memo_no }}" required>
+                                <span class="text-danger error-message" id="memo_no-error"></span>
+                            </div>
+                            <div class="form-group col">
+                                <label for="sr">SR</label>
+                                <select class="form-control" id="sr">
+                                    <option value="">Select SR</option>
+                                    @foreach($srs as $sr)
+                                        <option value="{{ $sr->id }}" @selected(($saleOrder->sr_id ?? auth()->user()->employee_id) == $sr->id)>{{ $sr->name }}</option>
+                                    @endforeach
+                                </select>
+                                <span class="text-danger error-message" id="sr-error"></span>
+                            </div>
+                        </div>
                         <div class="form-group">
                             <label for="payment_method" class="text-dark">Payment Method</label>
                             <select class="form-control select2" name="payment_method" id="payment_method">
                                 <option value="">Select Payment Method</option>
                                 @foreach($paymentModes as $paymentMode)
-                                    <option value="{{ $paymentMode->id }}">{{ $paymentMode->name }}</option>
+                                    <option value="{{ $paymentMode->id }}" @selected($saleOrder->instantCollection?->payment_account_head_id == $paymentMode->id)>{{ $paymentMode->name }}</option>
                                 @endforeach
                             </select>
                             <span class="text-danger error-message" id="payment_method-error"></span>
@@ -229,7 +246,7 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="discount_amount" class="text-dark">Discount</label>
-                                    <input type="number" step="any" class="form-control" id="discount_amount">
+                                    <input type="number" step="any" class="form-control" id="discount_amount" value="{{ $saleOrder->discount }}">
                                     <span class="text-danger error-message" id="discount_amount-error"></span>
                                 </div>
                             </div>
@@ -238,7 +255,7 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="paid_amount" class="text-dark">Paid</label>
-                                    <input type="number" step="any" class="form-control" id="paid_amount">
+                                    <input type="number" step="any" class="form-control" id="paid_amount" value="{{ $saleOrder->exists ? $saleOrder->paid - $saleOrder->advance_adjust : null }}">
                                     <span class="text-danger error-message" id="paid_amount-error"></span>
                                 </div>
                             </div>
@@ -326,11 +343,12 @@
                 </div>
             </td>
             <td class="text-right total-sale-cost"></td>
-            <td class="text-center"><button class="btn btn-danger bg-gradient-danger btn-sm btn-remove"><i class="fa fa-trash"></i></button></td>
+            <td class="text-center"><button type="button" class="btn btn-danger bg-gradient-danger btn-sm btn-remove"><i class="fa fa-trash"></i></button></td>
         </tr>
     </template>
 @endsection
 @section('script')
+    @include('sales.service_catalog._sale_script')
     <script>
         var isProcessing = false;
         var productCodes = [];
@@ -440,36 +458,41 @@
                         // If the form submission encounters an error
                         // Display validation errors
                         if (xhr.status === 422) {
-                            ajaxWarningMessage('Please fill up validate required fields.');
                             let errors = xhr.responseJSON.errors;
-                            // Clear previous error messages
-                            $('.error-message').text('');
-
-                            // Update error messages for each field
+                            ajaxWarningMessage(Object.values(errors)[0][0]);
                             $.each(errors, function (field, errorMessage) {
-                                $('#' + field + '-error').text(errorMessage[0]);
+                                $(document.getElementById(field + '-error')).text(errorMessage[0]);
                             });
                         }
                     }
                 })
             })
             $("#btn-checkout").click(function (){
+                if (!document.getElementById('form-sales').reportValidity()) {
+                    return;
+                }
                 preloaderToggle(true);
                 $("#paymentModal").modal('show');
                 preloaderToggle(false);
             })
             $("#submit-payment").click(function (){
+                if (!document.getElementById('form-sales').checkValidity()) {
+                    ajaxWarningMessage('Complete the product and service lines before saving.');
+                    return;
+                }
                 $('.error-message').text('');
                 preloaderToggle(true);
                 var formData = new FormData($('#form-sales')[0]);
                 // Append additional data
                 formData.append('date', $("#date").val());
-                formData.append('warehouse', $("#warehouse").val());
+                formData.append('warehouse', $("#warehouse").val() || '');
+                formData.append('memo_no', $("#memo_no").val());
+                formData.append('sr', $("#sr").val() || '');
                 formData.append('customer', $("#customer").val());
                 formData.append('payment_method', $("#payment_method").val());
                 formData.append('sub_total', $("#sub_total").val());
                 formData.append('total_amount', $("#total_amount").val());
-                formData.append('vat_amount', $("#vat_amount").val());
+                formData.append('advance_amount', $('#pos-advance').val());
                 formData.append('discount_amount', $("#discount_amount").val());
                 formData.append('paid_amount', $("#paid_amount").val());
                 formData.append('due_amount', $("#due_amount").val());
@@ -509,17 +532,24 @@
             })
 
 
-            $('body').on('keyup', '#paid_amount,#discount_amount', function() {
+            $('#customer').on('change', calculatePaid);
+            $('body').on('input', '#paid_amount,#discount_amount', function() {
                 calculatePaid();
             });
-            $('body').on('keyup', '.product_quantity,product_unit_price', function () {
+            $('body').on('keyup', '.product_quantity,.product_unit_price', function () {
                 calculate();
             });
-            $('body').on('change', '.product_quantity,product_unit_price', function () {
+            $('body').on('change', '.product_quantity,.product_unit_price', function () {
                 calculate();
             });
         });
         function appendProduct(productCode, productBatch){
+            const warehouse = $('#warehouse').val();
+            if (!warehouse) {
+                ajaxWarningMessage('Select a warehouse before adding products.');
+                isProcessing = false;
+                return;
+            }
             if (productCode == ''){
                 ajaxWarningMessage('Please, Enter Barcode !');
                 isProcessing = false;
@@ -556,7 +586,7 @@
                 $.ajax({
                     method: "GET",
                     url: "{{ route('pos_product_search') }}",
-                    data: {productCode: productCode, productBatch: productBatch}
+                    data: {productCode, productBatch, warehouse}
                 }).done(function( response ) {
                     if (response.status) {
                         let addMoreSound = document.getElementById("add_more_sound");
@@ -620,18 +650,14 @@
                 total_price += (product_qty * product_unit_price);
             });
 
+            const services = saleServiceRows();
+            total_price += services.reduce((total, service) => total + service.total, 0);
             $('#total-quantity').text(total_quantity);
-            $('#total-price').text(total_price);
-            $('#total-checkout-price').text(total_price);
-            $('#sub_total').val(total_price);
-            $('#total_amount').val(total_price);
-            // let paid_amount = $('#paid_amount').val(total_price);
-            $('#due_amount').val(total_price);
-            if (total_price > 0){
-                $('#btn-checkout').attr('disabled',false);
-            }else{
-                $('#btn-checkout').attr('disabled',true);
-            }
+            $('#total-price').text(total_price.toFixed(2));
+            $('#total-checkout-price').text(total_price.toFixed(2));
+            $('#sub_total').val(total_price.toFixed(2));
+            calculatePaid();
+            $('#btn-checkout').prop('disabled', !rows.length && !services.length);
         }
         function calculatePaid(){
             let total_amount = parseFloat($('#sub_total').val());
@@ -645,8 +671,12 @@
             let paid_amount = parseFloat($('#paid_amount').val());
             paid_amount = (isNaN(paid_amount) || paid_amount < 0) ? 0 : paid_amount;
             
-            let due_amount = (total_amount - discount_amount) - paid_amount;
-            $('#due_amount').val(due_amount);
+            const balance = total_amount - discount_amount - paid_amount;
+            const sameCustomer = $('#customer').val() == @json($saleOrder->customer_id);
+            const originalAdvance = Number(@json($saleOrder->advance_adjust));
+            const advance = sameCustomer ? Math.max(0, Math.min(originalAdvance, balance)) : 0;
+            $('#pos-advance').val(advance.toFixed(2));
+            $('#due_amount').val((balance - advance).toFixed(2));
         }
 
     </script>

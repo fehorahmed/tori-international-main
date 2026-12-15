@@ -2,6 +2,7 @@
 
 namespace App\Models\Sales;
 
+use App\Enumeration\PaymentPurpose;
 use App\Models\Account\Voucher;
 use App\Models\Hrm\Employee;
 use App\Models\Supplier;
@@ -26,6 +27,11 @@ class SaleOrder extends Model
         return $this->hasMany(SaleOrderItem::class, 'sale_order_id');
     }
 
+    public function serviceItems()
+    {
+        return $this->hasMany(SaleOrderServiceItem::class);
+    }
+
     public function customer()
     {
         return $this->belongsTo(Supplier::class,'customer_id','id');
@@ -42,6 +48,11 @@ class SaleOrder extends Model
     public function vouchers()
     {
         return $this->hasMany(Voucher::class, 'sale_order_id');
+    }
+
+    public function instantCollection()
+    {
+        return $this->hasOne(Voucher::class)->where('payment_purpose', PaymentPurpose::$INSTANT_COLLECTION);
     }
 
     public function emiSaleDetail() {

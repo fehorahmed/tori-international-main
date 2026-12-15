@@ -55,9 +55,19 @@
                                         <td class="text-right">{{ number_format($item->total_price, 2) }}</td>
                                     </tr>
                                 @endforeach
+                                @foreach($sale->serviceItems as $service)
+                                    <tr>
+                                        <td class="text-center">{{ $groupedItems->count() + $loop->iteration }}</td>
+                                        <td>{{ $service->service_name }}</td>
+                                        <td class="text-center" colspan="3">Service</td>
+                                        <td class="text-center">{{ $service->quantity }}</td>
+                                        <td class="text-right">{{ number_format($service->unit_sale_price, 2) }}</td>
+                                        <td class="text-right">{{ number_format($service->line_total, 2) }}</td>
+                                    </tr>
+                                @endforeach
                                 <tr>
                                     <th colspan="5" class="text-right">Sub Total</th>
-                                    <th class="text-center">{{ number_format($groupedItems->sum('total_quantity')) }}</th>
+                                    <th class="text-center">{{ $groupedItems->sum('total_quantity') + $sale->serviceItems->sum('quantity') }}</th>
                                     <th colspan="2" class="text-right">{{ number_format($sale->sub_total, 2) }}</th>
                                 </tr>
                                 <tr><th colspan="7" class="text-right">Discount</th><th class="text-right">{{ number_format($sale->discount, 2) }}</th></tr>

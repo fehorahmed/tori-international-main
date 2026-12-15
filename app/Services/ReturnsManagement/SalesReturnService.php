@@ -31,6 +31,11 @@ class SalesReturnService
         try {
             $sisterConcernId = auth()->user()->sister_concern_id;
             $userId = auth()->id();
+            $sale = SaleOrder::withExists(['serviceItems', 'saleOrderItems'])->find($data['sale_order_id'] ?? null);
+            if ($sale?->service_items_exists && !$sale->sale_order_items_exists) {
+                throw ValidationException::withMessages(['sale_order_id' => 'A service-only invoice has no stock items to return.']);
+            }
+
             $checkout = PackageOrderCheckout::where('sale_order_id', $data['sale_order_id'] ?? null)->first();
             if ($checkout) {
                 $order = SaleOrder::lockForUpdate()->findOrFail($checkout->sale_order_id);

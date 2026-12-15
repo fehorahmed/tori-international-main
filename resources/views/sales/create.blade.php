@@ -94,6 +94,7 @@
 
                     <!-- /.card-header -->
                     <div class="card-body">
+                        @include('sales.service_catalog._sale_lines')
                         <div class="row">
                             <div class="col-sm-12">
                                 <table class="table table-bordered">
@@ -287,8 +288,7 @@
                         <div class="row"> 
                             <div class="col-md-3">
                                 <div class="form-group {{ $errors->has('warehouse') ? 'has-error' :'' }}">
-                                    <label for="warehouse">Warehouse <span
-                                            class="text-danger">*</span></label>
+                                    <label for="warehouse">Warehouse <small>(products only)</small></label>
                                     <select class="form-control select2" id="warehouse" name="warehouse">
                                         @foreach($warehouses as $warehouse)
                                             <option
@@ -319,7 +319,7 @@
                                     $loggedSrId = $isSr ? auth()->user()->employee_id : null;
                                 @endphp
                                 <div class="form-group {{ $errors->has('sr') ? 'has-error' :'' }}">
-                                    <label for="sr">SR <span class="text-danger">*</span></label>
+                                    <label for="sr">SR</label>
                                     <select class="form-control select2" id="sr" name="sr" {{ $loggedSrId ? 'disabled' : '' }}>
                                         <option value="">Select SR</option>
                                         @foreach($srs as $sr)
@@ -358,12 +358,12 @@
                             </div>
 
                             <div class="col-md-3">
-                                <div class="form-group">
-                                    <label for="payment_method">Payment Method</label>
+                                <div class="form-group @error('payment_method') has-error @enderror">
+                                    <label for="payment_method">Payment Method <span id="payment-method-required" class="text-danger d-none">*</span></label>
                                     <select class="form-control select2" name="payment_method" id="payment_method">
                                         <option value="">Select Payment Method</option>
                                         @foreach($paymentModes as $paymentMode)
-                                            <option value="{{ $paymentMode->id }}">{{ $paymentMode->name }}</option>
+                                            <option value="{{ $paymentMode->id }}" @selected(old('payment_method') == $paymentMode->id)>{{ $paymentMode->name }}</option>
                                         @endforeach
                                     </select>
                                     @error('payment_method')
@@ -577,17 +577,20 @@
 
 @endsection
 @section('script')
+    @include('sales.service_catalog._sale_script')
     <script>
         $(function () {
             calculate();
 
+            let selectedWarehouse = $('#warehouse').val();
             $('#warehouse').on('change', function () {
-                let warehouse = $(this).val();
-                let currentUrl = new URL(window.location.href);
-                // Update or add the `requisition_type` parameter
-                currentUrl.searchParams.set('warehouse', warehouse);
-                // Redirect to the updated URL
-                window.location.href = currentUrl.toString();
+                if ($('#product-container .product-item').length) {
+                    $(this).val(selectedWarehouse).trigger('change.select2');
+                    Swal.fire('Warehouse unchanged', 'Remove the product lines before changing warehouse.', 'warning');
+                    return;
+                }
+                selectedWarehouse = $(this).val();
+                $('#select_product').trigger('change');
             });
             $('#customer').select2({
                 ajax: {
@@ -726,12 +729,15 @@
                 $('#add_unit_price').val(' ');
                 $('#add_stock').val(' ');
                 $('#add_inventory_id').val(' ');
-                if (selectProductId != '') {
+                if (selectProductId && warehouseId) {
                     $.ajax({
                         method: "GET",
                         url: "{{ route('get_product_batch') }}",
                         data: {id: selectProductId,warehouseId: warehouseId}
                     }).done(function (response) {
+                        if ($('#warehouse').val() !== warehouseId || $('#select_product').val() !== selectProductId) {
+                            return;
+                        }
                         if (Array.isArray(response)) {
                             response.forEach(function (inventory) {
                                 $('#select_batch').append(
@@ -857,11 +863,11 @@
                 e.preventDefault();
                 
                 let rows = $("#product-container .product-item");
-                if (rows.length === 0) {
+                if (rows.length === 0 && !saleServiceRows().length) {
                     Swal.fire({
                         icon: 'warning',
                         title: 'Warning',
-                        text: 'Please add at least one product before saving.',
+                        text: 'Please add at least one product or service before saving.',
                     });
                     return;
                 }
@@ -896,6 +902,12 @@
                 });
 
                 $('#overview-items-body').html(html);
+                saleServiceRows().forEach(function (service) {
+                    const row = $('<tr>');
+                    [sl++, service.name, 'Service', service.quantity, service.price.toFixed(2), service.total.toFixed(2)]
+                        .forEach(value => row.append($('<td>').text(value)));
+                    $('#overview-items-body').append(row);
+                });
 
                 // Populate Customer, SR, Warehouse & Date in the modal
                 let customerText = $('#customer option:selected').val() ? $('#customer option:selected').text().trim() : 'N/A';
@@ -993,7 +1005,10 @@
 
             });
 
+            const services = saleServiceRows();
+            sub_total += services.reduce((total, service) => total + service.total, 0);
             $('#total_quantity').text(total_quantity);
+            $('#warehouse, #sr').prop('required', rows.length > 0);
             $('#sub_total').val(sub_total.toFixed(2));
 
             let discountType = $('#discount_type').val() || '1';
@@ -1049,10 +1064,11 @@
             }
 
             paid_amount = parseFloat($('#paid_amount').val()) || 0;
+            $('#payment-method-required').toggleClass('d-none', paid_amount <= 0);
             let due_amount = total_receivable - advance_adjusted - paid_amount;
             $('#due_amount').val(due_amount.toFixed(2));
 
-            if (rows.length > 0) {
+            if (rows.length > 0 || services.length > 0) {
                 $(".footer_area").show();
             } else {
                 $(".footer_area").hide();

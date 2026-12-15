@@ -22,6 +22,8 @@ use App\Models\Inventory\InventoryLog;
 use App\Models\Settings\Product;
 use App\Models\Sales\SaleOrder;
 use App\Models\Sales\SaleOrderItem;
+use App\Models\Sales\SaleOrderServiceItem;
+use App\Models\Sales\ServiceCatalogItem;
 use App\Models\Sales\SalePayment;
 use App\Enumeration\SalePaymentType;
 use App\Models\SaleReturn;
@@ -34,6 +36,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use SakibRahaman\DecimalToWords\DecimalToWords;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -72,7 +75,8 @@ class SalesController extends Controller
             abort(403, 'Unauthorized');
         }
 
-        $sale->load('saleOrderItems');
+        $sale->load('saleOrderItems', 'serviceItems');
+        $this->authorizeServiceInvoiceView($sale);
         return view('pos.details', compact('sale'));
     }
     public function smDetails(SaleOrder $sale)
@@ -81,7 +85,8 @@ class SalesController extends Controller
             abort(403, 'Unauthorized');
         }
 
-        $sale->load('saleOrderItems');
+        $sale->load('saleOrderItems', 'serviceItems');
+        $this->authorizeServiceInvoiceView($sale);
         $sale->amount_in_word = DecimalToWords::convert(
             $sale->total,
             'Taka',
@@ -94,7 +99,7 @@ class SalesController extends Controller
     {
         $query = SaleOrder::where('sister_concern_id', auth()->user()->activeConcernId())
             ->where('type', SaleType::$GENERAL)
-            ->with('customer', 'sr', 'saleOrderItems.product');
+            ->with('customer', 'sr', 'saleOrderItems.product')->withExists('serviceItems');
 
         if (auth()->user()->sr_id) {
             $query->where('sr_id', auth()->user()->sr_id);
@@ -119,12 +124,12 @@ class SalesController extends Controller
                 // if (auth()->user()->hasPermissionTo('sales')) {
                 //     $btn .= ' <a href="' . route('sales.sm_details', ['sale' => $sales_order->id]) . '" target="_blank" class="btn btn-primary bg-gradient-primary btn-sm"><i class="fa fa-print"></i></a>';
                 // }
-                if (auth()->user()->hasPermissionTo('sales_edit') && $sales_order->is_return == 0 && $sales_order->type != SaleType::$PRE_ORDER) {
-                    // if($sales_order->is_pos == 1){
-                    //     $btn .= ' <a href="' . route('pos', ['saleOrder' => $sales_order->id]) . '" class="btn btn-primary bg-gradient-primary btn-sm"><i class="fa fa-edit"></i></a>';
-                    // }else{
-                    //     $btn .= ' <a href="' . route('sales.edit', ['sale' => $sales_order->id]) . '" class="btn btn-primary bg-gradient-primary btn-sm"><i class="fa fa-edit"></i></a>';
-                    // }
+                if ($sales_order->service_items_exists && auth()->user()->can('sales_edit')
+                    && !$sales_order->salesReturns()->exists() && !$this->hasLaterPayments($sales_order)) {
+                    $editUrl = $sales_order->is_pos == 1
+                        ? route('pos', ['saleOrder' => $sales_order->id])
+                        : route('sales.edit', ['sale' => $sales_order->id]);
+                    $btn .= ' <a href="' . $editUrl . '" class="btn btn-primary btn-sm" title="Edit invoice"><i class="fa fa-edit"></i></a>';
                 }
                 if (auth()->user()->hasPermissionTo('sales')) {
                     $btn .= ' <a href="' . route('sales.details', ['sale' => $sales_order->id]) . '" class="btn btn-primary bg-gradient-primary btn-sm"><i class="fa fa-info-circle"></i></a>';
@@ -162,7 +167,13 @@ class SalesController extends Controller
             abort(403, 'Unauthorized');
         }
         abort_unless(auth()->user()->can($saleOrder->exists ? 'sales_edit' : 'sales_create'), 403);
-        $saleOrder->load('saleOrderItems');
+        if ($saleOrder->exists) {
+            abort_unless($saleOrder->sister_concern_id == auth()->user()->activeConcernId(), 403);
+        }
+        $saleOrder->load('saleOrderItems', 'serviceItems', 'instantCollection');
+        $serviceCatalog = $this->saleServiceCatalog();
+        $srs = Employee::where('sister_concern_id', auth()->user()->activeConcernId())
+            ->where('status', 1)->srs()->get();
         $warehouses = Warehouse::where('sister_concern_id', auth()->user()->activeConcernId())->where('type', 'main')->where('status', 1)->get();
 
         $paymentModes = AccountHead::where(function ($q) {
@@ -174,7 +185,9 @@ class SalesController extends Controller
         return view('pos.pos', compact(
             'paymentModes',
             'warehouses',
-            'saleOrder'
+            'saleOrder',
+            'serviceCatalog',
+            'srs'
         ));
     }
     public function create()
@@ -194,27 +207,31 @@ class SalesController extends Controller
             ->srs()
             ->get();
 
-        return view('sales.create', compact('warehouses', 'products', 'paymentModes', 'srs'));
+        $serviceCatalog = $this->saleServiceCatalog();
+
+        return view('sales.create', compact('warehouses', 'products', 'paymentModes', 'srs', 'serviceCatalog'));
     }
     public function store(Request $request)
     {
-        Product::validateBranchSelection($request);
         if (!auth()->user()->hasPermissionTo('sales_create'))
             abort(403);
 
+        $hasProducts = $this->validateSaleLines($request);
         $rules = [
             'memo_no' => 'required',
             'notes' => 'nullable|max:255',
-            'warehouse' => 'required',
+            'warehouse' => $hasProducts ? 'required' : 'nullable',
             'customer' => 'required',
             'date' => ['required', 'date'],
-            'sub_total' => 'required|numeric|min:0.1',
-            'total_amount' => 'required|numeric|min:0.1',
-            'sr' => 'required|exists:suppliers,id',
+            'sub_total' => $request->input('service_items') ? 'required|numeric|min:0' : 'required|numeric|min:0.1',
+            'total_amount' => $request->input('service_items') ? 'required|numeric|min:0' : 'required|numeric|min:0.1',
+            'sr' => ($hasProducts ? 'required' : 'nullable').'|exists:employees,id',
         ];
         if ($request->is_pos != 1) {
             $rules['discount_type'] = 'required|in:1,2';
             $rules['discount_percent'] = 'nullable|numeric';
+        } else {
+            $rules['discount_amount'] = 'nullable|numeric';
         }
         if (($request->paid_amount ?? 0) > 0)
             $rules['payment_method'] = 'required';
@@ -231,7 +248,7 @@ class SalesController extends Controller
 
         // Normalize discount after validation passes so that old input is preserved on validation error
         if ($request->is_pos == 1) {
-            $request['discount_percent'] = $request->discount_amount > 0 ? ($request->discount_amount * 100) / $request->sub_total : 0;
+            $request['discount_percent'] = $request->discount_amount > 0 && $request->sub_total > 0 ? ($request->discount_amount * 100) / $request->sub_total : 0;
             $request['discount_type'] = 1; // POS discount is Flat amount
         } else {
             if ($request->discount_type == 1) {
@@ -249,7 +266,11 @@ class SalesController extends Controller
 
         DB::beginTransaction();
         try {
-            $sisterConcern = auth()->user()->sisterConcern;
+            $serviceLines = $this->resolveServiceLines($request);
+            if ($serviceLines !== []) {
+                $serviceRevenue = $this->applyServiceInvoiceTotals($request, $serviceLines);
+            }
+            $sisterConcern = auth()->user()->active_sister_concern;
             $areaManagerId = $sisterConcern->area_manager_id ?? null;
             $branchManagerId = $sisterConcern->branch_manager_id ?? null;
 
@@ -257,7 +278,7 @@ class SalesController extends Controller
             $saleOrder->sister_concern_id = auth()->user()->activeConcernId();
             $saleOrder->area_manager_id = $areaManagerId;
             $saleOrder->branch_manager_id = $branchManagerId;
-            $saleOrder->warehouse_id = $request->warehouse;
+            $saleOrder->warehouse_id = $hasProducts ? $request->warehouse : null;
             $saleOrder->order_no = generateOrderNo('sale_orders', 'order_no', 'SO-');
             $saleOrder->date = Carbon::parse($request->date);
             $saleOrder->customer_id = $request->customer;
@@ -281,8 +302,12 @@ class SalesController extends Controller
 
             $costingTotal = 0;
             $counter = 0;
-            foreach ($request->inventory_id as $reqInventoryId) {
-                $inventory = Inventory::find($request->inventory_id[$counter]);
+            foreach ($request->input('inventory_id', []) as $reqInventoryId) {
+                $inventory = Inventory::where('sister_concern_id', $saleOrder->sister_concern_id)
+                    ->where('warehouse_id', $saleOrder->warehouse_id)
+                    ->where('product_id', $request->product_id[$counter])
+                    ->lockForUpdate()
+                    ->find($reqInventoryId);
                 if (!$inventory || $inventory->quantity < $request->product_quantity[$counter]) {
                     throw new \Exception("Insufficient stock for " . Product::find($request->product_id[$counter])->name);
                 }
@@ -305,7 +330,8 @@ class SalesController extends Controller
                 $counter++;
             }
 
-            $this->createAccountingEntries($saleOrder, $costingTotal, $request);
+            $saleOrder->serviceItems()->createMany($serviceLines);
+            $this->createAccountingEntries($saleOrder, $costingTotal, $request, $serviceRevenue ?? 0);
 
             CalculateIncentiveJob::dispatchSync($saleOrder);
             DB::commit();
@@ -314,6 +340,9 @@ class SalesController extends Controller
                 return response()->json(['status' => true, 'message' => 'Sales order created.', 'redirect_url' => route('sales.sm_details', ['sale' => $saleOrder->id])]);
             }
             return redirect()->route('sales.details', ['sale' => $saleOrder->id])->with('success', 'Sales order created.');
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
             if ($request->is_pos == 1)
@@ -324,7 +353,7 @@ class SalesController extends Controller
 
     public function edit(SaleOrder $sale)
     {
-        $sale->load('warehouse');
+        $sale->load('warehouse', 'serviceItems', 'instantCollection');
         if (!auth()->user()->hasPermissionTo('sales_edit')) {
             abort(403, 'Unauthorized');
         } else {
@@ -352,30 +381,34 @@ class SalesController extends Controller
             $selectedCustomer = Supplier::find(old('customer'));
         }
 
-        return view('sales.edit', compact('warehouses', 'products', 'paymentModes', 'sale', 'srs', 'selectedCustomer'));
+        $serviceCatalog = $this->saleServiceCatalog();
+
+        return view('sales.edit', compact('warehouses', 'products', 'paymentModes', 'sale', 'srs', 'selectedCustomer', 'serviceCatalog'));
     }
     public function update(SaleOrder $sale, Request $request)
     {
-        Product::validateBranchSelection($request);
         abort_if($sale->packageCheckout !== null, 403, 'Use the package order workflow.');
         if (!auth()->user()->hasPermissionTo('sales_edit'))
             abort(403);
         if ($sale->sister_concern_id != auth()->user()->activeConcernId())
             abort(403);
 
+        $hasProducts = $this->validateSaleLines($request);
         $rules = [
             'memo_no' => 'required',
             'notes' => 'nullable|max:255',
-            'warehouse' => 'required',
+            'warehouse' => $hasProducts ? 'required' : 'nullable',
             'customer' => 'required',
             'date' => ['required', 'date', new BusinessDate()],
-            'sub_total' => 'required|numeric|min:0.1',
-            'total_amount' => 'required|numeric|min:0.1',
-            'sr' => 'required',
+            'sub_total' => $request->input('service_items') ? 'required|numeric|min:0' : 'required|numeric|min:0.1',
+            'total_amount' => $request->input('service_items') ? 'required|numeric|min:0' : 'required|numeric|min:0.1',
+            'sr' => $hasProducts ? 'required' : 'nullable|exists:employees,id',
         ];
         if ($request->is_pos != 1) {
             $rules['discount_type'] = 'required|in:1,2';
             $rules['discount_percent'] = 'nullable|numeric';
+        } else {
+            $rules['discount_amount'] = 'nullable|numeric';
         }
         if (($request->paid_amount ?? 0) > 0)
             $rules['payment_method'] = 'required';
@@ -383,7 +416,7 @@ class SalesController extends Controller
 
         // Normalize discount after validation passes so that old input is preserved on validation error
         if ($request->is_pos == 1) {
-            $request['discount_percent'] = $request->discount_amount > 0 ? ($request->discount_amount * 100) / $request->sub_total : 0;
+            $request['discount_percent'] = $request->discount_amount > 0 && $request->sub_total > 0 ? ($request->discount_amount * 100) / $request->sub_total : 0;
             $request['discount_type'] = 1; // POS discount is Flat amount
         } else {
             if ($request->discount_type == 1) {
@@ -401,7 +434,17 @@ class SalesController extends Controller
 
         DB::beginTransaction();
         try {
-            $saleOrder = $sale;
+            $saleOrder = SaleOrder::lockForUpdate()->findOrFail($sale->id);
+            $serviceLines = $this->resolveServiceLines($request, $saleOrder);
+            if ($serviceLines !== [] || $saleOrder->serviceItems->isNotEmpty()) {
+                if ($saleOrder->salesReturns()->exists() || $this->hasLaterPayments($saleOrder)) {
+                    throw ValidationException::withMessages([
+                        'service_items' => 'An invoice with returns or subsequent payments cannot be edited.',
+                    ]);
+                }
+                $serviceRevenue = $this->applyServiceInvoiceTotals($request, $serviceLines, $saleOrder);
+            }
+            $saleOrder->warehouse_id = $hasProducts ? $request->warehouse : null;
             $saleOrder->date = Carbon::parse($request->date);
             $saleOrder->customer_id = $request->customer;
             $saleOrder->sub_total = $request->sub_total;
@@ -428,8 +471,12 @@ class SalesController extends Controller
 
             $costingTotal = 0;
             $counter = 0;
-            foreach ($request->inventory_id as $reqInventoryId) {
-                $inventory = Inventory::find($request->inventory_id[$counter]);
+            foreach ($request->input('inventory_id', []) as $reqInventoryId) {
+                $inventory = Inventory::where('sister_concern_id', $saleOrder->sister_concern_id)
+                    ->where('warehouse_id', $saleOrder->warehouse_id)
+                    ->where('product_id', $request->product_id[$counter])
+                    ->lockForUpdate()
+                    ->find($reqInventoryId);
                 if (!$inventory || $inventory->quantity < $request->product_quantity[$counter]) {
                     throw new \Exception("Stock error.");
                 }
@@ -454,9 +501,10 @@ class SalesController extends Controller
 
             Voucher::where('sale_order_id', $saleOrder->id)->delete();
             Transaction::where('sale_order_id', $saleOrder->id)->delete();
-            Transaction::where('sale_order_id', $saleOrder->id)->delete();
 
-            $this->createAccountingEntries($saleOrder, $costingTotal, $request);
+            $saleOrder->serviceItems()->delete();
+            $saleOrder->serviceItems()->createMany($serviceLines);
+            $this->createAccountingEntries($saleOrder, $costingTotal, $request, $serviceRevenue ?? 0);
 
             // Re-calculate incentive for updated sale
             $oldLedgers = IncentiveLedger::where('reference_type', SaleOrder::class)
@@ -472,9 +520,18 @@ class SalesController extends Controller
             CalculateIncentiveJob::dispatchSync($saleOrder);
             DB::commit();
 
+            if ($request->is_pos == 1) {
+                return response()->json(['status' => true, 'message' => 'Sales order updated.', 'redirect_url' => route('sales.sm_details', ['sale' => $saleOrder->id])]);
+            }
             return redirect()->route('sales.details', ['sale' => $saleOrder->id])->with('success', 'Sales order updated.');
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
+            if ($request->is_pos == 1) {
+                return response()->json(['status' => false, 'message' => $e->getMessage()]);
+            }
             return redirect()->back()->with('error', $e->getMessage())->withInput();
         }
     }
@@ -831,6 +888,7 @@ class SalesController extends Controller
     {
         $inventory = Inventory::where('product_code', $request->productCode)
             ->where('batch_no', $request->productBatch)
+            ->when($request->filled('warehouse'), fn ($query) => $query->where('warehouse_id', $request->warehouse))
             ->where('sister_concern_id', auth()->user()->activeConcernId())
             ->with('product', 'product.unit')
             ->first();
@@ -1019,6 +1077,7 @@ class SalesController extends Controller
 
     public function destroy(SaleOrder $sale)
     {
+        abort_unless($sale->sister_concern_id == auth()->user()->activeConcernId(), 403);
         abort_if($sale->packageCheckout !== null, 403, 'Use the package order workflow.');
         if (!auth()->user()->hasPermissionTo('sales_delete')) {
             abort(403, 'Unauthorized');
@@ -1026,21 +1085,13 @@ class SalesController extends Controller
 
         DB::beginTransaction();
         try {
-            // Check for Sales Returns
-            // if (\App\Models\SalesReturn::where('sale_order_id', $sale->id)->exists()) {
-            //     return response()->json(['success' => false, 'message' => 'Cannot delete: Invoice has associated Sales Returns.'], 200);
-            // }
-
-            // Check if there are any vouchers created later (e.g. from CustomerPaymentController)
-            // A normal sale has at most 2 vouchers: JOURNAL_VOUCHER (Sale) and optionally COLLECTION_VOUCHER (Initial Cash)
-            // But if a Voucher's DEBIT transaction doesn't have sale_order_id, it means it's a split payment from CustomerPaymentController
-            $hasLaterPayments = Voucher::where('sale_order_id', $sale->id)
-                ->whereHas('transactions', function ($q) {
-                    $q->whereNull('sale_order_id');
-                })->exists();
-
-            if ($hasLaterPayments) {
-                return response()->json(['success' => false, 'message' => 'Cannot delete: Invoice has subsequent Customer Payments. Please delete the payments first.'], 200);
+            $sale = SaleOrder::lockForUpdate()->findOrFail($sale->id);
+            if ($sale->salesReturns()->exists() || $this->hasLaterPayments($sale)) {
+                DB::rollBack();
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Cannot delete an invoice with returns or subsequent customer payments.',
+                ], 200);
             }
 
             $saleItems = SaleOrderItem::where('sale_order_id', $sale->id)->get();
@@ -1078,7 +1129,177 @@ class SalesController extends Controller
         }
     }
 
-    private function createAccountingEntries($saleOrder, $costingTotal, $request)
+    private function authorizeServiceInvoiceView(SaleOrder $sale): void
+    {
+        $user = auth()->user();
+        abort_if($sale->serviceItems->isNotEmpty()
+            && $sale->sister_concern_id != $user->activeConcernId()
+            && !$user->active_sister_concern?->is_head_office, 403);
+    }
+
+    private function saleServiceCatalog()
+    {
+        return ServiceCatalogItem::visibleTo(auth()->user())
+            ->where('is_active', true)->with('branch')->orderBy('name')->get();
+    }
+
+    private function validateSaleLines(Request $request): bool
+    {
+        $request->validate([
+            'product_id' => 'sometimes|required|array|list|min:1',
+            'inventory_id' => 'required_with:product_id|array|min:1',
+            'inventory_id.*' => 'required|integer',
+            'service_items' => 'sometimes|array|max:100',
+            'service_items.*.id' => 'nullable|integer|distinct',
+            'service_items.*.service_catalog_item_id' => 'required|integer|min:1',
+            'service_items.*.quantity' => 'required|numeric|decimal:0,2|between:0.01,999999.99',
+            'service_items.*.unit_sale_price' => 'required|numeric|decimal:0,2|between:0,9999999999.99',
+        ], [
+            'service_items.*.service_catalog_item_id.required' => 'Select a service for each service line.',
+        ]);
+
+        $productIds = $request->input('product_id', []);
+        if ($productIds !== []) {
+            Product::validateBranchSelection($request);
+            $indices = array_keys($productIds);
+            foreach (['inventory_id', 'product_quantity', 'product_unit_price', 'product_code'] as $field) {
+                if (!is_array($request->input($field)) || array_keys($request->input($field)) !== $indices) {
+                    throw ValidationException::withMessages(['product_id' => 'Product line data is incomplete.']);
+                }
+            }
+
+            return true;
+        }
+
+        if ($request->hasAny(['inventory_id', 'product_quantity', 'product_unit_price']) || $request->input('service_items', []) === []) {
+            throw ValidationException::withMessages(['service_items' => 'Add at least one product or service.']);
+        }
+
+        return false;
+    }
+
+    private function resolveServiceLines(Request $request, ?SaleOrder $sale = null): array
+    {
+        $lines = $request->input('service_items', []);
+        if ($lines === []) {
+            return [];
+        }
+
+        $existingItems = $sale?->serviceItems->keyBy('id') ?? collect();
+        $catalog = ServiceCatalogItem::visibleTo($request->user())
+            ->where('is_active', true)->whereKey(array_unique(array_column($lines, 'service_catalog_item_id')))
+            ->orderBy('id')->sharedLock()->get()->keyBy('id');
+
+        $result = [];
+        foreach ($lines as $key => $line) {
+            $id = (int) $line['service_catalog_item_id'];
+            $existing = $existingItems->get($line['id'] ?? null);
+            if (!empty($line['id']) && !$existing) {
+                throw ValidationException::withMessages([
+                    "service_items.{$key}.service_catalog_item_id" => 'This invoice changed. Reload it before saving.',
+                ]);
+            }
+            $name = $existing && (int) $existing->service_catalog_item_id === $id
+                ? $existing->service_name
+                : $catalog->get($id)?->name;
+
+            if ($name === null) {
+                throw ValidationException::withMessages([
+                    "service_items.{\$key}.service_catalog_item_id" => 'This service is no longer available to this branch.',
+                ]);
+            }
+
+            $result[] = [
+                'service_catalog_item_id' => $id,
+                'service_name' => $name,
+                'quantity' => $line['quantity'],
+                'unit_sale_price' => $line['unit_sale_price'],
+            ];
+        }
+
+        return $result;
+    }
+
+    private function applyServiceInvoiceTotals(Request $request, array $serviceLines, ?SaleOrder $sale = null): float
+    {
+        $request->validate([
+            'product_quantity.*' => 'required|numeric|gt:0',
+            'product_unit_price.*' => 'required|numeric|min:0',
+            'paid_amount' => 'nullable|numeric|decimal:0,2|min:0',
+            'advance_amount' => 'nullable|numeric|decimal:0,2|min:0',
+            'vat_percent' => 'nullable|numeric|between:0,100',
+            'discount_percent' => 'nullable|numeric|min:0',
+            'discount_amount' => 'nullable|numeric|min:0',
+        ]);
+
+        $customer = Supplier::whereKey($request->customer)->where('type', SupplierType::$CUSTOMER)->lockForUpdate()->first();
+        if (!$customer) {
+            throw ValidationException::withMessages(['customer' => 'Select a valid customer.']);
+        }
+
+        $advance = (float) ($request->advance_amount ?? 0);
+        if ($advance > 0) {
+            $existingAdvance = $sale?->customer_id == $customer->id ? $sale->advance_adjust : 0;
+            $availableAdvance = max((float) $existingAdvance, -$customer->customer_current_balance);
+            if ($advance > round($availableAdvance, 2)) {
+                throw ValidationException::withMessages(['due_amount' => 'The customer does not have enough available advance.']);
+            }
+        }
+
+        if (($request->paid_amount ?? 0) > 0 && !AccountHead::whereKey($request->payment_method)
+            ->where('payment_mode', '>', 0)
+            ->where(fn ($query) => $query->whereNull('sister_concern_id')->orWhere('sister_concern_id', $request->user()->activeConcernId()))
+            ->exists()) {
+            throw ValidationException::withMessages(['payment_method' => 'Select a valid payment method for this branch.']);
+        }
+
+        $products = 0;
+        foreach ($request->input('product_quantity', []) as $key => $quantity) {
+            $products += $quantity * $request->product_unit_price[$key];
+        }
+        $serviceRevenue = array_sum(array_map(
+            fn (array $line) => (new SaleOrderServiceItem($line))->line_total,
+            $serviceLines
+        ));
+        $subtotal = round($products + $serviceRevenue, 2);
+        $discount = $request->discount_type == 2
+            ? round($subtotal * ($request->discount_percent ?? 0) / 100, 2)
+            : round($request->discount_amount ?? 0, 2);
+        $vat = round($subtotal * ($request->vat_percent ?? 0) / 100, 2);
+        $total = round($subtotal - $discount + $vat, 2);
+        $due = round($total - ($request->paid_amount ?? 0) - $advance, 2);
+
+        if ($total < 0 || $discount > $subtotal || $due < 0) {
+            throw ValidationException::withMessages([
+                'total_amount' => 'Discount cannot exceed the subtotal and payments cannot exceed the bill.',
+            ]);
+        }
+
+        $request->merge([
+            'discount_percent' => $request->is_pos == 1 && $subtotal > 0
+                ? round($discount * 100 / $subtotal, 2)
+                : ($request->discount_percent ?? 0),
+            'sub_total' => $subtotal,
+            'discount_amount' => $discount,
+            'vat_amount' => $vat,
+            'total_amount' => $total,
+            'due_amount' => $due,
+        ]);
+
+        return round($serviceRevenue, 2);
+    }
+
+    private function hasLaterPayments(SaleOrder $sale): bool
+    {
+        return Transaction::where('sale_order_id', $sale->id)
+            ->whereIn('payment_purpose', [PaymentPurpose::$ORDER_DUE_COLLECTION, PaymentPurpose::$ADVANCE_COLLECTION_ADJUST])
+            ->exists()
+            || $sale->vouchers()
+                ->whereHas('transactions', fn ($query) => $query->whereNull('sale_order_id'))
+                ->exists();
+    }
+
+    private function createAccountingEntries($saleOrder, $costingTotal, $request, float $serviceRevenue = 0)
     {
         $customerAccountHead = AccountHead::where('head_type', 'primary')->where('supplier_id', $saleOrder->customer_id)->first();
         $receivablesGroup = AccountGroup::where('reserved_id', ReservedAccountGroup::ACCOUNTS_RECEIVABLE)->first();
@@ -1110,7 +1331,17 @@ class SalesController extends Controller
         $voucher->save();
 
         $this->transaction($voucher, $payeeId, TransactionType::$DEBIT, $saleOrder->total, $saleOrder->id, $saleOrder->notes);
-        $this->transaction($voucher, reservedAccountHeadId(ReservedAccountHead::SALES_REVENUE), TransactionType::$CREDIT, $saleOrder->sub_total, $saleOrder->id, $saleOrder->notes);
+        $productRevenue = $serviceRevenue > 0 ? round($saleOrder->sub_total - $serviceRevenue, 2) : $saleOrder->sub_total;
+        if ($productRevenue > 0) {
+            $this->transaction($voucher, reservedAccountHeadId(ReservedAccountHead::SALES_REVENUE), TransactionType::$CREDIT, $productRevenue, $saleOrder->id, $saleOrder->notes);
+        }
+        if ($serviceRevenue > 0) {
+            $serviceHead = reservedAccountHeadId(ReservedAccountHead::SERVICE_REVENUE);
+            if (!$serviceHead) {
+                throw new \RuntimeException('The Service Revenue account head is not configured.');
+            }
+            $this->transaction($voucher, $serviceHead, TransactionType::$CREDIT, $serviceRevenue, $saleOrder->id, $saleOrder->notes);
+        }
 
         if ($saleOrder->discount > 0) {
             $this->transaction($voucher, reservedAccountHeadId(ReservedAccountHead::SALES_DISCOUNT), TransactionType::$DEBIT, $saleOrder->discount, $saleOrder->id, $saleOrder->notes);
@@ -1198,7 +1429,8 @@ class SalesController extends Controller
     {
         if ($sale->type != SaleType::$GENERAL)
             abort(404);
-        $sale->load('saleOrderItems.product.unit', 'saleOrderItems.inventory', 'customer', 'user');
+        $sale->load('serviceItems', 'saleOrderItems.product.unit', 'saleOrderItems.inventory', 'customer', 'user');
+        $this->authorizeServiceInvoiceView($sale);
 
         // Group items by product_id AND selling_price for Customer Copy
         $groupedItems = $sale->saleOrderItems->groupBy(function ($item) {
