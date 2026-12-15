@@ -34,8 +34,8 @@
                         </div>
 
                         <div class="form-group">
-                            <label>Date <span class="text-danger">*</span></label>
-                            <input type="text" name="date" class="form-control business-date-picker" value="{{ old('date', date('d-m-Y')) }}" required autocomplete="off" readonly>
+                            <label for="date">Date <span class="text-danger">*</span></label>
+                            <input type="text" id="date" name="date" class="form-control date-picker" value="{{ old('date', date('d-m-Y')) }}" required autocomplete="off" placeholder="DD-MM-YYYY">
                             @error('date') <span class="text-danger">{{ $message }}</span> @enderror
                         </div>
 

@@ -11,6 +11,7 @@ use App\Models\Division;
 use App\Models\Sales\SaleOrder;
 use App\Models\Sales\SalePayment;
 use App\Models\Supplier;
+use App\Support\ReportBranch;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
@@ -70,13 +71,16 @@ class ReportController extends Controller
         }
 
         if ($request->has('search')) {
-            $customers = $query->orderBy('name')->get();
+            $branchId = ReportBranch::id($request);
+            $customers = $query->whereReportBranch('origin_sister_concern_id', $branchId)
+                ->orderBy('name')->get();
 
             $customerIds = $customers->pluck('id')->toArray();
 
             $accountHeads = AccountHead::whereIn('supplier_id', $customerIds)->get()->keyBy('supplier_id');
 
             $salesSums = SaleOrder::whereIn('customer_id', $customerIds)
+                ->whereReportBranch('sister_concern_id', $branchId)
                 ->whereNotIn('status', [1, 4]) // exclude pending and cancelled
                 ->where('type', '!=', SaleType::$PRE_ORDER) // exclude preorder
                 ->groupBy('customer_id')
@@ -85,6 +89,7 @@ class ReportController extends Controller
                 ->pluck('total_sales', 'customer_id');
 
             $paymentsSums = SalePayment::whereIn('customer_id', $customerIds)
+                ->whereReportBranch('sister_concern_id', $branchId)
                 ->groupBy('customer_id')
                 ->select('customer_id', DB::raw('SUM(amount) as total_payments'))
                 ->get()
@@ -95,7 +100,7 @@ class ReportController extends Controller
                 $customer->total_paid = $paymentsSums->get($customer->id) ?? 0;
                     
                 $accHead = $accountHeads->get($customer->id);
-                $customer->real_opening_balance = $accHead ? $accHead->getOpeningBalance() : 0;
+                $customer->real_opening_balance = $accHead ? $accHead->getOpeningBalance($branchId) : 0;
                 
                 // Calculate real current balance to avoid corrupted database values
                 $customer->real_current_balance = $customer->real_opening_balance + $customer->total_sales - $customer->total_paid;
