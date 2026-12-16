@@ -2,15 +2,14 @@
 
 namespace App\Http\Controllers\Sales;
 
-use App\Enumeration\SaleType;
 use App\Enumeration\SupplierType;
 use App\Http\Controllers\Controller;
 use App\Models\Account\AccountHead;
 use App\Models\BranchManagement\SisterConcern;
 use App\Models\Division;
 use App\Models\Sales\SaleOrder;
-use App\Models\Sales\SalePayment;
 use App\Models\Supplier;
+use App\Services\Reports\CustomerDueBalances;
 use App\Support\ReportBranch;
 use Carbon\Carbon;
 use DB;
@@ -75,36 +74,7 @@ class ReportController extends Controller
             $customers = $query->whereReportBranch('origin_sister_concern_id', $branchId)
                 ->orderBy('name')->get();
 
-            $customerIds = $customers->pluck('id')->toArray();
-
-            $accountHeads = AccountHead::whereIn('supplier_id', $customerIds)->get()->keyBy('supplier_id');
-
-            $salesSums = SaleOrder::whereIn('customer_id', $customerIds)
-                ->whereReportBranch('sister_concern_id', $branchId)
-                ->whereNotIn('status', [1, 4]) // exclude pending and cancelled
-                ->where('type', '!=', SaleType::$PRE_ORDER) // exclude preorder
-                ->groupBy('customer_id')
-                ->select('customer_id', DB::raw('SUM(total) as total_sales'))
-                ->get()
-                ->pluck('total_sales', 'customer_id');
-
-            $paymentsSums = SalePayment::whereIn('customer_id', $customerIds)
-                ->whereReportBranch('sister_concern_id', $branchId)
-                ->groupBy('customer_id')
-                ->select('customer_id', DB::raw('SUM(amount) as total_payments'))
-                ->get()
-                ->pluck('total_payments', 'customer_id');
-
-            foreach ($customers as $customer) {
-                $customer->total_sales = $salesSums->get($customer->id) ?? 0;
-                $customer->total_paid = $paymentsSums->get($customer->id) ?? 0;
-                    
-                $accHead = $accountHeads->get($customer->id);
-                $customer->real_opening_balance = $accHead ? $accHead->getOpeningBalance($branchId) : 0;
-                
-                // Calculate real current balance to avoid corrupted database values
-                $customer->real_current_balance = $customer->real_opening_balance + $customer->total_sales - $customer->total_paid;
-            }
+            app(CustomerDueBalances::class)->populate($customers, $branchId);
 
             return view('sales.reports.customer_due_report_data', compact('customers'));
         }

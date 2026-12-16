@@ -81,12 +81,13 @@
                         <table class="table table-bordered mt-3">
                             <thead>
                                 <th class="text-center" style="width: 5%">S/L</th>
-                                <th class="text-center" style="width: 25%">Customer Name</th>
-                                <th class="text-center" style="width: 15%">Address</th>
+                                <th class="text-center" style="width: 22%">Customer Name</th>
+                                <th class="text-center" style="width: 13%">Address</th>
                                 <th class="text-center" style="width: 12%">Opening Due</th>
-                                <th class="text-center" style="width: 15%">Total Sale</th>
-                                <th class="text-center" style="width: 15%">Total Paid</th>
-                                <th class="text-center" style="width: 13%">Current Due</th>
+                                <th class="text-center" style="width: 12%">Total Sale</th>
+                                <th class="text-center" style="width: 12%">Total Paid</th>
+                                <th class="text-center" style="width: 12%" title="Other ledger activity and differences between posted amounts and orders">Ledger Adjustments</th>
+                                <th class="text-center" style="width: 12%">Current Due</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -94,18 +95,15 @@
                                     $totalOpening = 0;
                                     $totalSale = 0;
                                     $totalPaid = 0;
+                                    $totalAdjustments = 0;
                                     $totalCurrent = 0;
                                 @endphp
                                 @forelse($customers as $customer)
                                     @php
-                                        // Filter only customers that have some due or transactions
-                                        if ($customer->opening_balance == 0 && $customer->outstanding_balance == 0 && $customer->total_sales == 0) {
-                                            // Optional: Continue if you only want to show due > 0
-                                            // continue;
-                                        }
                                         $totalOpening += $customer->real_opening_balance ?? 0;
                                         $totalSale += $customer->total_sales ?? 0;
                                         $totalPaid += $customer->total_paid ?? 0;
+                                        $totalAdjustments += $customer->ledger_adjustments;
                                         $totalCurrent += $customer->real_current_balance;
                                     @endphp
                                     <tr>
@@ -118,6 +116,7 @@
                                         <td class="text-right">{{ number_format($customer->real_opening_balance ?? 0, 2) }}</td>
                                         <td class="text-right">{{ number_format($customer->total_sales ?? 0, 2) }}</td>
                                         <td class="text-right">{{ number_format($customer->total_paid ?? 0, 2) }}</td>
+                                        <td class="text-right">{{ number_format($customer->ledger_adjustments, 2) }}</td>
                                         <td class="text-right">
                                             @if($customer->real_current_balance < 0)
                                                 <span class="text-success">Adv: {{ number_format(abs($customer->real_current_balance), 2) }}</span>
@@ -128,7 +127,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="7" class="text-center text-danger">No customers found.</td>
+                                        <td colspan="8" class="text-center text-danger">No customers found.</td>
                                     </tr>
                                 @endforelse
                                 <tr>
@@ -136,6 +135,7 @@
                                     <th class="text-right">{{ number_format($totalOpening, 2) }}</th>
                                     <th class="text-right">{{ number_format($totalSale, 2) }}</th>
                                     <th class="text-right">{{ number_format($totalPaid, 2) }}</th>
+                                    <th class="text-right">{{ number_format($totalAdjustments, 2) }}</th>
                                     <th class="text-right">{{ number_format($totalCurrent, 2) }}</th>
                                 </tr>
                             </tbody>
