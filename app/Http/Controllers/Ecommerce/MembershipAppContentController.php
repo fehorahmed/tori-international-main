@@ -6,8 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Membership\AppBanner;
 use App\Models\Membership\AppProduct;
 use App\Models\Settings\Product;
+use App\Services\ImageFile;
 use App\Traits\UploadTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Intervention\Image\Exceptions\DecoderException;
+use Intervention\Image\ImageManager;
+use Throwable;
 
 class MembershipAppContentController extends Controller
 {
@@ -79,18 +85,46 @@ class MembershipAppContentController extends Controller
     {
         $data = $request->validate([
             'title' => 'nullable|string|max:255',
-            'image' => ($editing ? 'nullable' : 'required').'|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'image' => [$editing ? 'nullable' : 'required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.AppBanner::MAX_UPLOAD_KB],
             'url' => 'nullable|url:http,https|max:2048',
             'sort_order' => 'nullable|integer|min:0|max:100000',
             'status' => 'required|boolean',
-        ]);
+        ], ['image.max' => 'The banner image must not exceed 4 MB.']);
+
+        $newImage = null;
         if ($request->hasFile('image')) {
-            $newImage = $this->uploadImage($request->file('image'), 'membership/app-banners');
-            if ($editing && $appBanner->image) $this->deleteFile($appBanner->image);
+            try {
+                $image = ImageManager::gd()->read($request->file('image')->getRealPath())
+                    ->cover(AppBanner::IMAGE_WIDTH, AppBanner::IMAGE_HEIGHT)
+                    ->toWebp(80);
+            } catch (DecoderException) {
+                throw ValidationException::withMessages(['image' => 'The banner image could not be read.']);
+            }
+
+            $newImage = ImageFile::store($image, 'uploads/membership/app-banners');
             $data['image'] = $newImage;
+        } else {
+            unset($data['image']);
         }
         $data['sort_order'] = $data['sort_order'] ?? 0;
-        $appBanner->fill($data)->save();
+
+        try {
+            $previousImage = DB::transaction(function () use ($appBanner, $editing, $data) {
+                $banner = $editing ? AppBanner::lockForUpdate()->findOrFail($appBanner->getKey()) : $appBanner;
+                $previousImage = $banner->image;
+                $banner->fill($data)->saveOrFail();
+
+                return $previousImage;
+            });
+        } catch (Throwable $exception) {
+            $this->deleteFile($newImage);
+
+            throw $exception;
+        }
+
+        if ($newImage !== null) {
+            $this->deleteFile($previousImage);
+        }
 
         return redirect()->route('membership-app.banners')->with('success', 'App banner saved.');
     }

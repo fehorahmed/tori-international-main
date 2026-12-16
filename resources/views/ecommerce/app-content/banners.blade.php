@@ -18,7 +18,12 @@
 <div class="modal fade" id="bannerModal" tabindex="-1"><div class="modal-dialog"><form id="bannerForm" method="POST" enctype="multipart/form-data" action="{{ route('membership-app.banners.save') }}" class="modal-content">
     @csrf<div id="methodField"></div><div class="modal-header"><h5 class="modal-title">Add App Banner</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
     <div class="modal-body"><div class="form-group"><label>Title (optional)</label><input name="title" class="form-control" maxlength="255"></div>
-        <div class="form-group"><label>Banner image</label><input name="image" type="file" class="form-control" accept="image/jpeg,image/png,image/webp"><small class="text-muted">Landscape image recommended; maximum 5 MB.</small><img id="bannerPreview" class="mt-2" style="display:none;max-width:100%"></div>
+        <div class="form-group">
+            <label for="bannerImage">Banner image ({{ \App\Models\Membership\AppBanner::IMAGE_WIDTH }} × {{ \App\Models\Membership\AppBanner::IMAGE_HEIGHT }} px)</label>
+            <input id="bannerImage" name="image" type="file" class="form-control" accept="image/jpeg,image/png,image/webp">
+            <small class="text-muted">Maximum {{ \App\Models\Membership\AppBanner::MAX_UPLOAD_KB / 1024 }} MB.</small>
+            <img id="bannerPreview" class="mt-2" style="display:none;max-width:100%">
+        </div>
         <div class="form-group"><label>Click URL (optional)</label><input name="url" type="url" class="form-control" placeholder="https://example.com"></div>
         <div class="form-row"><div class="form-group col"><label>Position</label><input name="sort_order" type="number" min="0" value="0" class="form-control"></div><div class="form-group col"><label>Status</label><select name="status" class="form-control"><option value="1">Active</option><option value="0">Inactive</option></select></div></div>
     </div><div class="modal-footer"><button class="btn btn-primary">Save Banner</button></div>
