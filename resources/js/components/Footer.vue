@@ -233,14 +233,6 @@
                             <span class="font-semibold">App Store</span>
                         </span>
                     </button>
-                    <a href="/downloads/tori-member.apk" download="tori-member.apk"
-                        class="flex items-center gap-2 bg-primary_color text-white px-3 py-2 rounded-lg shadow hover:shadow-md transition">
-                        <span class="text-[25px] fas fa-download" aria-hidden="true"></span>
-                        <span class="flex flex-col text-sm">
-                            <span class="text-[10px]">Android APK</span>
-                            <span class="font-semibold">Manual Download</span>
-                        </span>
-                    </a>
                 </div>
             </div>
 

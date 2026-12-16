@@ -4,13 +4,13 @@
         <header>
             <div  class="header-top border-bottom bg-white ">
                 <div class="container custom_container header-top-container">
-                    <div class="row">
+                    <div class="row align-items-center">
                         <div class="col-xl-2 col-lg-2 col-3">
-                            <div class="text-left header-top-left pt-2"><router-link :to="{ name: 'home' }"><img src="/img/logo.png" style="height: 70px;" class="img-responsive img"  alt="Ecommerce"></router-link></div>
+                            <div class="text-left header-top-left pt-2"><router-link :to="{ name: 'home' }"><img src="/img/logo.png" class="header-logo img-responsive img" alt="Ecommerce"></router-link></div>
                         </div> 
                         <div class="col-xl-10 py-3 col-lg-10 col-9 head-search">
-                            <div class="d-flex navbar row">
-                                <div class="input-class text-left col-xl-9 col-lg-9 col-10">
+                            <div class="header-tools">
+                                <div class="header-search-box text-left">
                                     <div class="between-header p-0  rounded mb-0 head-left">                        
                                         <div class="input-group">
                                             <!-- <TypingInput/> -->
@@ -50,8 +50,19 @@
                                     </div> 
                                 </div>
 
-                                <div class="col-xl-3 col-lg-3 col-2 text-right">
-                                    <ul>
+                                <a href="/downloads/tori-member.apk" download="tori-member.apk"
+                                    aria-label="Android APK Manual Download"
+                                    class="apk-download flex items-center gap-2 rounded-lg bg-primary_color text-white px-3 shadow hover:shadow-md hover:text-white transition">
+                                    <span class="fas fa-download" aria-hidden="true"></span>
+                                    <span class="d-none d-md-flex flex-col text-left">
+                                        <span class="text-[10px]">Android APK</span>
+                                        <span class="text-sm font-semibold">Manual Download</span>
+                                    </span>
+                                    <span class="d-md-none text-xs font-semibold">APK</span>
+                                </a>
+
+                                <div class="text-right">
+                                    <ul class="mb-0 whitespace-nowrap">
                                         
                                         <li class="d-lg-inline-block d-md-none d-sm-none d-none">
                                             <router-link
@@ -290,5 +301,62 @@ export default {
 </script>
   
 <style scoped>
+.header-logo {
+    height: 70px;
+    object-fit: contain;
+}
 
+.header-tools {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: clamp(8px, 1.2vw, 20px);
+}
+
+.header-search-box {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 72%;
+}
+
+.header-search-box .between-header input {
+    padding-right: 58px;
+}
+
+.apk-download {
+    flex: none;
+    min-height: 43px;
+    white-space: nowrap;
+}
+
+@media (max-width: 991px) {
+    .header-search-box {
+        max-width: none;
+    }
+}
+
+@media (max-width: 575px) {
+    .header-top .header-logo {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .header-search-box .between-header {
+        height: 32px;
+    }
+
+    .header-search-box .between-header input {
+        padding-left: 8px;
+        padding-right: 34px;
+    }
+
+    .header-search-box .between-header .btn.btn-danger {
+        padding-inline: 9px;
+    }
+
+    .apk-download {
+        min-height: 36px;
+        padding-inline: 8px !important;
+    }
+}
 </style>

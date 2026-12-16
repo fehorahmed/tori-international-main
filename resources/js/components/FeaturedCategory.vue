@@ -22,7 +22,7 @@
         <div v-if="!categoryLoading">
             <Swiper
                 :modules="modules"
-                :slides-per-view="4"
+                :slides-per-view="3"
                 :space-between="10"
                 :breakpoints="{
                     640: { slidesPerView: 4, spaceBetween: 10 },
@@ -40,56 +40,32 @@
                     v-for="category in f_categories"
                     :key="category.id"
                 >
-                    <div
-                        class="product_thumb top_thumb bg-white rounded-[5px] pt-1 shadow-sm hover:shadow-md transition"
+                    <router-link
+                        :to="{ name: 'products', params: { slug: category.slug } }"
+                        class="category-card bg-white rounded-[5px] shadow-sm hover:shadow-md transition"
                     >
-                        <div class="cat_effect">
-                            <div
-                                class="pro_image flex justify-center items-center"
-                            >
-                                <router-link
-                                    :to="{
-                                        name: 'products',
-                                        params: { slug: category.slug },
-                                    }"
-                                    class="block"
-                                >
-                                    <img
-                                        :src="'/' + category.image"
-                                        class="mx-auto h-12 w-12 object-contain"
-                                        alt="category"
-                                    />
-                                </router-link>
-                            </div>
-                            <div class="main_text pt-0">
-                                <p
-                                    class="text-center pro-heading my-0 text-xs md:text-sm lg:text-base text-uppercase"
-                                >
-                                    <router-link
-                                        :to="{
-                                            name: 'products',
-                                            params: { slug: category.slug },
-                                        }"
-                                        class="md:text-[12px] text-[10px] text-gray-600 hover:text-gray-900 transition"
-                                    >
-                                        {{ category.name }}
-                                    </router-link>
-                                </p>
-                            </div>
-                        </div>
-                    </div>
+                        <img
+                            :src="categoryImage(category.image)"
+                            class="category-image"
+                            alt=""
+                            @error="showImageFallback"
+                        />
+                        <span class="category-name text-[10px] md:text-xs text-uppercase">
+                            {{ category.name }}
+                        </span>
+                    </router-link>
                 </SwiperSlide>
             </Swiper>
         </div>
 
         <!-- Skeleton Loader -->
-        <div v-else class="grid grid-cols-6 gap-4">
+        <div v-else class="grid grid-cols-3 gap-4 md:grid-cols-6">
             <div
                 v-for="n in 6"
                 :key="n"
                 class="bg-white rounded shadow p-3 animate-pulse"
             >
-                <div class="bg-gray-300 w-full h-32 rounded"></div>
+                <div class="category-image bg-gray-300 rounded"></div>
                 <div class="bg-gray-300 h-4 w-3/4 mx-auto mt-3 rounded"></div>
             </div>
         </div>
@@ -106,6 +82,8 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 
+const categoryImageFallback = "/img/no-image.webp";
+
 export default {
     name: "FeaturedCategory",
     components: { Swiper, SwiperSlide },
@@ -117,11 +95,56 @@ export default {
     computed: {
         ...mapGetters("home", ["f_categories", "categoryLoading"]),
     },
+    methods: {
+        categoryImage(path) {
+            if (!path) return categoryImageFallback;
+            if (/^(https?:)?\/\//i.test(path)) return path;
+
+            return `/${path.replace(/^\/+/, "")}`;
+        },
+        showImageFallback(event) {
+            const image = event.currentTarget;
+            if (image.getAttribute("src") !== categoryImageFallback) {
+                image.src = categoryImageFallback;
+            }
+        },
+    },
 };
 </script>
 <style>
+#featured_category .category-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 6px 8px;
+    text-align: center;
+    color: #4b5563;
+}
+
+#featured_category .category-image {
+    display: block;
+    width: 100%;
+    height: clamp(72px, 7vw, 104px);
+    object-fit: contain;
+}
+
+#featured_category .category-name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5em;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+#featured_category .category-card:hover,
+#featured_category .category-card:focus-visible {
+    color: var(--primary-color);
+}
+
 #featured_category .swiper-button-prev:after,
-.swiper-button-next:after {
+#featured_category .swiper-button-next:after {
     font-size: 20px;
     color: var(--primary-color);
 }
