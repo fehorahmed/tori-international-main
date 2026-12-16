@@ -66,6 +66,7 @@ Route::prefix('shomriddhi-advance')->name('shomriddhi-advance.')->middleware('pe
         Route::get('/members', [MembershipReportController::class, 'members'])->name('members');
         Route::get('/deposit-withdraw', [MembershipReportController::class, 'deposit_withdraw'])->name('deposit_withdraw');
         Route::get('/agents', [MembershipReportController::class, 'agents'])->name('agents');
+        Route::get('/agents/dynamic', [MembershipReportController::class, 'agentsDynamic'])->name('agents_dynamic');
         Route::get('/referral-bonus', [MembershipReportController::class, 'referrals'])->name('referrals');
         Route::get('/ledger', [ReportController::class, 'ledger'])->name('ledger')->middleware('permission:shomriddhi_advance_ledger_report');
         Route::get('/get-filtered-accounts', [ReportController::class, 'getFilteredAccounts'])->name('get_filtered_accounts')->middleware('permission:shomriddhi_advance_ledger_report');

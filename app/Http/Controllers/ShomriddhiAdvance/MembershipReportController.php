@@ -9,14 +9,59 @@ use App\Models\ShomriddhiAdvance\ShomriddhiGroup;
 use App\Models\Supplier;
 use App\Models\User;
 use App\Services\Reports\MembershipReports;
+use App\Services\Reports\AgentDynamicReport;
+use App\Support\ReportBranch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class MembershipReportController extends Controller
 {
     public function members(Request $request) { return $this->report($request, 'members'); }
     public function agents(Request $request) { return $this->report($request, 'agents'); }
     public function referrals(Request $request) { return $this->report($request, 'referrals'); }
+
+    public function agentsDynamic(Request $request, AgentDynamicReport $service)
+    {
+        abort_unless(auth()->user()->role === 'Admin', 403);
+        $branchId = ReportBranch::id($request);
+        $branch = $branchId === null ? new SisterConcern(['name' => 'All Branches']) : SisterConcern::findOrFail($branchId);
+        $agents = MembershipAgent::with('customer')
+            ->whereHas('customer', fn ($query) => $query->whereReportBranch('origin_sister_concern_id', $branchId))
+            ->orderBy('agent_code')->get()->keyBy('id');
+        $agentLabels = $agents->map(fn ($agent) => implode(' / ', array_filter([
+            $agent->customer->name, $agent->agent_code, $agent->customer->mobile_no,
+        ])))->all();
+        $options = ['agent_id' => ['Agent', $agentLabels], 'report_type' => ['Report Type', AgentDynamicReport::TYPES]];
+        $requiredFilters = ['agent_id', 'report_type', 'start_date', 'end_date'];
+        $kind = 'agents_dynamic';
+        $title = 'Agent Report Dynamic';
+        $dateLabel = 'Date';
+
+        if (!$request->has('search')) {
+            return view('shomriddhi_advance.reports.membership_filters', compact('kind', 'title', 'dateLabel', 'branch', 'options', 'requiredFilters'));
+        }
+
+        $filters = $request->validate([
+            'agent_id' => 'required|integer|min:1',
+            'report_type' => ['required', Rule::in(array_keys(AgentDynamicReport::TYPES))],
+            'start_date' => 'required|date_format:Y-m-d',
+            'end_date' => 'required|date_format:Y-m-d|after_or_equal:start_date',
+        ]);
+        $agent = $agents->get((int) $filters['agent_id']);
+        if (!$agent) {
+            throw ValidationException::withMessages(['agent_id' => 'Select an agent from the report branch.']);
+        }
+        if (ReportBranch::allowed()) {
+            $filters['report_branch_id'] = $branchId ?? 'all';
+        }
+        $filterLabels = ['Agent' => $agentLabels[$agent->id], 'Report Type' => AgentDynamicReport::TYPES[$filters['report_type']]];
+        $report = $service->build($agent, $branchId, $filters);
+        $dateLabel = $report['date_label'];
+
+        return view('shomriddhi_advance.reports.membership_report', compact('kind', 'title', 'dateLabel', 'branch', 'filters', 'filterLabels', 'report'));
+    }
 
     public function deposit_withdraw(Request $request) { return $this->report($request, 'deposit_withdraw'); }
 

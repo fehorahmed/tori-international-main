@@ -5,7 +5,9 @@
     <div class="card-header bg-gradient-info text-white"><h3 class="card-title">{{ $title }}</h3></div>
     <div class="card-body">
         <p>Branch: <strong>{{ $branch->code }} — {{ $branch->name }}</strong></p>
-        <p class="text-muted">Date filter: {{ $dateLabel }}. Leave dates blank for all dates.</p>
+        @if(empty($requiredFilters))
+            <p class="text-muted">Date filter: {{ $dateLabel }}. Leave dates blank for all dates.</p>
+        @endif
         <form id="membership-report-filters" method="GET" target="_blank" action="{{ route('shomriddhi-advance.reports.'.$kind) }}">
 
             <div class="row align-items-end">
@@ -13,15 +15,15 @@
                 @foreach(['start_date' => 'From', 'end_date' => 'To'] as $field => $label)
                 <div class="col-md-3 form-group">
                     <label for="{{ $field }}">{{ $dateLabel }} — {{ $label }} <small class="text-muted font-weight-normal">(Default Today)</small></label>
-                    <input type="date" id="{{ $field }}" name="{{ $field }}" class="form-control" value="{{ old($field, request($field, now()->toDateString())) }}">
+                    <input type="date" id="{{ $field }}" name="{{ $field }}" class="form-control" value="{{ old($field, request($field, now()->toDateString())) }}" @if(in_array($field, $requiredFilters ?? [], true)) required @endif>
                     @error($field)<div class="text-danger">{{ $message }}</div>@enderror
                 </div>
                 @endforeach
                 @foreach($options as $field => [$label, $values])
                 <div class="col-md-3 form-group">
                     <label for="{{ $field }}">{{ $label }}</label>
-                    <select id="{{ $field }}" name="{{ $field }}" class="form-control report-select">
-                        <option value="">All</option>
+                    <select id="{{ $field }}" name="{{ $field }}" class="form-control report-select" @if(in_array($field, $requiredFilters ?? [], true)) required @endif>
+                        <option value="">{{ in_array($field, $requiredFilters ?? [], true) ? 'Select '.$label : 'All' }}</option>
                         @foreach($values as $value => $text)
                         <option value="{{ $value }}" @selected((string) old($field, request($field)) === (string) $value)>{{ $text }}</option>
                         @endforeach
