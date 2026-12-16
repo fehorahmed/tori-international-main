@@ -49,12 +49,20 @@
             </div>
             <div v-if="setting.banner_image_status_5 == 1" class="flex flex-col">
                 <div class="ad_area">
-                    <img
+                    <component
                         v-if="!homeLoading"
-                        :src="'/' + setting.banner_image_5"
-                        class="img-fluid rounded w-full mt-4 animate__animated animate__fadeInUp"
-                        alt="add"
-                    />
+                        :is="bannerFiveLink ? 'a' : 'div'"
+                        :href="bannerFiveLink"
+                        :target="bannerFiveLink ? '_blank' : undefined"
+                        :rel="bannerFiveLink ? 'noopener noreferrer' : undefined"
+                        class="block mt-4"
+                    >
+                        <img
+                            :src="'/' + setting.banner_image_5"
+                            class="img-fluid rounded w-full animate__animated animate__fadeInUp"
+                            alt="Promotional banner"
+                        />
+                    </component>
                     <div
                         v-else
                         class="w-full h-[100px] bg-gray-200 animate-pulse rounded mt-4"
@@ -275,6 +283,17 @@ export default {
             "homeLoading",
             "setting",
         ]),
+        bannerFiveLink() {
+            const link = this.setting.banner_image_link_5?.trim();
+            if (!link) return undefined;
+
+            try {
+                const url = new URL(link, window.location.origin);
+                return ["http:", "https:"].includes(url.protocol) ? url.href : undefined;
+            } catch {
+                return undefined;
+            }
+        },
     },
     created() {
         this.fetchHomeData();
