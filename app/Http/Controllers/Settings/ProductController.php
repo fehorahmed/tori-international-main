@@ -183,6 +183,7 @@ class ProductController extends Controller
             'emi_interest' => 'nullable|numeric|min:0',
         ]);
 
+        $image = null;
         // Start a database transaction
         DB::beginTransaction();
 
@@ -200,9 +201,8 @@ class ProductController extends Controller
 
             $newCode = Product::generateProductCode($category->name, $request->name, $category->code); // Use original name and category code for code generation
 
-            $image = null;
-            if ($request->hasFile('image')){
-                $image = $this->uploadImage($request->file('image'), 'product/image');
+            if ($request->hasFile('image')) {
+                $image = $this->uploadImage($request->file('image'), Product::IMAGE_UPLOAD_PATH, squareSize: Product::IMAGE_SIZE);
             }
             $validatedData['image'] = $image;
             $validatedData['code'] = $newCode;
@@ -226,16 +226,16 @@ class ProductController extends Controller
 
             // Commit the transaction
             DB::commit();
-
-            // Redirect to the index page with a success message
-            return redirect()->route('product.index',['product_type'=>$request->product_type])->with('success', 'Product created successfully');
         } catch (\Exception $e) {
             // Roll back the transaction in case of an error
             DB::rollback();
+            $this->deleteFile($image);
 
             // Handle the error and redirect with an error message
             return redirect()->back()->withInput()->with('error', 'An error occurred while creating the Product: '.$e->getMessage());
         }
+
+        return redirect()->route('product.index',['product_type'=>$request->product_type])->with('success', 'Product created successfully');
     }
 
     /**
@@ -295,6 +295,9 @@ class ProductController extends Controller
             'emi_interest' => 'nullable|numeric|min:0',
         ]);
 
+        $image = null;
+        $previousImage = null;
+        unset($validatedData['image']);
         // Start a database transaction
         DB::beginTransaction();
 
@@ -308,17 +311,17 @@ class ProductController extends Controller
             }
             $validatedData['name'] = $productName;
 
-            $image = $product->image;
-            if ($request->hasFile('image')){
-                $this->deleteFile($product->image);
-                $image = $this->uploadImage($request->file('image'), 'product/image');
+            if ($request->hasFile('image')) {
+                $image = $this->uploadImage($request->file('image'), Product::IMAGE_UPLOAD_PATH, squareSize: Product::IMAGE_SIZE);
+                $product = Product::whereKey($product->id)->lockForUpdate()->firstOrFail();
+                $previousImage = $product->image;
+                $validatedData['image'] = $image;
             }
-            $validatedData['image'] = $image;
             $validatedData['product_type'] = $request->product_type; // Finished Product
             $validatedData['category_id'] = $validatedData['product_category'];
             $validatedData['sub_category_id'] = $request->sub_category;
             $validatedData['unit_id'] = $validatedData['unit'];
-            $validatedData['brand_id'] = $validatedData['brand'];
+            $validatedData['brand_id'] = $request->brand;
             $validatedData['has_warranty'] = $request->has_warranty;
             $validatedData['warranty_duration'] = $request->has_warranty ? $request->warranty_duration : null;
             $validatedData['warranty_type'] = $request->has_warranty ? $request->warranty_type : 'Month';
@@ -332,18 +335,29 @@ class ProductController extends Controller
 
             // Commit the transaction
             DB::commit();
-
-            // Redirect to the index page with a success message
-            return redirect()->route('product.index',['product_type'=>$request->product_type])->with('success', 'Product updated successfully');
         } catch (\Exception $e) {
             // Roll back the transaction in case of an error
             DB::rollback();
+            $this->deleteFile($image);
 
             // Handle the error and redirect with an error message
             return redirect()->back()->withInput()
                 ->with('error', 'An error occurred while updating the Product: '.$e->getMessage());
         }
 
+        if ($previousImage) {
+            $path = ltrim($previousImage, '/');
+            try {
+                if (preg_match('~^uploads/product/image/(?:optimized/)?[\w.-]+\.(?:jpe?g|png|webp)$~i', $path)
+                    && !Product::withTrashed()->whereIn('image', [$path, '/'.$path])->exists()) {
+                    $this->deleteFile($path);
+                }
+            } catch (\Exception $e) {
+                report($e);
+            }
+        }
+
+        return redirect()->route('product.index',['product_type'=>$request->product_type])->with('success', 'Product updated successfully');
     }
 
     /**

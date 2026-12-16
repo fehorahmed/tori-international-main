@@ -7,11 +7,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Settings\Product;
 use App\Models\Settings\Category;
 use App\Models\Ecommerce\Filter;
+use App\Services\CategoryImage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Validation\Rule;
-use Ramsey\Uuid\Uuid;
 use Yajra\DataTables\Facades\DataTables;
 
 class ProductCategoryController extends Controller
@@ -49,7 +50,8 @@ class ProductCategoryController extends Controller
 
             })
             ->editColumn('image', function (Category $category) {
-                return '<img height="50px" src="'.asset(file_exists($category->image) ? $category->image : 'img/no-image.webp').'">';
+                $image = $category->image;
+                return '<img height="50px" src="'.asset($image && is_file(public_path(ltrim($image, '/'))) ? $image : 'img/no-image.webp').'">';
             })
             ->addColumn('status', function (Category $category) {
                 $route = route('product-categories.toggle_status', $category->id);
@@ -78,7 +80,7 @@ class ProductCategoryController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request, CategoryImage $categoryImage)
     {
         if (!auth()->user()->hasPermissionTo('product_category_create')) {
             abort(403, 'Unauthorized');
@@ -98,18 +100,13 @@ class ProductCategoryController extends Controller
             ],
         ]);
 
+        $image = null;
         DB::beginTransaction();
 
         try {
 
-            $image = null;
-            if ($request->hasFile('image')){
-                // Upload Image
-                $file = $request->file('image');
-                $filename = Uuid::uuid1()->toString() . '.' . $file->extension();
-                $destinationPath = 'uploads/product_category/image';
-                $file->move(public_path($destinationPath), $filename);
-                $image = 'uploads/product_category/image/' . $filename;
+            if ($request->hasFile('image')) {
+                $image = $categoryImage->store($categoryImage->encode($request->file('image')->getRealPath()));
             }
             $validatedData['image'] = $image;
             $validatedData['create_user_id'] = auth()->id();
@@ -122,13 +119,16 @@ class ProductCategoryController extends Controller
             $product = Category::create($validatedData);
 
             DB::commit();
-            // Redirect to the index page with a success message
-            return redirect()->route('product-categories.index', ['product_type' => $request->product_type])->with('success', 'Product category created successfully');
         } catch (\Exception $e) {
             DB::rollBack();
+            if ($image !== null) {
+                File::delete(public_path($image));
+            }
             // Handle the error and redirect with an error message
             return redirect()->back()->withInput()->with('error', 'An error occurred while creating the Product category: ' . $e->getMessage());
         }
+
+        return redirect()->route('product-categories.index', ['product_type' => $request->product_type])->with('success', 'Product category created successfully');
     }
 
 
@@ -149,7 +149,7 @@ class ProductCategoryController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Category $product_category)
+    public function update(Request $request, Category $product_category, CategoryImage $categoryImage)
     {
         if (!auth()->user()->hasPermissionTo('product_category_edit')) {
             abort(403, 'Unauthorized');
@@ -173,35 +173,46 @@ class ProductCategoryController extends Controller
             ],
         ]);
 
+        $image = null;
+        $previousImage = null;
+        unset($validatedData['image']);
         DB::beginTransaction();
 
         try {
-            $image = $product_category->image;
-            if ($request->hasFile('image')){
-                if (file_exists($product_category->image)){
-                    unlink($product_category->image);
-                }
-                // Upload Image
-                $file = $request->file('image');
-                $filename = Uuid::uuid1()->toString() . '.' . $file->extension();
-                $destinationPath = 'uploads/product_category/image';
-                $file->move(public_path($destinationPath), $filename);
-                $image = 'uploads/product_category/image/' . $filename;
+            if ($request->hasFile('image')) {
+                $image = $categoryImage->store($categoryImage->encode($request->file('image')->getRealPath()));
+                $product_category = Category::whereKey($product_category->id)->lockForUpdate()->firstOrFail();
+                $previousImage = $product_category->image;
+                $validatedData['image'] = $image;
             }
-            $validatedData['image'] = $image;
             $validatedData['alter_user_id'] = auth()->id();
 
             $product_category->update($validatedData);
 
             DB::commit();
-            // Redirect to the index page with a success message
-            return redirect()->route('product-categories.index', ['product_type' => $request->product_type])->with('success', 'Product category updated successfully');
         } catch (\Exception $e) {
             DB::rollBack();
+            if ($image !== null) {
+                File::delete(public_path($image));
+            }
             // Handle the error and redirect with an error message
             return redirect()->back()->withInput()
                 ->with('error', 'An error occurred while updating the Product category: ' . $e->getMessage());
         }
+
+        if ($previousImage !== null) {
+            $path = ltrim($previousImage, '/');
+            try {
+                if (preg_match('~^uploads/product_category/image/(?:optimized/)?[\w.-]+\.(?:jpe?g|png|webp)$~i', $path)
+                    && !Category::withTrashed()->whereIn('image', [$path, '/'.$path])->exists()) {
+                    File::delete(public_path($path));
+                }
+            } catch (\Exception $e) {
+                report($e);
+            }
+        }
+
+        return redirect()->route('product-categories.index', ['product_type' => $request->product_type])->with('success', 'Product category updated successfully');
     }
 
     /**

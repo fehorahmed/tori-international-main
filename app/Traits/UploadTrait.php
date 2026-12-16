@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Services\ImageFile;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Drivers\Gd\Driver;
 use Illuminate\Support\Str;
@@ -12,9 +13,13 @@ trait UploadTrait
     /**
      * Upload and resize image, convert to WebP (Intervention Image v3)
      */
-    public function uploadImage($file, $path, $width = null, $height = null)
+    public function uploadImage($file, $path, $width = null, $height = null, ?int $squareSize = null)
     {
         if (!$file) return null;
+
+        if ($squareSize !== null) {
+            return ImageFile::store(ImageFile::squareWebp($file->getRealPath(), $squareSize), 'uploads/'.$path);
+        }
 
         $filename = Str::uuid() . '.webp';
         $destinationPath = public_path('uploads/' . $path);

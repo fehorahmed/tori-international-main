@@ -143,13 +143,14 @@ class EcomProductController extends Controller
         }
         $newCode = $category->prefix . '-' . str_pad($nextCodeNumber, 4, '0', STR_PAD_LEFT);
 
-        $image = null;
-        if ($request->hasFile('image')){
-            $image = $this->uploadImage($request->file('image'), 'product/image');
-        }
         \App\Services\Membership\DiscountService::validateRates($request->discount, $request->input('member_discount_percent', 0));
+        $image = null;
         DB::beginTransaction();
         try{
+            if ($request->hasFile('image')) {
+                $image = $this->uploadImage($request->file('image'), Product::IMAGE_UPLOAD_PATH, squareSize: Product::IMAGE_SIZE);
+            }
+
             $slug = $request->slug ?: Str::slug($request->name);
             $product = new Product();
             $product->name = $request->name;
@@ -188,11 +189,13 @@ class EcomProductController extends Controller
             $product->save();
             DB::commit();
 
-            return redirect()->route('ecom_product')->with('message', 'Product add successfully.');
         }catch(Exception $exception){
             DB::rollBack();
+            $this->deleteFile($image);
             return redirect()->back()->with('error', $exception->getMessage());
         }
+
+        return redirect()->route('ecom_product')->with('message', 'Product add successfully.');
     }
 
     public function edit(Product $product) {
@@ -238,13 +241,17 @@ class EcomProductController extends Controller
         ]);
 
         \App\Services\Membership\DiscountService::validateRates($request->discount, $request->input('member_discount_percent') ?? $product->member_discount_percent ?? 0);
-        $image = $product->image;
-        if ($request->hasFile('image')){
-            $this->deleteFile($product->image);
-            $image = $this->uploadImage($request->file('image'), 'product/image');
-        }
+        $image = null;
+        $previousImage = null;
         DB::beginTransaction();
         try{
+            if ($request->hasFile('image')) {
+                $image = $this->uploadImage($request->file('image'), Product::IMAGE_UPLOAD_PATH, squareSize: Product::IMAGE_SIZE);
+                $product = Product::whereKey($product->id)->lockForUpdate()->firstOrFail();
+                $previousImage = $product->image;
+                $product->image = $image;
+            }
+
             $slug = $request->slug ?: Str::slug($request->name);
             $product->name = $request->name;
             $product->slug = $slug;
@@ -255,7 +262,6 @@ class EcomProductController extends Controller
             $product->alert_quantity = $request->alert_quantity;
             $product->short_description = $request->short_description;
             $product->description = $request->description;
-            $product->image = $image;
             if ($request->has('referral_bonus_percent')) {
                 $product->referral_bonus_percent = $request->input('referral_bonus_percent') ?? 0;
             }
@@ -284,11 +290,25 @@ class EcomProductController extends Controller
 
             DB::commit();
 
-            return redirect()->route('ecom_product')->with('message', 'Product edit successfully.');
         }catch(Exception $exception){
             DB::rollBack();
+            $this->deleteFile($image);
             return redirect()->back()->with('error', $exception->getMessage());
         }
+
+        if ($previousImage) {
+            $path = ltrim($previousImage, '/');
+            try {
+                if (preg_match('~^uploads/product/image/(?:optimized/)?[\w.-]+\.(?:jpe?g|png|webp)$~i', $path)
+                    && !Product::withTrashed()->whereIn('image', [$path, '/'.$path])->exists()) {
+                    $this->deleteFile($path);
+                }
+            } catch (Exception $exception) {
+                report($exception);
+            }
+        }
+
+        return redirect()->route('ecom_product')->with('message', 'Product edit successfully.');
     }
     public function productImages(Product $product) {
         $units = Unit::where('status',1)->get();

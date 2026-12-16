@@ -11,6 +11,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Product extends Model
 {
     use HasFactory,SoftDeletes;
+
+    public const IMAGE_SIZE = 1024;
+    public const IMAGE_UPLOAD_PATH = 'product/image/optimized';
+
     protected $guarded = [];
 
     protected $hidden = ['referral_bonus_percent'];

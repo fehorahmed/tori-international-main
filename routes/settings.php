@@ -4,6 +4,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Settings\DashboardController;
 use App\Http\Controllers\Settings\BrandController;
 use App\Http\Controllers\Settings\ProductCategoryController;
+use App\Http\Controllers\Settings\ImageCompressionController;
 use App\Http\Controllers\Settings\ProductController;
 use App\Http\Controllers\Settings\SubCategoryController;
 use App\Http\Controllers\Settings\UnitController;
@@ -28,6 +29,9 @@ Route::middleware(['check_head_office','permission:settings'])->group(function (
     Route::get('brand-datatable', [BrandController::class, 'dataTable'])->name('brand.datatable')->middleware('permission:brand');
 
     // Product Category
+    Route::match(['get', 'post'], 'product-categories/compress-images', [ImageCompressionController::class, 'categories'])
+        ->name('product-categories.compress-images')
+        ->middleware(['permission:product_category', 'permission:product_category_edit']);
     Route::resource('product-categories', ProductCategoryController::class)->middleware('permission:product_category')->except('show')->middlewareFor(['create','store'],'permission:product_category_create')->middlewareFor(['edit','update'],'permission:product_category_edit')->middlewareFor('destroy','permission:product_category_delete');
     Route::get('product-categories-datatable', [ProductCategoryController::class, 'dataTable'])->name('product-categories.datatable')->middleware('permission:product_category');
     Route::get('product-categories/toggle-status/{product_category}', [ProductCategoryController::class, 'toggleStatus'])->name('product-categories.toggle_status')->middleware(['permission:product_category','permission:product_category_edit']);
@@ -40,6 +44,9 @@ Route::middleware(['check_head_office','permission:settings'])->group(function (
     Route::get('sub-category/toggle-status/{sub_category}', [SubCategoryController::class, 'toggleStatus'])->name('sub-category.toggle_status')->middleware(['permission:product_category','permission:product_category_edit']);
 
     // Product
+    Route::match(['get', 'post'], 'product/compress-images', [ImageCompressionController::class, 'products'])
+        ->name('product.compress-images')
+        ->middleware(['permission:product', 'permission:product_edit']);
     Route::get('product/{product}/branches', [ProductController::class, 'branches'])->name('product.branches')->middleware(['permission:product','permission:product_edit']);
     Route::put('product/{product}/branches', [ProductController::class, 'updateBranches'])->name('product.branches.update')->middleware(['permission:product','permission:product_edit']);
     Route::resource('product', ProductController::class)->middleware('permission:product')->except('show')->middlewareFor(['create','store'],'permission:product_create')->middlewareFor(['edit','update'],'permission:product_edit')->middlewareFor('destroy','permission:product_delete');
