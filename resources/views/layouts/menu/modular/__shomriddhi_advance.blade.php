@@ -111,6 +111,7 @@
 @if(auth()->user()->can('shomriddhi_advance_reports'))
 <li class="nav-header text-uppercase font-weight-bold text-muted mt-2" style="font-size: 0.75rem;">Reports</li>
 <li class="nav-item"><a href="{{ route('shomriddhi-advance.reports.members') }}" class="nav-link {{ request()->routeIs('shomriddhi-advance.reports.members') ? 'active' : '' }}"><i class="fas fa-users nav-icon"></i><p>Member Report</p></a></li>
+<li class="nav-item"><a href="{{ route('shomriddhi-advance.reports.members_dynamic') }}" class="nav-link {{ request()->routeIs('shomriddhi-advance.reports.members_dynamic') ? 'active' : '' }}"><i class="fas fa-list-alt nav-icon"></i><p>Member Report Dynamic</p></a></li>
 @if(auth()->user()->role === 'Admin')
 <li class="nav-item"><a href="{{ route('shomriddhi-advance.reports.agents') }}" class="nav-link {{ request()->routeIs('shomriddhi-advance.reports.agents') ? 'active' : '' }}"><i class="fas fa-user-tie nav-icon"></i><p>Agent Report</p></a></li>
 <li class="nav-item"><a href="{{ route('shomriddhi-advance.reports.agents_dynamic') }}" class="nav-link {{ request()->routeIs('shomriddhi-advance.reports.agents_dynamic') ? 'active' : '' }}"><i class="fas fa-list-alt nav-icon"></i><p>Agent Report Dynamic</p></a></li>

@@ -64,6 +64,7 @@ Route::prefix('shomriddhi-advance')->name('shomriddhi-advance.')->middleware('pe
         Route::get('/members/{recordId}/transactions', [MembershipReportController::class, 'memberDetails'])->whereNumber('recordId')->name('members.details');
         Route::get('/agents/{recordId}/transactions', [MembershipReportController::class, 'agentDetails'])->whereNumber('recordId')->name('agents.details');
         Route::get('/members', [MembershipReportController::class, 'members'])->name('members');
+        Route::get('/members/dynamic', [MembershipReportController::class, 'membersDynamic'])->name('members_dynamic');
         Route::get('/deposit-withdraw', [MembershipReportController::class, 'deposit_withdraw'])->name('deposit_withdraw');
         Route::get('/agents', [MembershipReportController::class, 'agents'])->name('agents');
         Route::get('/agents/dynamic', [MembershipReportController::class, 'agentsDynamic'])->name('agents_dynamic');

@@ -9,7 +9,7 @@ use App\Models\ShomriddhiAdvance\ShomriddhiGroup;
 use App\Models\Supplier;
 use App\Models\User;
 use App\Services\Reports\MembershipReports;
-use App\Services\Reports\AgentDynamicReport;
+use App\Services\Reports\MembershipDynamicReport;
 use App\Support\ReportBranch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,21 +22,41 @@ class MembershipReportController extends Controller
     public function agents(Request $request) { return $this->report($request, 'agents'); }
     public function referrals(Request $request) { return $this->report($request, 'referrals'); }
 
-    public function agentsDynamic(Request $request, AgentDynamicReport $service)
+    public function agentsDynamic(Request $request, MembershipDynamicReport $service)
     {
         abort_unless(auth()->user()->role === 'Admin', 403);
+        return $this->dynamicReport($request, $service, true);
+    }
+
+    public function membersDynamic(Request $request, MembershipDynamicReport $service)
+    {
+        return $this->dynamicReport($request, $service, false);
+    }
+
+    private function dynamicReport(Request $request, MembershipDynamicReport $service, bool $isAgent)
+    {
         $branchId = ReportBranch::id($request);
         $branch = $branchId === null ? new SisterConcern(['name' => 'All Branches']) : SisterConcern::findOrFail($branchId);
-        $agents = MembershipAgent::with('customer')
-            ->whereHas('customer', fn ($query) => $query->whereReportBranch('origin_sister_concern_id', $branchId))
-            ->orderBy('agent_code')->get()->keyBy('id');
-        $agentLabels = $agents->map(fn ($agent) => implode(' / ', array_filter([
-            $agent->customer->name, $agent->agent_code, $agent->customer->mobile_no,
-        ])))->all();
-        $options = ['agent_id' => ['Agent', $agentLabels], 'report_type' => ['Report Type', AgentDynamicReport::TYPES]];
-        $requiredFilters = ['agent_id', 'report_type', 'start_date', 'end_date'];
-        $kind = 'agents_dynamic';
-        $title = 'Agent Report Dynamic';
+        $partyField = $isAgent ? 'agent_id' : 'customer_id';
+        $partyLabel = $isAgent ? 'Agent' : 'Member';
+        if ($isAgent) {
+            $parties = MembershipAgent::with('customer')
+                ->whereHas('customer', fn ($query) => $query->whereReportBranch('origin_sister_concern_id', $branchId))
+                ->orderBy('agent_code')->get()->keyBy('id');
+            $labels = $parties->map(fn ($agent) => implode(' / ', array_filter([
+                $agent->customer->name, $agent->agent_code, $agent->customer->mobile_no,
+            ])))->all();
+        } else {
+            $parties = Supplier::where('type', 'Customer')->whereReportBranch('origin_sister_concern_id', $branchId)
+                ->orderBy('name')->get(['id', 'name', 'member_no', 'mobile_no'])->keyBy('id');
+            $labels = $parties->map(fn ($member) => implode(' / ', array_filter([
+                $member->name, $member->member_no, $member->mobile_no,
+            ])))->all();
+        }
+        $options = [$partyField => [$partyLabel, $labels], 'report_type' => ['Report Type', MembershipDynamicReport::TYPES]];
+        $requiredFilters = [$partyField, 'report_type', 'start_date', 'end_date'];
+        $kind = $isAgent ? 'agents_dynamic' : 'members_dynamic';
+        $title = $partyLabel.' Report Dynamic';
         $dateLabel = 'Date';
 
         if (!$request->has('search')) {
@@ -44,20 +64,20 @@ class MembershipReportController extends Controller
         }
 
         $filters = $request->validate([
-            'agent_id' => 'required|integer|min:1',
-            'report_type' => ['required', Rule::in(array_keys(AgentDynamicReport::TYPES))],
+            $partyField => 'required|integer|min:1',
+            'report_type' => ['required', Rule::in(array_keys(MembershipDynamicReport::TYPES))],
             'start_date' => 'required|date_format:Y-m-d',
             'end_date' => 'required|date_format:Y-m-d|after_or_equal:start_date',
         ]);
-        $agent = $agents->get((int) $filters['agent_id']);
-        if (!$agent) {
-            throw ValidationException::withMessages(['agent_id' => 'Select an agent from the report branch.']);
+        $party = $parties->get((int) $filters[$partyField]);
+        if (!$party) {
+            throw ValidationException::withMessages([$partyField => "Select a {$partyLabel} from the report branch."]);
         }
         if (ReportBranch::allowed()) {
             $filters['report_branch_id'] = $branchId ?? 'all';
         }
-        $filterLabels = ['Agent' => $agentLabels[$agent->id], 'Report Type' => AgentDynamicReport::TYPES[$filters['report_type']]];
-        $report = $service->build($agent, $branchId, $filters);
+        $filterLabels = [$partyLabel => $labels[$party->id], 'Report Type' => MembershipDynamicReport::TYPES[$filters['report_type']]];
+        $report = $service->build($party, $branchId, $filters);
         $dateLabel = $report['date_label'];
 
         return view('shomriddhi_advance.reports.membership_report', compact('kind', 'title', 'dateLabel', 'branch', 'filters', 'filterLabels', 'report'));
