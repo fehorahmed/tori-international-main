@@ -85,30 +85,24 @@
                                             </router-link>
                                         </li>
 
-                                        <li class="dropdown d-inline-block !ml-0 md:!ml-2">
-                                            <span class="dropdown-toggle" role="menu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                <a class="relative 
-                                                        w-9 h-9 sm:w-10 sm:h-10 md:w-10 md:h-10 
-                                                        flex items-center justify-center 
-                                                        text-[13px] sm:text-[15px] md:text-[18px] 
-                                                        text-[#555] bg-[#f5f5f5] rounded-full 
-                                                        transition-all duration-300 ease-linear 
-                                                        cursor-pointer hover:bg-primary_color hover:text-white">
-                                                    <i class="fas fa-user flex items-center justify-center"></i>
-                                                </a>
-
-                                            </span>
-                                            <div v-if="isLoggedIn" class="dropdown-menu r_menu dropdown-menu-right" >
-                                                <router-link class="dropdown-item font-weight-bolder hover:!text-primary_color" :to="{ name: 'account.dashboard' }">dashboard</router-link>
-                                                <router-link class="dropdown-item font-weight-bolder hover:!text-primary_color" :to="{ name: 'account.orders' }">orders</router-link>
-                                                <router-link class="dropdown-item font-weight-bolder hover:!text-primary_color" :to="{ name: 'account.profile' }">profile</router-link>
-                                                <router-link class="dropdown-item font-weight-bolder hover:!text-primary_color" :to="{ name: 'account.password' }">change password</router-link>
-                                            </div>
-                                            <div v-else class="dropdown-menu r_menu dropdown-menu-right" >
-                                                <router-link class="dropdown-item font-weight-bolder hover:!text-primary_color" :to="{ name: 'login' }">log in</router-link>
-                                                <router-link class="dropdown-item font-weight-bolder hover:!text-primary_color" :to="{ name: 'register' }">register</router-link>
-                                            </div>
-                                        </li>
+                                        <Menu as="li" class="relative z-[60] d-inline-block !ml-0 md:!ml-2">
+                                            <MenuButton
+                                                type="button"
+                                                aria-label="Account menu"
+                                                class="flex h-9 w-9 items-center justify-center rounded-full bg-[#f5f5f5] text-[13px] text-[#555] transition-colors hover:bg-primary_color hover:text-white sm:h-10 sm:w-10 sm:text-[15px] md:text-[18px]"
+                                            >
+                                                <i class="fas fa-user" aria-hidden="true"></i>
+                                            </MenuButton>
+                                            <MenuItems class="absolute right-0 top-full mt-2 min-w-[10rem] rounded-md border border-gray-200 bg-white py-1 text-left shadow-lg">
+                                                <MenuItem v-for="link in accountLinks" :key="link.route" v-slot="{ active }">
+                                                    <router-link
+                                                        :to="{ name: link.route }"
+                                                        class="dropdown-item font-weight-bolder"
+                                                        :class="{ '!bg-gray-100 !text-primary_color': active }"
+                                                    >{{ link.label }}</router-link>
+                                                </MenuItem>
+                                            </MenuItems>
+                                        </Menu>
 
                                     </ul>
                                 </div> 
@@ -160,6 +154,7 @@
     <DrawerCategory ref="categoryDrawer"/>
 </template>
 <script>
+import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue';
 import { mapActions, mapGetters } from 'vuex';
 import DrawerCategory from './DrawerCategory.vue';
 import DrawerParent from './DrawerParent.vue';
@@ -197,7 +192,22 @@ export default {
         }),
         ...mapGetters('home', ['categories', 'categoryLoading']),
         ...mapGetters('wishlist', ['wishlistCount', 'wishlistLoading']),
-        ...mapGetters('compare', ['compareCount', 'compareLoading'])
+        ...mapGetters('compare', ['compareCount', 'compareLoading']),
+        accountLinks() {
+            if (this.isLoggedIn) {
+                return [
+                    { route: 'account.dashboard', label: 'Dashboard' },
+                    { route: 'account.orders', label: 'Orders' },
+                    { route: 'account.profile', label: 'Profile' },
+                    { route: 'account.password', label: 'Change Password' },
+                ];
+            }
+
+            return [
+                { route: 'login', label: 'Log In' },
+                { route: 'register', label: 'Register' },
+            ];
+        },
     },
      mounted() {
         this.refreshOffers();
@@ -293,6 +303,10 @@ export default {
     },
     },
     components:{
+        Menu,
+        MenuButton,
+        MenuItem,
+        MenuItems,
         TypingInput,
         DrawerParent,
         DrawerCategory,
