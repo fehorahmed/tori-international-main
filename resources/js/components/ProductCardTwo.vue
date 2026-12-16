@@ -81,13 +81,7 @@
 
       <ProductDiscountRow :product="product" />
 
-      <!-- Add to Cart Button -->
-      <button
-        @click="addToCart(product)"
-        class="mt-2 w-full flex items-center justify-center gap-2 px-3 py-2 bg-[#e8e8e8] text-[#39404a] text-sm font-medium border rounded-md transition-all duration-300 ease-linear group-hover:bg-primary_color group-hover:text-white"
-      >
-        <i class="fas fa-shopping-basket"></i> Add
-      </button>
+      <ProductCardActions :product="product" class="mt-2" />
     </div>
 
     <!-- Modal -->
@@ -116,6 +110,7 @@
 </template>
 
 <script>
+import ProductCardActions from "./product/ProductCardActions.vue";
 import ProductDiscountRow from "./ProductDiscountRow.vue";
 import { Dialog, DialogOverlay, TransitionRoot } from "@headlessui/vue";
 import { mapActions, mapGetters } from "vuex";
@@ -124,6 +119,7 @@ import { useToast } from "vue-toastification";
 export default {
   name: "ProductCardTwo",
   components: {
+    ProductCardActions,
     ProductDiscountRow,
     Dialog,
     DialogOverlay,
@@ -145,7 +141,6 @@ export default {
      ...mapGetters({ isLoggedIn: 'auth/isLoggedIn',}),
   },
   methods: {
-    ...mapActions("cart", ["addToCart"]),
     ...mapActions("wishlist", ["addToWishlist", "removeFromWishlist"]),
     ...mapActions("compare", ["addToCompare", "removeFromCompare"]),
     openModal(link) {

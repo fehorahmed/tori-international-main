@@ -26,7 +26,7 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group {{ $errors->has('banner_image_1') ? 'has-error' :'' }}">
-                                    <label class="col-form-label">Banner Image1 (750x300px)</label>
+                                    <label class="col-form-label">Banner Image 1 (750x300px) (Home: Below New Arrivals, left)</label>
                                     <input type="file" class="form-control" placeholder="Image"
                                                 name="banner_image_1" value="{{ old('banner_image_1') }}">
                                     @if(file_exists($setting->banner_image_1))
@@ -56,7 +56,7 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group {{ $errors->has('banner_image_2') ? 'has-error' :'' }}">
-                                    <label class="col-form-label">Banner Image2 (750x300px)</label>
+                                    <label class="col-form-label">Banner Image 2 (750x300px) (Home: Below New Arrivals, right)</label>
                                     <input type="file" class="form-control" placeholder="Image"
                                             name="banner_image_2" value="{{ old('banner_image_2') }}">
                                     @if(file_exists($setting->banner_image_2))
@@ -86,7 +86,7 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group {{ $errors->has('banner_image_3') ? 'has-error' :'' }}">
-                                    <label class="col-form-label">Banner Image3 (1530x300px)</label>
+                                    <label class="col-form-label">Banner Image 3 (1530x300px) (Home: Between Trending and Featured Products)</label>
                                     <input type="file" class="form-control" placeholder="Image"
                                             name="banner_image_3" value="{{ old('banner_image_3') }}">
                                     @if(file_exists($setting->banner_image_3))
@@ -116,7 +116,7 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group {{ $errors->has('banner_image_4') ? 'has-error' :'' }}">
-                                    <label class="col-form-label">Banner Image4 (270x300px)</label>
+                                    <label class="col-form-label">Banner Image 4 (270x300px) (Home: Right of main slider, hidden on mobile)</label>
                                     <input type="file" class="form-control" placeholder="Image"
                                             name="banner_image_4" value="{{ old('banner_image_4') }}">
                                     @if(file_exists($setting->banner_image_4))
@@ -146,7 +146,7 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group {{ $errors->has('banner_image_5') ? 'has-error' :'' }}">
-                                    <label class="col-form-label">Banner Image5 (1188x140px)</label>
+                                    <label class="col-form-label">Banner Image 5 (1188x140px) (Home: Directly below main slider)</label>
                                     <input type="file" class="form-control" placeholder="Image"
                                             name="banner_image_5" value="{{ old('banner_image_5') }}">
                                     @if(file_exists($setting->banner_image_5))
