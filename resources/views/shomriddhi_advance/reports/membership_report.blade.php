@@ -32,7 +32,6 @@
             <div class="col-6 col-lg"><div class="report-total">{{ $label }}<br><strong>{{ $value }}</strong></div></div>
             @endforeach
         </div>
-        <p class="text-muted small">{{ $report['note'] }}</p>
         <div class="table-responsive">
             <table class="table table-bordered table-striped">
                 <thead><tr><th>S/L</th>@foreach($report['columns'] as $column)<th>{{ $column }}</th>@endforeach</tr></thead>

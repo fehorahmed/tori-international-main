@@ -101,7 +101,6 @@
                                         <h3 class="font-weight-bold">
                                             {{ number_format($totalPurchaseReturnVal - $totalSalesReturnVal, 2) }} Tk
                                         </h3>
-                                        <small>Positive value means you returned more to suppliers than you received from customers.</small>
                                     </div>
                                 </div>
                             </div>

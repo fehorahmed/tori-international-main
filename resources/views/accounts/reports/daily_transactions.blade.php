@@ -6,7 +6,6 @@
     <form action="{{ route('report.daily_transactions') }}" method="GET">
 
         <div class="card-body">
-            <p class="text-muted">All posted income, expenses and ledger movements. Opening balances are excluded.</p>
             <div class="row align-items-end">
                             @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                 @foreach(['start_date' => 'Start Date', 'end_date' => 'End Date'] as $field => $label)

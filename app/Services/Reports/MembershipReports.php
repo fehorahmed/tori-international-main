@@ -56,8 +56,7 @@ class MembershipReports
                 $this->money($account?->principal), $this->money($account?->accrued), $this->money($savings['deposit']), $this->money($savings['withdraw']), $this->money($savings['balance'])];
         }
         return ['columns' => ['Joined', 'Member No', 'Name', 'Mobile', 'Group', 'Registration Source', 'Status', 'KYC', 'Current Savings (Tk)', 'Current Accrued Interest (Tk)', 'Total Deposit (Tk)', 'Total Withdraw (Tk)', 'Closing Ledger Balance (Tk)'],
-            'rows' => $rows, 'detail_links' => $detailLinks, 'totals' => ['Total Deposit (Tk)' => $this->money($depositTotal / 100), 'Total Withdraw (Tk)' => $this->money($withdrawTotal / 100), 'Members' => count($rows), 'Active Members' => $active, 'Current Savings (Tk)' => $this->money($principal / 100), 'Current Accrued Interest (Tk)' => $this->money($accrued / 100)],
-            'note' => 'Date range applies to approved savings transactions. Deposit includes capitalized interest and opening postings; closing ledger balance uses recorded history through the end date. Click a name for matching transaction details. Savings and accrued interest show current active-account balances, not historical balances at the end date. Legacy registrations without a recorded source are shown as Not recorded.'];
+            'rows' => $rows, 'detail_links' => $detailLinks, 'totals' => ['Total Deposit (Tk)' => $this->money($depositTotal / 100), 'Total Withdraw (Tk)' => $this->money($withdrawTotal / 100), 'Members' => count($rows), 'Active Members' => $active, 'Current Savings (Tk)' => $this->money($principal / 100), 'Current Accrued Interest (Tk)' => $this->money($accrued / 100)]];
     }
 
     public function agents(?int $branch, array $f): array
@@ -89,8 +88,7 @@ class MembershipReports
                 $this->money($accounts->get($agent->customer_id)?->principal), $this->money($savings['deposit']), $this->money($savings['withdraw']), $this->money($savings['balance'])];
         }
         return ['columns' => ['Agent Code', 'Member No', 'Agent Name', 'Mobile', 'Current Status', 'Transactions', 'Member Cash-in (Tk)', 'Agent Cash-out (Tk)', 'Customer Charges (Tk)', 'Agent Commission (Tk)', 'Current Savings (Tk)', 'Total Deposit (Tk)', 'Total Withdraw (Tk)', 'Closing Ledger Balance (Tk)'],
-            'rows' => $rows, 'detail_links' => $detailLinks, 'totals' => ['Total Deposit (Tk)' => $this->money($depositTotal / 100), 'Total Withdraw (Tk)' => $this->money($withdrawTotal / 100), 'Agents' => count($rows), 'Transactions' => $count, 'Cash-in (Tk)' => $this->money($sums['cashin'] / 100), 'Cash-out (Tk)' => $this->money($sums['cashout'] / 100), 'Customer Charges (Tk)' => $this->money($sums['charge_total'] / 100), 'Commission (Tk)' => $this->money($sums['commission_total'] / 100)],
-            'note' => 'Date range applies to completed agent activity and approved savings entries. Total Deposit/Withdraw and ledger balance refer to the agent’s own savings; operational Cash-in/Cash-out columns refer to customer service turnover. Click a name for the agent’s own savings transaction details. Agent status and savings balance are current. Agents with no activity in the selected period are included with zero totals; removed agents retain their historical activity.'];
+            'rows' => $rows, 'detail_links' => $detailLinks, 'totals' => ['Total Deposit (Tk)' => $this->money($depositTotal / 100), 'Total Withdraw (Tk)' => $this->money($withdrawTotal / 100), 'Agents' => count($rows), 'Transactions' => $count, 'Cash-in (Tk)' => $this->money($sums['cashin'] / 100), 'Cash-out (Tk)' => $this->money($sums['cashout'] / 100), 'Customer Charges (Tk)' => $this->money($sums['charge_total'] / 100), 'Commission (Tk)' => $this->money($sums['commission_total'] / 100)]];
     }
 
     public function deposit_withdraw(?int $branch, array $f): array
@@ -156,8 +154,7 @@ class MembershipReports
             'rows' => $rows, 'voucher_links' => $voucherLinks,
             'footer' => ['label' => 'Approved Totals', 'span' => 7, 'cells' => [$this->money($deposit / 100), $this->money($withdraw / 100), $this->money($charges / 100), '—', '—']],
             'totals' => ['Entries' => count($rows), 'Approved Entries' => $approved, 'Approved Deposit (Tk)' => $this->money($deposit / 100),
-                'Approved Withdraw (Tk)' => $this->money($withdraw / 100), 'Cash-out Charges Included (Tk)' => $this->money($charges / 100), 'Net Savings Movement (Tk)' => $this->money(($deposit - $withdraw) / 100)],
-            'note' => 'Includes savings deposit/withdraw entries and completed app Branch Cash-out. Each cash-out is shown once including its charge; its linked savings/charge entries are not counted again. Cross-branch cash-outs appear for the savings-owning branch and the paying branch; this is not a consolidated company cash book. Cash paid = total withdraw minus included cash-out charge. Only Approved rows affect totals. Pending/Rejected admin entries are shown only when selected; uncompleted cash-out requests, deleted entries, opening balances and interest capitalization are excluded.'];
+                'Approved Withdraw (Tk)' => $this->money($withdraw / 100), 'Cash-out Charges Included (Tk)' => $this->money($charges / 100), 'Net Savings Movement (Tk)' => $this->money(($deposit - $withdraw) / 100)]];
     }
 
     public function referrals(?int $branch, array $f): array
@@ -206,7 +203,6 @@ class MembershipReports
         }
         usort($rows, fn ($a, $b) => strcmp($a[0], $b[0]));
         return ['columns' => ['Earned Date', 'Bonus Type', 'Referrer / Beneficiary', 'Member No / Employee Code', 'Referred Member', 'Points', 'Cash Bonus (Tk)', 'Payment Status', 'Paid At', 'Voucher ID'],
-            'rows' => $rows, 'totals' => ['Bonus Entries' => count($rows), 'Points Earned' => $points, 'Cash Bonus (Tk)' => $this->money($cash / 100), 'Paid Cash (Tk)' => $this->money($paid / 100), 'Pending Cash (Tk)' => $this->money(($cash - $paid) / 100)],
-            'note' => 'Date range applies to bonus earning date. Includes referral rewards and milestone cash bonuses. Points and cash are separate; credited points are not pending cash. Internal referrer type agent represents Employee, not a cash-in/cash-out member agent. Point redemptions and shopping are not new bonus earnings.'];
+            'rows' => $rows, 'totals' => ['Bonus Entries' => count($rows), 'Points Earned' => $points, 'Cash Bonus (Tk)' => $this->money($cash / 100), 'Paid Cash (Tk)' => $this->money($paid / 100), 'Pending Cash (Tk)' => $this->money(($cash - $paid) / 100)]];
     }
 }

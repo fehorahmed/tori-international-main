@@ -19,8 +19,6 @@
             <div class="col-6 col-lg"><div class="report-summary"><div>{{ $label }}</div><strong>৳ {{ number_format($report['totals'][$key], 2) }}</strong></div></div>
             @endforeach
         </div>
-        <p class="text-muted small">Summary totals cover the full date and branch selection; category filters the tables below. Income = Credit − Debit; Expense = Debit − Credit. Refunds and reversals offset the original postings. Savings/FDR/DPS principal is a balance movement, not income or expense. Net income is based on posted entries; unposted expenses or stock adjustments are excluded.</p>
-        <p class="text-muted small">Cash/Bank In and Out are gross account movements, including transfers between cash/bank accounts. Do not add these totals to income/expense. Other ledger debits and credits are accounting movements, not cash receipts or payments.</p>
         @foreach($sectionNames as $section => $title)
             @continue($category !== 'all' && $category !== $section)
             @php($rows = $report['sections'][$section])

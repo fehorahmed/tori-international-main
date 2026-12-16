@@ -58,7 +58,6 @@
                     </tr>
                 </tfoot>
             </table>
-            <small>Profit / Loss totals exclude invoices containing services because service costs are not tracked.</small>
         </div>
     </div>
 </div>

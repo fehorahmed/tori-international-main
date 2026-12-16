@@ -9,7 +9,6 @@
         @endforeach
     </select>
     @error('report_branch_id')<div class="text-danger">{{ $message }}</div>@enderror
-    @if(empty($inline))<small class="text-muted">Applies to this report only. Changing branch refreshes the available filters.</small>@endif
 </div>
 @if(empty($inline))</div>@endif
 @endif

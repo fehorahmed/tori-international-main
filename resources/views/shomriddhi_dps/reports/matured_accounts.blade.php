@@ -15,7 +15,6 @@
                 <div class="row align-items-end">
                             @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-12 col-md-6 col-xl-3'])
                     <div class="col-md-12">
-                        <p class="text-muted">Click the button below to generate a report of all accounts that have matured but not yet encashed.</p>
                     </div>
                     <div class="col-md-3">
                         <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-search"></i> Generate Report</button>

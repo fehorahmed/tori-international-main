@@ -6,7 +6,6 @@
     <div class="card-body">
         <p>Branch: <strong>{{ $branch->code }} — {{ $branch->name }}</strong></p>
         @if(empty($requiredFilters))
-            <p class="text-muted">Date filter: {{ $dateLabel }}. Leave dates blank for all dates.</p>
         @endif
         <form id="membership-report-filters" method="GET" target="_blank" action="{{ route('shomriddhi-advance.reports.'.$kind) }}">
 

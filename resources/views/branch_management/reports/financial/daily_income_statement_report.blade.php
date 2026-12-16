@@ -174,12 +174,6 @@
                                 </tr>
                             </tbody>
                         </table>
-                        
-                        <div class="row mt-5">
-                            <div class="col-12 text-center text-muted">
-                                <small><i>* Note: The Operating Expenses fetched from the ledger in section (B) currently include all recorded expenses. To strictly prevent double-counting, you may need to adjust the database queries to explicitly exclude the specific account heads corresponding to Rent, Electricity, and Salary.</i></small>
-                            </div>
-                        </div>
 
                     </div>
                 </div>

@@ -53,7 +53,6 @@ class AgentDynamicReport
                 $member->created_at, $member->member_no, $member->name, $member->mobile_no, $member->registration_source,
             ])->all(),
             'totals' => ['Total Admissions' => $members->count()],
-            'note' => 'Includes completed registrations recorded under this agent’s referral.',
         ];
     }
 
@@ -78,7 +77,6 @@ class AgentDynamicReport
                 'Total Charge (Tk)' => $this->money($transactions->sum('customer_charge')),
                 'Total Commission (Tk)' => $this->money($transactions->sum('agent_commission')),
             ],
-            'note' => 'Includes completed agent transactions, not the agent’s own savings deposits or withdrawals.',
         ];
     }
 
@@ -108,7 +106,6 @@ class AgentDynamicReport
                 'Orders' => $orders->count(),
                 'Order Value, Excluding Cancelled (Tk)' => $this->money($orders->where('status', '!=', 4)->sum('total')),
             ],
-            'note' => 'Orders are matched to the agent’s own checkout or linked ERP creator account, not to referred customers.',
         ];
     }
 
