@@ -330,6 +330,7 @@ class SalaryService
         try {
             $year = $requestData['year'];
             $month = $requestData['month'];
+            $processDate = Carbon::parse($requestData['process_date'])->toDateString();
             
             if (empty($requestData['employees'])) {
                 throw new \Exception('No employee data submitted.');
@@ -353,6 +354,7 @@ class SalaryService
             $salary = SalaryProcess::where('sister_concern_id', $branchId)
                 ->where('month', $month)
                 ->where('year', $year)
+                ->where('process_date', $processDate)
                 ->first();
 
             $activeEmployees = Employee::where('sister_concern_id', $branchId)
@@ -396,7 +398,7 @@ class SalaryService
                 $salary->payment_mode_account_head_id = $paymentMode;
                 $salary->cheque_no = $paymentMode == 1 ? $requestData['cheque_no'] : null;
                 $salary->cheque_date = $paymentMode == 1 ? Carbon::parse($requestData['cheque_date'])->format('Y-m-d') : null;
-                $salary->process_date = Carbon::parse($requestData['process_date'])->format('Y-m-d');
+                $salary->process_date = $processDate;
                 $salary->create_user_id = $userId;
                 $salary->save();
             }
@@ -503,7 +505,7 @@ class SalaryService
                         $paymentModeType, 
                         $userId, 
                         $branchId, 
-                        $requestData['process_date'], 
+                        $processDate,
                         $requestData['cheque_no'] ?? null
                     );
                 }

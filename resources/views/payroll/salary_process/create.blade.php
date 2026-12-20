@@ -91,7 +91,10 @@
                                 <div class="col-md-3">
                                     <div class="form-group {{ $errors->has('process_date') ? 'has-error' :'' }}">
                                         <label for="process_date">Process Date <span class="text-danger">*</span></label>
-                                        <input type="text" value="{{ old('process_date',date('d-m-Y')) }}" id="process_date" name="process_date" class="form-control business-date-picker" required readonly>
+                                        <input type="text" value="{{ old('process_date', \Carbon\Carbon::parse(auth()->user()->business_date)->format('d-m-Y')) }}" id="process_date" name="process_date" class="form-control date-picker" placeholder="DD-MM-YYYY" required autocomplete="off">
+                                        @error('process_date')
+                                            <span class="help-block">{{ $message }}</span>
+                                        @enderror
                                     </div>
                                 </div>
                             </div>
