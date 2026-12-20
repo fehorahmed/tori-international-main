@@ -6,6 +6,57 @@
     visibility: initial;
 }
 
+.storefront-product-grid {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+}
+
+@media (max-width: 991.98px) {
+    .storefront-product-grid {
+        gap: 0.5rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .storefront-product-grid .product-body {
+        padding-inline: 6px;
+    }
+
+    .storefront-product-grid .product-image-placeholder {
+        height: auto;
+        aspect-ratio: 3 / 2;
+    }
+
+    .storefront-product-grid .product-price,
+    .storefront-product-grid .product-discounts {
+        flex-wrap: wrap;
+    }
+
+    .storefront-product-grid .product-discounts button {
+        white-space: normal;
+    }
+
+    .storefront-product-grid .product-card-actions {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        gap: 4px;
+    }
+
+    .storefront-product-grid .product-card-actions button {
+        padding-inline: 2px;
+        font-size: 12px;
+    }
+
+    .storefront-product-grid .product-card-actions [aria-hidden="true"] {
+        display: none;
+    }
+}
+
+@media (min-width: 414px) and (max-width: 991.98px) {
+    .storefront-product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
 /* Apertura Bold */
 @font-face {
     font-family: "apertura";

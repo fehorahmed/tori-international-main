@@ -1,5 +1,5 @@
 <template>
-  <div v-if="generalRate > 0 || showMember" class="flex items-center justify-between gap-1 mt-0 text-[12px] font-medium text-gray-700">
+  <div v-if="generalRate > 0 || showMember" class="product-discounts flex items-center justify-between gap-1 mt-0 text-[12px] font-medium text-gray-700">
     <span class="whitespace-nowrap" :class="{ 'line-through text-gray-500': memberActive }">
       <template v-if="generalRate > 0">Discount: <span class="font-bold" :class="memberActive ? 'text-gray-500' : 'text-red-500'">{{ generalRate }}%</span></template>
     </span>

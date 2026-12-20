@@ -8,7 +8,7 @@
       </div>
         <!-- Filters -->
         <div class="flex justify-center mb-2 bg-gray-50 py-3">
-          <ul class="flex space-x-4">
+          <ul class="flex flex-wrap justify-center gap-2 sm:gap-4">
             <li>
               <button
                 :class="['flex items-center space-x-2 px-2 py-2 rounded', activeSection === 'sales' ? 'bg-primary_color text-white' : 'bg-white text-gray-700 shadow']"
@@ -20,7 +20,7 @@
             </li>
             <li>
               <button
-                :class="['flex items-center space-x-2 px-4 py-2 rounded', activeSection === 'rating' ? 'bg-primary_color text-white' : 'bg-white text-gray-700 shadow']"
+                :class="['flex items-center space-x-2 px-2 py-2 rounded sm:px-4', activeSection === 'rating' ? 'bg-primary_color text-white' : 'bg-white text-gray-700 shadow']"
                 @click="activeSection = 'rating'"
               >
                 <i class="fa fa-star"></i>
@@ -29,7 +29,7 @@
             </li>
             <li>
               <button
-                :class="['flex items-center space-x-2 px-4 py-2 rounded', activeSection === 'discount' ? 'bg-primary_color text-white' : 'bg-white text-gray-700 shadow']"
+                :class="['flex items-center space-x-2 px-2 py-2 rounded sm:px-4', activeSection === 'discount' ? 'bg-primary_color text-white' : 'bg-white text-gray-700 shadow']"
                 @click="activeSection = 'discount'"
               >
                 <i class="fa fa-percent"></i>
@@ -40,7 +40,7 @@
         </div>
 
         <!-- Products Grid -->
-        <div class="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))]">
+        <div class="storefront-product-grid">
             <ProductCard v-if="!topNicheLoading" :products="activeProducts" />
             <ProductCardSkelton v-else v-for="n in 6" :key="n"/>
         </div>

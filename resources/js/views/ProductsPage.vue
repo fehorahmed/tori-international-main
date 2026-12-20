@@ -173,7 +173,7 @@
               </div>
             </div>
 
-            <div class="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))]">
+            <div class="storefront-product-grid">
               <ProductCard :products="products" v-if="!productLoading" />
               <ProductCardSkelton v-else v-for="n in 6" :key="n"/>
             </div>

@@ -8,7 +8,7 @@
     <!-- Product Image -->
     <div class="product-image relative">
       <router-link :to="{ name: 'product_details', params: { slug: product.slug || 'default-slug' } }">
-        <div v-if="!imageLoaded[product.id]" class="w-full h-48 bg-gray-200 animate-pulse rounded-t-lg"></div>
+        <div v-if="!imageLoaded[product.id]" class="product-image-placeholder w-full h-48 bg-gray-200 animate-pulse rounded-t-lg"></div>
         <img
           :src="'/'+product.image"
           :alt="product.name"
