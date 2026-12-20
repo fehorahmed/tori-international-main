@@ -62,6 +62,9 @@
                                     </select>
                                 </div>
                             </div>
+                        </div>
+                        <div class="row align-items-end">
+                            @php($today = \App\Support\ApplicationDate::today())
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="village_id">Village/Road</label>
@@ -70,8 +73,20 @@
                                     </select>
                                 </div>
                             </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="start_date">Start Date</label>
+                                    <input type="date" name="start_date" id="start_date" class="form-control" value="{{ request()->input('start_date', $today) }}">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="end_date">End Date</label>
+                                    <input type="date" name="end_date" id="end_date" class="form-control" value="{{ request()->input('end_date', $today) }}">
+                                </div>
+                            </div>
                         </div>
-                        <div class="row mt-2">
+                        <div class="row">
                             <div class="col-md-3">
                                 <div class="form-group mr-2">
                                     <label for="customer_type" class="mr-2">Customer Type:</label>

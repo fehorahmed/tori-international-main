@@ -79,6 +79,18 @@
                             <div class="col-12 text-center">
                                 <h3 class="text-center" style="font-size: 25px; margin-top: 10px; margin-bottom: 5px;"><u><b>{{ $reportTitle }}</b></u></h3>
                                 <h5 class="text-center m-0" style="font-size: 18px"><b>Branch:</b> {{ \App\Support\ReportBranch::label() }}</h5>
+                                @if($startDate || $endDate)
+                                    <div class="mt-1">
+                                        <strong>Date:</strong>
+                                        @if($startDate && $endDate)
+                                            {{ $startDate }} to {{ $endDate }}
+                                        @elseif($startDate)
+                                            From {{ $startDate }}
+                                        @else
+                                            Through {{ $endDate }}
+                                        @endif
+                                    </div>
+                                @endif
                             </div>
                         </div>
 
@@ -91,7 +103,7 @@
                                 <th class="text-center" style="width: 12%">Total Sale</th>
                                 <th class="text-center" style="width: 12%">Total Paid</th>
                                 <th class="text-center" style="width: 12%" title="Other ledger activity and differences between posted amounts and orders">Ledger Adjustments</th>
-                                <th class="text-center" style="width: 12%">{{ $isAdvanceReport ? 'Current Advance' : 'Current Due' }}</th>
+                                <th class="text-center" style="width: 12%">{{ $endDate ? 'Closing' : 'Current' }} {{ $isAdvanceReport ? 'Advance' : 'Due' }}</th>
                             </tr>
                             </thead>
                             <tbody>

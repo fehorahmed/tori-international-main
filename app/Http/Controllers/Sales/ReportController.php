@@ -45,9 +45,13 @@ class ReportController extends Controller
         $filters = $request->validate([
             'report_type' => 'nullable|in:all,due,advance',
             'customer_id' => 'nullable|integer|min:1',
+            'start_date' => 'nullable|date_format:Y-m-d',
+            'end_date' => ['nullable', 'date_format:Y-m-d', ...($request->filled('start_date') ? ['after_or_equal:start_date'] : [])],
         ]);
         $reportType = $filters['report_type'] ?? 'all';
         $selectedCustomerId = $filters['customer_id'] ?? null;
+        $startDate = $filters['start_date'] ?? null;
+        $endDate = $filters['end_date'] ?? null;
         $branchId = ReportBranch::id($request);
 
         $query = Supplier::whereIn('type', [SupplierType::$CUSTOMER, SupplierType::$CORPORATE_CUSTOMER, SupplierType::$DEALER])
@@ -82,7 +86,7 @@ class ReportController extends Controller
                 ->when($selectedCustomerId, fn ($query) => $query->whereKey($selectedCustomerId))
                 ->orderBy('name')->get();
 
-            app(CustomerDueBalances::class)->populate($customers, $branchId);
+            app(CustomerDueBalances::class)->populate($customers, $branchId, $startDate, $endDate);
 
             $customers = match ($reportType) {
                 'due' => $customers->filter(fn ($customer) => $customer->real_current_balance > 0),
@@ -90,7 +94,7 @@ class ReportController extends Controller
                 default => $customers,
             };
 
-            return view('sales.reports.customer_due_report_data', compact('customers', 'reportType'));
+            return view('sales.reports.customer_due_report_data', compact('customers', 'reportType', 'startDate', 'endDate'));
         }
 
         $divisions = Division::orderBy('name')->get();
