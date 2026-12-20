@@ -351,6 +351,7 @@
                                     <select class="form-control select2" id="customer" name="customer">
                                         <option value="">Search Name of Customer</option>
                                     </select>
+                                    <small id="customer-previous-due" class="form-text text-warning font-weight-bold" role="status"></small>
                                     @error('customer')
                                     <span class="help-block">{{ $message }}</span>
                                     @enderror
@@ -628,7 +629,7 @@
                         preloaderToggle(false);
                         if (response.status) {
                             $("#modal-customer").modal('hide');
-                            $('#customer').prepend('<option selected value="' + response.customer.id + '">' + response.customer.customer_info + '</option>');
+                            $('#customer').append(new Option(response.customer.customer_info, response.customer.id, true, true)).trigger('change');
 
                             ajaxSuccessMessage(response.message)
                         } else {
@@ -654,22 +655,25 @@
                 })
             })
             
+            let customerValidationRequest;
+            const previousDue = $('#customer-previous-due');
             $('#customer').on('change', function () {
-                let customerId = $(this).val();
+                const customerId = $(this).val();
+                customerValidationRequest?.abort();
                 
                 // Hide or reset advance adjust options
+                previousDue.text('');
                 $('#advance_amount_text').text('0.00');
                 window.availableAdvance = 0;
                 calculate();
                 
                 if (customerId) {
                     preloaderToggle(true);
-                    $.ajax({
+                    customerValidationRequest = $.ajax({
                         url: '{{ route("customer_validation_check") }}',
                         type: 'GET',
                         data: { customer_id: customerId },
                         success: function(response) {
-                            preloaderToggle(false);
                             if(response.has_pending_preorder) {
                                 Swal.fire({
                                     icon: 'error',
@@ -677,35 +681,28 @@
                                     text: 'This customer has an unresolved Pre-Order. Please deliver or cancel it first.',
                                     allowOutsideClick: false
                                 }).then(() => {
-                                    $('#customer').val(null).trigger('change');
-                                });
-                            } else if(response.current_balance > 0) {
-                                Swal.fire({
-                                    icon: 'warning',
-                                    title: 'Previous Due Found',
-                                    text: 'This customer has an unpaid due of ' + parseFloat(response.current_balance).toFixed(2) + '. They cannot make a new order until it is cleared.',
-                                    showCancelButton: true,
-                                    confirmButtonText: 'Go to Payment',
-                                    cancelButtonText: 'Cancel',
-                                    allowOutsideClick: false
-                                }).then((result) => {
-                                    if (result.isConfirmed) {
-                                        window.location.href = "{{ route('customer-payment.index') }}?customer_id=" + customerId; 
-                                    } else {
+                                    if ($('#customer').val() === customerId) {
                                         $('#customer').val(null).trigger('change');
                                     }
                                 });
-                            } else if(response.current_balance < 0) {
-                                // They have advance, show advance adjust option
-                                let advanceAmount = Math.abs(response.current_balance);
-                                window.availableAdvance = advanceAmount;
-                                $('#advance_amount_text').text(parseFloat(advanceAmount).toFixed(2));
+                                return;
+                            }
+
+                            const balance = Number(response.current_balance);
+                            if (balance > 0) {
+                                previousDue.text('Previous Due: ৳' + balance.toLocaleString('en-US', {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                }));
+                            } else if (balance < 0) {
+                                window.availableAdvance = -balance;
+                                $('#advance_amount_text').text((-balance).toFixed(2));
                                 calculate();
                             }
-                        },
-                        error: function() {
-                            preloaderToggle(false);
                         }
+                    }).always(function () {
+                        customerValidationRequest = null;
+                        preloaderToggle(false);
                     });
                 }
             });

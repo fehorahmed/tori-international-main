@@ -238,7 +238,7 @@ class SalesController extends Controller
         $request->validate($rules);
 
         $customer = Supplier::find($request->customer);
-        if ($customer && $customer->customer_current_balance > 0) {
+        if ($request->is_pos == 1 && $customer && $customer->customer_current_balance > 0) {
             return redirect()->back()->with('error', 'This client has previous dues. You cannot generate a new order until it is paid.')->withInput();
         }
 
