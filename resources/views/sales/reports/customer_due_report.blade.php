@@ -72,7 +72,7 @@
                             </div>
                         </div>
                         <div class="row mt-2">
-                            <div class="col-md-6">
+                            <div class="col-md-3">
                                 <div class="form-group mr-2">
                                     <label for="customer_type" class="mr-2">Customer Type:</label>
                                     <select name="customer_type" id="customer_type" class="form-control select2">
@@ -83,7 +83,30 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="customer_id">Customer</label>
+                                    <select name="customer_id" id="customer_id" class="form-control select2">
+                                        <option value="">All Customers</option>
+                                        @foreach($customers as $customer)
+                                            <option value="{{ $customer->id }}" @selected((int) $selectedCustomerId === $customer->id)>
+                                                {{ $customer->name }}{{ $customer->member_no ? ' — '.$customer->member_no : '' }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="report_type">Report Type</label>
+                                    <select name="report_type" id="report_type" class="form-control select2">
+                                        <option value="all" @selected($reportType === 'all')>All</option>
+                                        <option value="due" @selected($reportType === 'due')>Due</option>
+                                        <option value="advance" @selected($reportType === 'advance')>Advance</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
                                 <div class="form-group">
                                     <label>&nbsp;</label>
                                     <input style="margin-top: -1px;" type="submit" name="search" class="btn btn-primary bg-gradient-primary form-control" value="Search">

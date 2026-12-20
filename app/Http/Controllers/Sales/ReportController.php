@@ -42,8 +42,16 @@ class ReportController extends Controller
     }
     public function customerDueReport(Request $request)
     {
-        $query = Supplier::with('division', 'district', 'upazila', 'union')
-            ->whereIn('type', [SupplierType::$CUSTOMER, SupplierType::$CORPORATE_CUSTOMER, SupplierType::$DEALER]);
+        $filters = $request->validate([
+            'report_type' => 'nullable|in:all,due,advance',
+            'customer_id' => 'nullable|integer|min:1',
+        ]);
+        $reportType = $filters['report_type'] ?? 'all';
+        $selectedCustomerId = $filters['customer_id'] ?? null;
+        $branchId = ReportBranch::id($request);
+
+        $query = Supplier::whereIn('type', [SupplierType::$CUSTOMER, SupplierType::$CORPORATE_CUSTOMER, SupplierType::$DEALER])
+            ->whereReportBranch('origin_sister_concern_id', $branchId);
 
         if ($request->customer_type) {
             $query->where('type', $request->customer_type);
@@ -70,17 +78,24 @@ class ReportController extends Controller
         }
 
         if ($request->has('search')) {
-            $branchId = ReportBranch::id($request);
-            $customers = $query->whereReportBranch('origin_sister_concern_id', $branchId)
+            $customers = $query->with('division', 'district', 'upazila', 'union')
+                ->when($selectedCustomerId, fn ($query) => $query->whereKey($selectedCustomerId))
                 ->orderBy('name')->get();
 
             app(CustomerDueBalances::class)->populate($customers, $branchId);
 
-            return view('sales.reports.customer_due_report_data', compact('customers'));
+            $customers = match ($reportType) {
+                'due' => $customers->filter(fn ($customer) => $customer->real_current_balance > 0),
+                'advance' => $customers->filter(fn ($customer) => $customer->real_current_balance < 0),
+                default => $customers,
+            };
+
+            return view('sales.reports.customer_due_report_data', compact('customers', 'reportType'));
         }
 
         $divisions = Division::orderBy('name')->get();
-        return view('sales.reports.customer_due_report', compact('divisions'));
+        $customers = $query->orderBy('name')->orderBy('id')->get(['id', 'name', 'member_no']);
+        return view('sales.reports.customer_due_report', compact('divisions', 'reportType', 'customers', 'selectedCustomerId'));
     }
 
     public function customerReport(Request $request)

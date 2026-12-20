@@ -1,9 +1,13 @@
 <!DOCTYPE html>
+@php
+    $isAdvanceReport = $reportType === 'advance';
+    $reportTitle = $isAdvanceReport ? 'Customer Advance Report' : 'Customer Due Report';
+@endphp
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Customer Due Report</title>
+    <title>{{ $reportTitle }}</title>
     @include('layouts.partial.__styles')
     <style>
         .table-bordered thead td, .table-bordered thead th {
@@ -56,7 +60,7 @@
         <div class="row">
             <div class="col-12">
                 <div class="report-container">
-                    @include('layouts.partial.__export_buttons', ['printAreaId' => 'printArea', 'fileName' => 'Customer_Due_Report_' . date('d_m_Y')])
+                    @include('layouts.partial.__export_buttons', ['printAreaId' => 'printArea', 'fileName' => str_replace(' ', '_', $reportTitle) . '_' . date('d_m_Y')])
                     <div class="table-responsive-md" id="printArea">
                         <div class="row mx-0 header-common-info" style="border-bottom: 1.5px solid #000;">
                             <div class="col-4">
@@ -73,7 +77,7 @@
                         </div>
                         <div class="row mx-0 header-common-info">
                             <div class="col-12 text-center">
-                                <h3 class="text-center" style="font-size: 25px; margin-top: 10px; margin-bottom: 5px;"><u><b>Customer Due Report</b></u></h3>
+                                <h3 class="text-center" style="font-size: 25px; margin-top: 10px; margin-bottom: 5px;"><u><b>{{ $reportTitle }}</b></u></h3>
                                 <h5 class="text-center m-0" style="font-size: 18px"><b>Branch:</b> {{ \App\Support\ReportBranch::label() }}</h5>
                             </div>
                         </div>
@@ -87,7 +91,7 @@
                                 <th class="text-center" style="width: 12%">Total Sale</th>
                                 <th class="text-center" style="width: 12%">Total Paid</th>
                                 <th class="text-center" style="width: 12%" title="Other ledger activity and differences between posted amounts and orders">Ledger Adjustments</th>
-                                <th class="text-center" style="width: 12%">Current Due</th>
+                                <th class="text-center" style="width: 12%">{{ $isAdvanceReport ? 'Current Advance' : 'Current Due' }}</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -119,7 +123,7 @@
                                         <td class="text-right">{{ number_format($customer->ledger_adjustments, 2) }}</td>
                                         <td class="text-right">
                                             @if($customer->real_current_balance < 0)
-                                                <span class="text-success">Adv: {{ number_format(abs($customer->real_current_balance), 2) }}</span>
+                                                <span class="text-success">{{ $isAdvanceReport ? '' : 'Adv: ' }}{{ number_format(abs($customer->real_current_balance), 2) }}</span>
                                             @else
                                                 <span class="text-danger">{{ number_format($customer->real_current_balance, 2) }}</span>
                                             @endif
@@ -136,7 +140,7 @@
                                     <th class="text-right">{{ number_format($totalSale, 2) }}</th>
                                     <th class="text-right">{{ number_format($totalPaid, 2) }}</th>
                                     <th class="text-right">{{ number_format($totalAdjustments, 2) }}</th>
-                                    <th class="text-right">{{ number_format($totalCurrent, 2) }}</th>
+                                    <th class="text-right">{{ number_format($isAdvanceReport ? abs($totalCurrent) : $totalCurrent, 2) }}</th>
                                 </tr>
                             </tbody>
                         </table>
