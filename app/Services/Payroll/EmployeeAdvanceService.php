@@ -10,7 +10,6 @@ use App\Enumeration\ReservedAccountHead;
 use App\Enumeration\VoucherType;
 use App\Enumeration\TransactionType;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 use Exception;
 
 use App\Repositories\Payroll\Contracts\EmployeeAdvanceRepositoryInterface;
@@ -29,7 +28,7 @@ class EmployeeAdvanceService
         try {
             DB::beginTransaction();
 
-            $date = Carbon::parse(auth()->user()->business_date)->format('Y-m-d');
+            $date = $advance->date;
             $scId = auth()->user()->activeConcernId();
 
             // Check Cash/Bank Account Head
