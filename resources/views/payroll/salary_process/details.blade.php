@@ -78,7 +78,7 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="disburse_date">Payment Date <span class="text-danger">*</span></label>
-                                    <input type="text" value="{{ date('d-m-Y') }}" id="disburse_date" name="disburse_date" class="form-control business-date-picker" required readonly>
+                                    <input type="text" value="{{ \Carbon\Carbon::parse(auth()->user()->business_date)->format('d-m-Y') }}" id="disburse_date" name="disburse_date" class="form-control date-picker" placeholder="DD-MM-YYYY" required autocomplete="off">
                                 </div>
                             </div>
                             <div class="col-md-3">
@@ -313,9 +313,10 @@
                             } else {
                                 Swal.fire('Error', response.message, 'error');
                             }
-                        }).fail(function() {
+                        }).fail(function(xhr) {
                             preloaderToggle(false);
-                            Swal.fire('Error', 'Something went wrong. Please try again.', 'error');
+                            const message = xhr.responseJSON?.errors?.disburse_date?.[0] ?? xhr.responseJSON?.message;
+                            Swal.fire('Error', message || 'Something went wrong. Please try again.', 'error');
                         });
                     }
                 });

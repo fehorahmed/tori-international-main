@@ -546,7 +546,11 @@ class SalaryProcessController extends Controller
 
         DB::beginTransaction();
         try {
-            $items = SalaryProcessItem::whereIn('id', $request->item_ids)->get();
+            $items = SalaryProcessItem::with(['jVoucher', 'salaryProcess'])
+                ->whereIn('id', $request->item_ids)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
             $accountHeads = AccountHead::whereIn('employee_id', $items->pluck('employee_id')->filter()->unique())->get()->keyBy('employee_id');
 
             foreach ($items as $salaryItem) {
@@ -556,7 +560,19 @@ class SalaryProcessController extends Controller
 
                 $employeeAccountHead = $accountHeads->get($salaryItem->employee_id);
                 if ($employeeAccountHead) {
-                    $salaryService->generateSalaryVouchers(
+                    if (!$salaryItem->jVoucher) {
+                        $salaryService->generateSalaryVouchers(
+                            $salaryItem,
+                            $employeeAccountHead,
+                            0,
+                            0,
+                            auth()->id(),
+                            auth()->user()->activeConcernId(),
+                            $salaryItem->salaryProcess->process_date
+                        );
+                    }
+
+                    $salaryService->generateSalaryPaymentVoucher(
                         $salaryItem,
                         $employeeAccountHead,
                         $paymentModeId,

@@ -643,12 +643,16 @@ class SalaryService
         $salaryItem->jv_voucher_id = $jVoucher->id;
         $salaryItem->save();
 
-        // Create or Update Payment Voucher (Only if payment mode is provided)
         if ($paymentMode && $paymentModeType) {
-            $notes = 'Salary Payment ' . $year . ' - ' . numberToMonthName($month);
-            
-            $pVoucher = null;
-            if ($salaryItem->voucher_id) {
+            $this->generateSalaryPaymentVoucher($salaryItem, $employeeAccountHead, $paymentMode, $paymentModeType, $userId, $branchId, $processDate, $chequeNo);
+        }
+    }
+
+    public function generateSalaryPaymentVoucher(SalaryProcessItem $salaryItem, AccountHead $employeeAccountHead, $paymentMode, $paymentModeType, $userId, $branchId, $paymentDate, $chequeNo = null): void
+    {
+        $notes = 'Salary Payment ' . $salaryItem->year . ' - ' . numberToMonthName($salaryItem->month);
+        $pVoucher = null;
+        if ($salaryItem->voucher_id) {
             $pVoucher = Voucher::find($salaryItem->voucher_id);
             if ($pVoucher) {
                 Transaction::where('voucher_id', $pVoucher->id)->delete();
@@ -667,7 +671,7 @@ class SalaryService
         $pVoucher->payment_account_head_id = $paymentMode;
         $pVoucher->voucher_type = VoucherType::$PAYMENT_VOUCHER;
         $pVoucher->amount = $salaryItem->net_pay;
-        $pVoucher->date = Carbon::parse($processDate)->format('Y-m-d');
+        $pVoucher->date = Carbon::parse($paymentDate)->format('Y-m-d');
         $pVoucher->account_head_payee_depositor_id = $employeeAccountHead->id;
         $pVoucher->cheque_no = $chequeNo;
         $pVoucher->notes = $notes;
@@ -714,7 +718,6 @@ class SalaryService
 
         $salaryItem->voucher_id = $pVoucher->id;
         $salaryItem->save();
-        }
     }
 
     public function generateSalaryVouchersBulk($salaryItems, $paymentMode, $paymentModeType, $userId, $branchId, $processDate, $chequeNo = null) {
