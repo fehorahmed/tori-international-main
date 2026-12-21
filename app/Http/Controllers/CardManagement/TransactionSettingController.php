@@ -8,6 +8,7 @@ use App\Models\MembershipTransactionSetting;
 use App\Services\Membership\ReferralRewardService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class TransactionSettingController extends Controller
@@ -47,10 +48,16 @@ class TransactionSettingController extends Controller
             return back()->with('success', 'Daily transaction closing hours saved.');
         }
         if ($group === 'purchase_referral') {
-            $data = $request->validate(['hold_days' => 'required|integer|min:1|max:365', 'expense_head_id' => 'nullable|integer']);
+            $data = $request->validate([
+                'hold_days' => 'required|integer|min:1|max:365',
+                'expense_head_id' => 'nullable|integer',
+                'eligible_referrer_types' => 'sometimes|array|list',
+                'eligible_referrer_types.*' => ['required', 'string', 'distinct', Rule::in(array_keys(MembershipTransactionSetting::PURCHASE_REFERRAL_RECIPIENTS))],
+            ]);
             if (! empty($data['expense_head_id'])) {
                 ReferralRewardService::ledger($data['expense_head_id'], 'Debit', 5);
             }
+            $data['eligible_referrer_types'] ??= [];
             $data['posting_user_id'] = auth()->id();
             MembershipTransactionSetting::writeGroup($group, $data);
 

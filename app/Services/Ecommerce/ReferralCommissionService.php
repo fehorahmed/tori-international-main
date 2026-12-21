@@ -15,7 +15,7 @@ class ReferralCommissionService
     public static function snapshot(SaleOrder $order, array $lines): void
     {
         $referral = DB::table('membership_referrals')->where('customer_id', $order->customer_id)->first();
-        if (! $referral) {
+        if (! $referral || ! in_array($referral->referrer_type, membership_transaction_setting('purchase_referral.eligible_referrer_types'), true)) {
             return;
         }
 

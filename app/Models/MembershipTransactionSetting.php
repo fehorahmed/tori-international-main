@@ -8,6 +8,12 @@ use InvalidArgumentException;
 
 class MembershipTransactionSetting extends Model
 {
+    public const PURCHASE_REFERRAL_RECIPIENTS = [
+        'member' => 'Member',
+        'membership_agent' => 'Agent',
+        'agent' => 'Employee',
+    ];
+
     protected $guarded = [];
 
     protected $casts = ['value' => 'json'];
@@ -19,6 +25,7 @@ class MembershipTransactionSetting extends Model
             'membership.income_head_id' => null,
             'purchase_referral.hold_days' => 7, 'purchase_referral.expense_head_id' => null,
             'purchase_referral.posting_user_id' => null,
+            'purchase_referral.eligible_referrer_types' => array_keys(self::PURCHASE_REFERRAL_RECIPIENTS),
             'referral_milestones.enabled' => true, 'referral_milestones.tiers' => [
                 ['id' => 'bc276331-ae45-43e8-8230-000000000001', 'threshold' => 100, 'percentage' => '25.00', 'enabled' => true],
                 ['id' => 'bc276331-ae45-43e8-8230-000000000002', 'threshold' => 200, 'percentage' => '50.00', 'enabled' => true],

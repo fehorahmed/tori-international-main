@@ -88,6 +88,21 @@
                 @csrf
                 <input type="hidden" name="_group" value="purchase_referral">
                 @php($purchaseValue = fn ($key) => old('_group') === 'purchase_referral' ? old($key, $purchaseReferral->{$key}) : $purchaseReferral->{$key})
+                @php($eligibleTypes = old('_group') === 'purchase_referral' ? old('eligible_referrer_types', []) : $purchaseReferral->eligible_referrer_types)
+                <fieldset class="form-group">
+                    <legend class="col-form-label font-weight-bold">Eligible Referrers</legend>
+                    @foreach(\App\Models\MembershipTransactionSetting::PURCHASE_REFERRAL_RECIPIENTS as $type => $label)
+                        <div class="form-check form-check-inline">
+                            <input id="purchase-referrer-{{ $type }}" class="form-check-input" type="checkbox"
+                                   name="eligible_referrer_types[]" value="{{ $type }}" @checked(in_array($type, (array) $eligibleTypes, true))>
+                            <label class="form-check-label" for="purchase-referrer-{{ $type }}">{{ $label }}</label>
+                        </div>
+                    @endforeach
+                    <small class="form-text text-muted">Applies to the referrer on new orders only. Select none to stop awarding purchase referral bonuses.</small>
+                    @if($errors->has('eligible_referrer_types') || $errors->has('eligible_referrer_types.*'))
+                        <small class="form-text text-danger">{{ $errors->first('eligible_referrer_types') ?: $errors->first('eligible_referrer_types.*') }}</small>
+                    @endif
+                </fieldset>
                 <div class="row">
                     <div class="col-md-6 form-group">
                         <label for="purchase-referral-hold-days">Savings payout waiting period (days)</label>

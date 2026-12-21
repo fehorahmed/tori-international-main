@@ -7,6 +7,7 @@ use App\Http\Controllers\Ecommerce\ProductPackageController;
 use App\Models\Account\Transaction;
 use App\Models\Account\Voucher;
 use App\Models\Inventory\Inventory;
+use App\Models\MembershipTransactionSetting;
 use App\Models\Sales\SaleOrderItem;
 use App\Models\Settings\Category;
 use App\Models\Settings\Product;
@@ -19,6 +20,7 @@ use App\Services\Packages\PackageOrderService;
 use App\Services\Packages\ProductPackageService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Support\ViewErrorBag;
 use Illuminate\Validation\ValidationException;
@@ -81,6 +83,54 @@ class ProductPackageTest extends TestCase
             'items' => [['product_id' => $this->a->id, 'quantity' => 1]], 'expected_total' => '130.00']));
         $this->assertSame('cod', $checkout->payment_method);
         $this->assertEquals(130, $checkout->saleOrder->total);
+    }
+
+    public function test_purchase_referral_recipient_settings_filter_new_orders_without_removing_existing_bonuses(): void
+    {
+        $this->operator->forceFill(['role' => 'Admin'])->save();
+        $this->a->update(['referral_bonus_percent' => '5.00']);
+        $settingsUrl = route('card-management.transaction-settings.update', 'purchase_referral');
+        $this->post($settingsUrl, ['hold_days' => 7, 'eligible_referrer_types' => ['membership_agent', 'agent']])
+            ->assertRedirect(route('card-management.transaction-settings.index').'#purchase-referral');
+        $this->assertSame(['membership_agent', 'agent'], MembershipTransactionSetting::read('purchase_referral.eligible_referrer_types'));
+        $this->get(route('card-management.transaction-settings.index'))->assertOk()
+            ->assertSee('Eligible Referrers')
+            ->assertSee('value="membership_agent" checked', false)
+            ->assertSee('value="agent" checked', false)
+            ->assertDontSee('value="member" checked', false);
+        $this->postJson($settingsUrl, ['hold_days' => 7, 'eligible_referrer_types' => ['employee']])
+            ->assertUnprocessable()->assertJsonValidationErrors('eligible_referrer_types.0');
+
+        $referralId = DB::table('membership_referrals')->insertGetId([
+            'customer_id' => $this->customer->id,
+            'referrer_type' => 'member',
+            'referrer_id' => $this->operator->id,
+            'referral_code' => 'TEST-CODE',
+        ]);
+        $orderService = app(PackageOrderService::class);
+        $checkoutData = fn () => array_replace($this->data(), [
+            'items' => [['product_id' => $this->a->id, 'quantity' => 1]],
+            'expected_total' => '150.00',
+        ]);
+
+        $excludedOrder = $orderService->checkout($this->customer, $checkoutData());
+        $this->assertDatabaseMissing('ecommerce_referral_commissions', ['sale_order_id' => $excludedOrder->sale_order_id]);
+
+        foreach (['membership_agent', 'agent'] as $type) {
+            DB::table('membership_referrals')->where('id', $referralId)->update(['referrer_type' => $type]);
+            $includedOrder = $orderService->checkout($this->customer, $checkoutData());
+            $this->assertDatabaseHas('ecommerce_referral_commissions', [
+                'sale_order_id' => $includedOrder->sale_order_id,
+                'referrer_type' => $type,
+                'commission_amount' => '5.00',
+            ]);
+        }
+
+        $this->post($settingsUrl, ['hold_days' => 7])->assertRedirect();
+        $this->assertSame([], MembershipTransactionSetting::read('purchase_referral.eligible_referrer_types'));
+        $disabledOrder = $orderService->checkout($this->customer, $checkoutData());
+        $this->assertDatabaseMissing('ecommerce_referral_commissions', ['sale_order_id' => $disabledOrder->sale_order_id]);
+        $this->assertSame(2, DB::table('ecommerce_referral_commissions')->where('referral_id', $referralId)->count());
     }
 
     public function test_one_member_discount_line_blocks_cod_for_the_entire_mixed_cart(): void
