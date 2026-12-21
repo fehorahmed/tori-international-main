@@ -6,18 +6,31 @@ use App\Enumeration\SaleType;
 use App\Models\ReturnsManagement\SalesReturnItem;
 use App\Models\Sales\SaleOrder;
 use App\Models\Settings\Product;
+use App\Models\Supplier;
+use App\Models\User;
 use App\Services\Membership\CashoutService;
 use App\Services\Packages\ProductPackageService;
 use Illuminate\Support\Facades\DB;
 
 class ReferralCommissionService
 {
-    public static function snapshot(SaleOrder $order, array $lines): void
+    public static function snapshot(SaleOrder $order, array $lines, Supplier $buyer): void
     {
-        $referral = DB::table('membership_referrals')->where('customer_id', $order->customer_id)->first();
-        if (! $referral || ! in_array($referral->referrer_type, membership_transaction_setting('purchase_referral.eligible_referrer_types'), true)) {
+        if (User::where('supplier_id', $buyer->id)->whereNotNull('employee_id')->exists()) {
             return;
         }
+
+        $settings = membership_transaction_settings('purchase_referral');
+        $ownAgentOrder = $buyer->type === 'Agent'
+            || $buyer->membershipAgent()->where('status', 'Active')->exists();
+        $referral = null;
+        if (! $ownAgentOrder) {
+            $referral = DB::table('membership_referrals')->where('customer_id', $buyer->id)->first();
+            if (! $referral || ! in_array($referral->referrer_type, $settings->eligible_referrer_types, true)) {
+                return;
+            }
+        }
+        $agentShareRate = $ownAgentOrder ? CashoutService::minor($settings->agent_order_share_percent) : null;
 
         $productIds = collect($lines)->flatMap(fn ($line) => array_column($line['components'], 'product_id'))->unique()->all();
         $rates = Product::whereIn('id', $productIds)->where('catalog_type', 'single')->pluck('referral_bonus_percent', 'id');
@@ -32,18 +45,21 @@ class ReferralCommissionService
                 if ($amount === 0) {
                     continue;
                 }
+                $recipientAmount = $ownAgentOrder ? self::prorate($amount, $agentShareRate, 10000) : $amount;
 
                 $rows[] = [
                     'sale_order_id' => $order->id,
-                    'referral_id' => $referral->id,
-                    'referrer_type' => $referral->referrer_type,
-                    'referrer_id' => $referral->referrer_id,
+                    'referral_id' => $referral?->id,
+                    'referrer_type' => $referral?->referrer_type ?? 'membership_agent',
+                    'referrer_id' => $referral?->referrer_id ?? $buyer->id,
                     'checkout_line_no' => $lineNumber,
                     'product_id' => $component['product_id'],
                     'quantity' => $component['sold_quantity'],
                     'net_amount' => CashoutService::money($net),
                     'rate_percent' => CashoutService::money($rate),
-                    'commission_amount' => CashoutService::money($amount),
+                    'commission_amount' => CashoutService::money($recipientAmount),
+                    'company_share_amount' => CashoutService::money($amount - $recipientAmount),
+                    'agent_share_percent' => $ownAgentOrder ? CashoutService::money($agentShareRate) : null,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];
@@ -93,6 +109,7 @@ class ReferralCommissionService
         $previousQuantity = $adjustments->sum(fn ($adjustment) => CashoutService::minor($adjustment->returned_quantity));
         $soldQuantity = $commission->quantity * 100;
         $amount = CashoutService::minor($commission->commission_amount);
+        $companyAmount = CashoutService::minor($commission->company_share_amount);
         $previousAmount = self::prorate($amount, $previousQuantity, $soldQuantity);
         $newAmount = self::prorate($amount, $previousQuantity + $quantity, $soldQuantity);
 
@@ -102,6 +119,10 @@ class ReferralCommissionService
             'event' => $event,
             'returned_quantity' => CashoutService::money($quantity),
             'reversed_amount' => CashoutService::money($newAmount - $previousAmount),
+            'company_reversed_amount' => CashoutService::money(
+                self::prorate($companyAmount, $previousQuantity + $quantity, $soldQuantity)
+                - self::prorate($companyAmount, $previousQuantity, $soldQuantity)
+            ),
             'created_at' => now(),
         ]);
     }

@@ -98,11 +98,21 @@
                             <label class="form-check-label" for="purchase-referrer-{{ $type }}">{{ $label }}</label>
                         </div>
                     @endforeach
-                    <small class="form-text text-muted">Applies to the referrer on new orders only. Select none to stop awarding purchase referral bonuses.</small>
+                    <small class="form-text text-muted">Applies only to referrers of members placing new orders. Agent orders use the split below.</small>
                     @if($errors->has('eligible_referrer_types') || $errors->has('eligible_referrer_types.*'))
                         <small class="form-text text-danger">{{ $errors->first('eligible_referrer_types') ?: $errors->first('eligible_referrer_types.*') }}</small>
                     @endif
                 </fieldset>
+                <div class="form-group">
+                    <label for="agent-order-share-percent">Agent Share (%) on own orders</label>
+                    <input id="agent-order-share-percent" name="agent_order_share_percent" class="form-control" type="number"
+                           min="0" max="100" step="0.01" required
+                           value="{{ $purchaseValue('agent_order_share_percent') ?? $purchaseReferral->agent_order_share_percent }}">
+                    <small class="form-text text-muted">The company retains the remaining percentage of the product bonus.</small>
+                    @error('agent_order_share_percent')
+                        <small class="form-text text-danger">{{ $message }}</small>
+                    @enderror
+                </div>
                 <div class="row">
                     <div class="col-md-6 form-group">
                         <label for="purchase-referral-hold-days">Savings payout waiting period (days)</label>

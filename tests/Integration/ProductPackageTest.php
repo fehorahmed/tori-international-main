@@ -7,7 +7,10 @@ use App\Http\Controllers\Ecommerce\ProductPackageController;
 use App\Models\Account\Transaction;
 use App\Models\Account\Voucher;
 use App\Models\Inventory\Inventory;
+use App\Models\MembershipAgent;
 use App\Models\MembershipTransactionSetting;
+use App\Models\ReturnsManagement\SalesReturn;
+use App\Models\ReturnsManagement\SalesReturnItem;
 use App\Models\Sales\SaleOrderItem;
 use App\Models\Settings\Category;
 use App\Models\Settings\Product;
@@ -16,6 +19,9 @@ use App\Models\Settings\Warehouse;
 use App\Models\Supplier;
 use App\Models\User;
 use App\Services\Ecommerce\CartService;
+use App\Services\Ecommerce\CheckoutLocationService;
+use App\Services\Ecommerce\ReferralCommissionService;
+use App\Services\Membership\PurchaseReferralPayoutService;
 use App\Services\Packages\PackageOrderService;
 use App\Services\Packages\ProductPackageService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -131,6 +137,85 @@ class ProductPackageTest extends TestCase
         $disabledOrder = $orderService->checkout($this->customer, $checkoutData());
         $this->assertDatabaseMissing('ecommerce_referral_commissions', ['sale_order_id' => $disabledOrder->sale_order_id]);
         $this->assertSame(2, DB::table('ecommerce_referral_commissions')->where('referral_id', $referralId)->count());
+    }
+
+    public function test_agent_own_checkout_snapshots_the_split_and_returns_reverse_both_shares(): void
+    {
+        $this->operator->forceFill(['role' => 'Admin'])->save();
+        $settingsUrl = route('card-management.transaction-settings.update', 'purchase_referral');
+        $this->postJson($settingsUrl, ['hold_days' => 7, 'agent_order_share_percent' => '100.01'])
+            ->assertUnprocessable()->assertJsonValidationErrors('agent_order_share_percent');
+        $this->post($settingsUrl, ['hold_days' => 7, 'agent_order_share_percent' => '60.00'])->assertRedirect();
+        $this->get(route('card-management.transaction-settings.index'))->assertOk()
+            ->assertSee('Agent Share (%) on own orders')->assertSee('value="60.00"', false);
+
+        $this->customer->update(['type' => 'Agent']);
+        $this->a->update(['referral_bonus_percent' => '5.00']);
+        $this->mock(CheckoutLocationService::class)->shouldReceive('resolve')->once()->andReturn([[], '50.00']);
+        $data = array_replace($this->data(), [
+            'location' => ['division_id' => 1],
+            'items' => [['product_id' => $this->a->id, 'quantity' => 2]],
+        ]);
+        $orderNo = $this->actingAs($this->customer, 'customer')->postJson('/api/order', $data)
+            ->assertCreated()->json('order_no');
+        $order = \App\Models\Sales\SaleOrder::where('order_no', $orderNo)->firstOrFail();
+        $bonus = DB::table('ecommerce_referral_commissions')->where('sale_order_id', $order->id)->first();
+        $this->assertNull($bonus->referral_id);
+        $this->assertSame($this->customer->id, (int) $bonus->referrer_id);
+        $this->assertSame('6.00', $bonus->commission_amount);
+        $this->assertSame('4.00', $bonus->company_share_amount);
+        $this->assertSame('60.00', $bonus->agent_share_percent);
+        $this->assertSame('6.00', PurchaseReferralPayoutService::statement($this->customer, 1)['pending']);
+
+        MembershipTransactionSetting::writeGroup('purchase_referral', ['agent_order_share_percent' => '25.00']);
+        $order->update(['status' => 3, 'due' => 0, 'paid' => $order->total]);
+        ReferralCommissionService::sync($order);
+        $this->assertDatabaseHas('ecommerce_referral_commissions', ['id' => $bonus->id, 'status' => 'earned', 'commission_amount' => '6.00']);
+
+        $return = SalesReturn::create([
+            'sister_concern_id' => $order->sister_concern_id, 'customer_id' => $this->customer->id,
+            'sale_order_id' => $order->id, 'return_warehouse_id' => $order->warehouse_id,
+            'return_no' => 'TEST-'.Str::ulid(), 'date' => now()->toDateString(), 'create_user_id' => $this->operator->id,
+        ]);
+        $item = SalesReturnItem::create([
+            'sales_return_id' => $return->id, 'product_id' => $this->a->id,
+            'quantity' => 1, 'unit_price' => 100,
+        ]);
+        ReferralCommissionService::adjustReturn($order->id, 0, $item);
+        $this->assertDatabaseHas('ecommerce_referral_commission_adjustments', [
+            'commission_id' => $bonus->id, 'event' => 'return', 'reversed_amount' => '3.00', 'company_reversed_amount' => '2.00',
+        ]);
+        $this->assertSame('3.00', PurchaseReferralPayoutService::statement($this->customer, 1)['pending']);
+
+        ReferralCommissionService::adjustReturn($order->id, 0, $item, undo: true);
+        $this->assertDatabaseHas('ecommerce_referral_commission_adjustments', [
+            'commission_id' => $bonus->id, 'event' => 'undo', 'reversed_amount' => '-3.00', 'company_reversed_amount' => '-2.00',
+        ]);
+        $this->assertSame('6.00', PurchaseReferralPayoutService::statement($this->customer, 1)['pending']);
+    }
+
+    public function test_member_promoted_to_agent_uses_own_split_instead_of_their_old_referrer(): void
+    {
+        MembershipAgent::create([
+            'customer_id' => $this->customer->id, 'agent_code' => 'TEST-'.Str::random(10), 'status' => 'Active',
+            'approved_by' => $this->operator->id, 'approved_at' => now(),
+        ]);
+        DB::table('membership_referrals')->insert([
+            'customer_id' => $this->customer->id, 'referrer_type' => 'member',
+            'referrer_id' => $this->operator->id, 'referral_code' => 'TEST-CODE',
+        ]);
+        MembershipTransactionSetting::writeGroup('purchase_referral', ['eligible_referrer_types' => ['member'], 'agent_order_share_percent' => '0.00']);
+        $this->a->update(['referral_bonus_percent' => '5.00']);
+        $checkout = app(PackageOrderService::class)->checkout($this->customer, array_replace($this->data(), [
+            'items' => [['product_id' => $this->a->id, 'quantity' => 1]],
+        ]));
+
+        $this->assertDatabaseHas('ecommerce_referral_commissions', [
+            'sale_order_id' => $checkout->sale_order_id, 'referral_id' => null,
+            'referrer_type' => 'membership_agent', 'referrer_id' => $this->customer->id,
+            'commission_amount' => '0.00', 'company_share_amount' => '5.00',
+        ]);
+        $this->assertSame(0, PurchaseReferralPayoutService::statement($this->customer, 1)['history']->total());
     }
 
     public function test_one_member_discount_line_blocks_cod_for_the_entire_mixed_cart(): void

@@ -51,6 +51,7 @@ class TransactionSettingController extends Controller
             $data = $request->validate([
                 'hold_days' => 'required|integer|min:1|max:365',
                 'expense_head_id' => 'nullable|integer',
+                'agent_order_share_percent' => 'sometimes|required|numeric|decimal:0,2|min:0|max:100',
                 'eligible_referrer_types' => 'sometimes|array|list',
                 'eligible_referrer_types.*' => ['required', 'string', 'distinct', Rule::in(array_keys(MembershipTransactionSetting::PURCHASE_REFERRAL_RECIPIENTS))],
             ]);

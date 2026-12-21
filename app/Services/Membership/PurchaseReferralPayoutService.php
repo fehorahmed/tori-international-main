@@ -18,7 +18,8 @@ class PurchaseReferralPayoutService
     private static function commissions(int $customerId): Builder
     {
         return DB::table('ecommerce_referral_commissions as c')
-            ->where('c.referrer_id', $customerId)->whereIn('c.referrer_type', ['member', 'membership_agent']);
+            ->where('c.referrer_id', $customerId)->whereIn('c.referrer_type', ['member', 'membership_agent'])
+            ->where('c.commission_amount', '>', 0);
     }
 
     private static function payouts(int $customerId): Builder

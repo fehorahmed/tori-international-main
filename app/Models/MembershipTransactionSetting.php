@@ -26,6 +26,7 @@ class MembershipTransactionSetting extends Model
             'purchase_referral.hold_days' => 7, 'purchase_referral.expense_head_id' => null,
             'purchase_referral.posting_user_id' => null,
             'purchase_referral.eligible_referrer_types' => array_keys(self::PURCHASE_REFERRAL_RECIPIENTS),
+            'purchase_referral.agent_order_share_percent' => '0.00',
             'referral_milestones.enabled' => true, 'referral_milestones.tiers' => [
                 ['id' => 'bc276331-ae45-43e8-8230-000000000001', 'threshold' => 100, 'percentage' => '25.00', 'enabled' => true],
                 ['id' => 'bc276331-ae45-43e8-8230-000000000002', 'threshold' => 200, 'percentage' => '50.00', 'enabled' => true],
@@ -84,7 +85,7 @@ class MembershipTransactionSetting extends Model
                 }
                 if ($field === 'enabled') {
                     $value = (bool) $value;
-                } elseif (in_array($field, ['minimum_amount', 'maximum_amount', 'minimum_balance', 'charge_rate', 'registration_fee', 'account_hold_amount', 'point_value', 'agent_bonus', 'commission_rate'], true)) {
+                } elseif (in_array($field, ['minimum_amount', 'maximum_amount', 'minimum_balance', 'charge_rate', 'registration_fee', 'account_hold_amount', 'point_value', 'agent_bonus', 'commission_rate', 'agent_order_share_percent'], true)) {
                     $value = number_format((float) $value, 2, '.', '');
                 } elseif (in_array($field, ['hold_minutes', 'hold_days', 'income_head_id', 'posting_user_id', 'expense_head_id', 'payable_head_id', 'member_points'], true)) {
                     $value = $value === null || $value === '' ? null : (int) $value;

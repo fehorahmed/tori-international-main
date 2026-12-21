@@ -28,10 +28,6 @@ class PackageOrderService
 {
     public function checkout(Supplier $customer, array $data): PackageOrderCheckout
     {
-        if ($customer->status != 1 || $customer->type !== 'Customer') {
-            ProductPackageService::fail('Active customer account required.');
-        }
-
         if (($data['coupon_code'] ?? null)) {
             ProductPackageService::fail('Coupons are not available for this checkout yet. Remove the coupon to continue.');
         }
@@ -49,7 +45,10 @@ class PackageOrderService
         $hash = hash('sha256', json_encode($fingerprint));
 
         return DB::transaction(function () use ($customer, $data, $shipping, $input, $hash) {
-            Supplier::whereKey($customer->id)->lockForUpdate()->firstOrFail();
+            $customer = Supplier::whereKey($customer->id)->lockForUpdate()->firstOrFail();
+            if ($customer->status != 1 || ! in_array($customer->type, ['Customer', 'Agent'], true)) {
+                ProductPackageService::fail('Active customer or agent account required.');
+            }
             $old = PackageOrderCheckout::where('customer_id', $customer->id)->where('request_key', $data['request_key'])->first();
             if ($old) {
                 if (! hash_equals($old->request_hash, $hash)) {
@@ -152,7 +151,7 @@ class PackageOrderService
             $order = SaleOrder::create(['sister_concern_id' => $branch->id, 'warehouse_id' => $warehouse->id, 'customer_id' => $customer->id, 'order_no' => ($package ? 'PKO-' : 'ESO-').Str::upper((string) Str::ulid()), 'type' => SaleType::$ECOMMERCE, 'sub_total' => CashoutService::money($gross), 'discount' => CashoutService::money($gross - $total), 'total' => CashoutService::money($total + $shipping), 'paid' => 0, 'due' => CashoutService::money($total + $shipping), 'notes' => 'Ecommerce order, pending stock confirmation', 'date' => now()->toDateString(), 'status' => 0, 'user_id' => $actor->id]);
 
             $checkout = PackageOrderCheckout::create(['sale_order_id' => $order->id, 'customer_id' => $customer->id, 'warehouse_id' => $warehouse->id, 'request_key' => $data['request_key'], 'request_hash' => $hash, 'billing' => $data['billing'], 'lines' => $lines, 'shipping_charge' => CashoutService::money($shipping), 'payment_method' => $data['payment_method']]);
-            ReferralCommissionService::snapshot($order, $lines);
+            ReferralCommissionService::snapshot($order, $lines, $customer);
             if ($data['payment_method'] === 'membership') {
                 \App\Services\Membership\OrderPaymentService::capture($checkout, $actor->id);
             }
