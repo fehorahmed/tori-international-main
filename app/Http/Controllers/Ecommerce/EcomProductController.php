@@ -317,24 +317,33 @@ class EcomProductController extends Controller
 
         return view('ecommerce.product.images', compact('product','units','brands','categories'));
     }
-    public function productImagesUpload(Request $request){
-        $request->validate([
-            'file' => 'required|image'
+    public function productImagesUpload(Request $request)
+    {
+        $validated = $request->validate([
+            'product_id' => ['required', 'integer', Rule::exists('products', 'id')->whereNull('deleted_at')],
+            'file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,avif', 'max:1200'],
         ]);
-        //dd($request->all());
-        try{
-            $path = $this->uploadImage($request->file('file'), 'product_images');
+
+        $path = null;
+        try {
+            $path = $this->uploadImage($validated['file'], 'product_images');
 
             $image = ProductImage::create([
-                'product_id' => $request->product_id,
-                'path' => $path
+                'product_id' => $validated['product_id'],
+                'path' => $path,
             ]);
 
             $image->fullPath = asset($path);
 
             return response()->json(['success' => true, 'data' => $image->toArray()]);
-        }catch(Exception $exception){
-            return response()->json(['success' => false, 'errors' => $exception->getMessage()]);
+        } catch (Exception $exception) {
+            $this->deleteFile($path);
+            report($exception);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Could not upload this image. Please try another file.',
+            ], 500);
         }
     }
     public function productImagesPost(Product $product, Request $request) {

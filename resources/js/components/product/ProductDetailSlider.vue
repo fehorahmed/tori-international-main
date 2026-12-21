@@ -1,59 +1,47 @@
 <template>
   <div class="product-carousel">
-    <!-- Main Swiper with Zoom -->
     <Swiper
-      :modules="[Navigation, Thumbs, Zoom]"
-      :spaceBetween="10"
-      :thumbs="{ swiper: thumbsSwiper }" 
+      :modules="[Navigation, Zoom, A11y]"
+      :navigation="imageSources.length > 1"
       :zoom="true"
       class="main-swiper"
+      @swiper="swiper = $event"
+      @slide-change="activeIndex = $event.activeIndex"
     >
-      <SwiperSlide>
+      <SwiperSlide v-for="(src, index) in imageSources" :key="src">
         <div class="swiper-zoom-container">
-          <img :src="'/' + main_image" class="main-image" loading="lazy" style="filter: blur(10px); transition: filter 0.3s;" @load="($event.target.style.filter='blur(0)')"/>
-        </div>
-      </SwiperSlide>
-      <SwiperSlide v-for="(image, index) in images" :key="index">
-        <div class="swiper-zoom-container">
-          <img :src="'/' + image.path" class="main-image" loading="lazy" style="filter: blur(10px); transition: filter 0.3s;" @load="($event.target.style.filter='blur(0)')"/>
+          <img
+            :src="src"
+            :alt="imageSources.length > 1 ? `${productName} (image ${index + 1})` : productName"
+            :loading="index === 0 ? 'eager' : 'lazy'"
+            class="main-image"
+          />
         </div>
       </SwiperSlide>
     </Swiper>
 
-    <!-- Thumbnail Swiper -->
-    <Swiper
-      @swiper="setThumbsSwiper"
-      :modules="[Autoplay]"
-      :spaceBetween="10"
-      :slidesPerView="4"
-      watch-slides-progress
-      watch-slides-visibility
-      freeMode="true"
-      loop
-      :loopedSlides="images.length+1"
-      
-      class="thumb-swiper"
-    >
-    <!-- :autoplay="{ delay: 2000, disableOnInteraction: false }" -->
-     <SwiperSlide>
-        <img :src="'/' + main_image" class="thumb-image" />
-      </SwiperSlide>
-      <SwiperSlide v-for="(image, index) in images" :key="'thumb-' + index">
-        <img :src="'/' + image.path" class="thumb-image" />
-      </SwiperSlide>
-    </Swiper>
+    <div v-if="imageSources.length > 1" class="gallery-thumbnails" role="group" aria-label="Product images">
+      <button
+        v-for="(src, index) in imageSources"
+        :key="src"
+        type="button"
+        :aria-label="`Show image ${index + 1}`"
+        :aria-pressed="activeIndex === index"
+        @click="swiper?.slideTo(index)"
+      >
+        <img :src="src" alt="" loading="lazy" />
+      </button>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { computed, ref, shallowRef } from "vue";
 import { Swiper, SwiperSlide } from "swiper/vue";
-import { Navigation, Thumbs, Zoom, Autoplay } from "swiper/modules";
+import { A11y, Navigation, Zoom } from "swiper/modules";
 
-// Swiper CSS
 import "swiper/css";
 import "swiper/css/navigation";
-import "swiper/css/thumbs";
 import "swiper/css/zoom";
 
 const props = defineProps({
@@ -61,66 +49,71 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
-  main_image: {
+  mainImage: {
     type: String,
-    default: '',
+    default: "",
+  },
+  productName: {
+    type: String,
+    default: "Product",
   },
 });
 
-const thumbsSwiper = ref(null);
-const setThumbsSwiper = (swiper) => (thumbsSwiper.value = swiper);
+const swiper = shallowRef(null);
+const activeIndex = ref(0);
+
+const imageSources = computed(() => {
+  const paths = [props.mainImage, ...props.images.map(({ path }) => path)]
+    .filter(Boolean)
+    .map((path) => new URL(path, window.location.origin).href);
+
+  return paths.length ? [...new Set(paths)] : ["/img/no-image.webp"];
+});
 </script>
 
 <style scoped>
 .product-carousel {
-  width: 100%; 
-  max-width: 500px; /* constrain main swiper width */
+  width: 100%;
+  max-width: 500px;
   margin: auto;
 }
 
 .main-swiper {
   width: 100%;
-  height: 500px; /* set fixed height to prevent infinite growth */
-}
-
-.main-swiper .swiper-slide {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.swiper-zoom-container {
-  width: 100%;
-  height: 100%;
+  aspect-ratio: 1;
 }
 
 .main-image {
-  /* width: 100%; */
-  /* height: 100%; */
-  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   cursor: zoom-in;
 }
 
-.thumb-swiper {
+.gallery-thumbnails {
+  display: flex;
+  gap: 8px;
   margin-top: 10px;
-  width: 100%;
+  padding: 2px;
+  overflow-x: auto;
 }
 
-.thumb-image {
-  width: 80px;
-  height: 80px;
-  object-fit: cover;
-  cursor: pointer;
+.gallery-thumbnails button {
+  flex: 0 0 auto;
+  width: clamp(52px, 15vw, 72px);
+  aspect-ratio: 1;
+  padding: 2px;
   border: 1px solid #ddd;
   border-radius: 4px;
 }
 
-@media (max-width: 768px) {
-  .main-swiper {
-    height: 300px;
-  }
-  .thumb-swiper {
-    overflow-x: scroll;
-  }
+.gallery-thumbnails button[aria-pressed="true"] {
+  border-color: currentColor;
+}
+
+.gallery-thumbnails img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 </style>

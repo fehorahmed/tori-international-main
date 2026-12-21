@@ -49,7 +49,7 @@
                 </div>
                 <!-- /.card-header -->
                 <!-- form start -->
-                <form class="form-horizontal" method="POST" enctype="multipart/form-data" action="{{ route('ecom_product.images', ['product' => $product->id]) }}">
+                <form id="product-images-form" class="form-horizontal" method="POST" enctype="multipart/form-data" action="{{ route('ecom_product.images', ['product' => $product->id]) }}">
                     @csrf
                     <div class="card-body">
                         <div class="row">
@@ -72,8 +72,10 @@
                         <div class="row">
                             <div class="col-md-12">
                                 <button type="button" class="btn btn-info" id="btnUploadImages">Upload Images</button>
-                                <input type="file" class="hidden" multiple id="inputImages">
+                                <input type="file" class="hidden" accept="image/jpeg,image/png,image/webp,image/avif" multiple id="inputImages">
                                 <input type="hidden" id="product_id" value="{{ $product->id }}">
+                                <div id="upload-status" class="mt-2" role="status"></div>
+                                <ul id="upload-errors" class="text-danger mb-0" role="alert"></ul>
                             </div>
                         </div>
                         <br>
@@ -145,123 +147,99 @@
     </template>
 @endsection
 @section('script')
-    <!-- Sortable -->
-    <script src="{{ asset('themes/backend/plugins/sortable/Sortable.min.js') }}"></script>
     <script>
-        $(function () {
-            $.ajaxSetup({
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                }
+        (() => {
+            const form = document.getElementById('product-images-form');
+            const input = document.getElementById('inputImages');
+            const uploadButton = document.getElementById('btnUploadImages');
+            const saveButton = form.querySelector('button[type="submit"]');
+            const dropZone = document.getElementById('images');
+            const imageList = document.getElementById('image-container');
+            const template = document.getElementById('imageTemplate');
+            const status = document.getElementById('upload-status');
+            const errors = document.getElementById('upload-errors');
+            const uploadUrl = @json(route('ecom_product.upload_images'));
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+            const maxFileSize = 1200 * 1024;
+            let uploading = false;
+
+            uploadButton.addEventListener('click', () => input.click());
+            input.addEventListener('change', () => {
+                uploadFiles([...input.files]);
+                input.value = '';
             });
-            // Images
-            var el = document.getElementById('image-container');
-            Sortable.create(el, {
-                group: "words",
-                animation: 150,
+
+            dropZone.addEventListener('dragover', (event) => {
+                if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+            });
+            dropZone.addEventListener('drop', (event) => {
+                if (!event.dataTransfer.files.length) return;
+                event.preventDefault();
+                uploadFiles([...event.dataTransfer.files]);
             });
 
-            $('#btnUploadImages').click(function (e) {
-                e.preventDefault();
-
-                $('#inputImages').click();
+            imageList.addEventListener('click', (event) => {
+                const removeButton = event.target.closest('.btnRemoveImage');
+                if (removeButton) removeButton.closest('li').remove();
+            });
+            form.addEventListener('submit', (event) => {
+                if (uploading) event.preventDefault();
             });
 
+            async function uploadFiles(files) {
+                if (uploading || !files.length) return;
 
-            $('#images').on({
-                'dragover dragenter': function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                },
-                'drop': function(e) {
-                    var dataTransfer =  e.originalEvent.dataTransfer;
-                    if( dataTransfer && dataTransfer.files.length) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        $.each( dataTransfer.files, function(i, file) {
-                            let product_id = $('#product_id').val();
-                            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+                uploading = true;
+                uploadButton.disabled = true;
+                saveButton.disabled = true;
+                errors.replaceChildren();
+                let uploaded = 0;
 
-                            if (file.size > 1228800) {
-                                alert('Max allowed image size is 1.2MB per image.')
-                            } else if (!allowedTypes.includes(file.type)) {
-                                alert('Only jpg, png, webp, and avif files are allowed.');
-                            } else if ($(".image-container").length > 20) {
-                                alert('Maximum 20 photos allows');
-                            } else {
-                                var xmlHttpRequest = new XMLHttpRequest();
-                                xmlHttpRequest.open("POST", '{{ route('ecom_product.upload_images') }}', true);
-                                var formData = new FormData();
-                                formData.append("_token", $('meta[name="csrf-token"]').attr('content'));
-                                formData.append("file", file);
-                                formData.append("product_id", product_id);
-                                xmlHttpRequest.send(formData);
-
-                                xmlHttpRequest.onreadystatechange = function() {
-                                    if (xmlHttpRequest.readyState == XMLHttpRequest.DONE) {
-                                        var response = JSON.parse(xmlHttpRequest.responseText);
-
-                                        if (response.success) {
-                                            var html = $('#imageTemplate').html();
-                                            var item = $(html);
-                                            item.find('.img').attr('src', response.data.fullPath);
-                                            item.find('.inputImageId').val(response.data.id);
-                                            item.find('.inputImageSrc').val(response.data.path);
-
-                                            $('#image-container').append(item);
-                                        }
-                                    }
-                                }
+                try {
+                    for (const file of files) {
+                        status.textContent = 'Uploading images…';
+                        try {
+                            if (imageList.children.length >= 20) throw new Error('A maximum of 20 images is allowed.');
+                            if (file.size > maxFileSize) throw new Error('The image must be 1.2 MB or smaller.');
+                            if (file.type && !allowedTypes.includes(file.type)) {
+                                throw new Error('Choose a JPG, PNG, WebP, or AVIF image.');
                             }
-                        });
-                    }
-                }
-            });
 
-            $('#inputImages').change(function (e) {
-                $.each(e.target.files, function (index, file) {
-                    let product_id = $('#product_id').val();
-                    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+                            const body = new FormData();
+                            body.append('_token', form.elements._token.value);
+                            body.append('product_id', document.getElementById('product_id').value);
+                            body.append('file', file);
 
-                    if (file.size > 1228800) {
-                        alert('Max allowed image size is 1.2MB per image.')
-                    } else if (!allowedTypes.includes(file.type)) {
-                        alert('Only jpg, png, webp, and avif files are allowed.');
-                    } else if ($(".image-container").length > 2) {
-                        alert('Maximum 20 photos allows');
-                    } else {
-                        var xmlHttpRequest = new XMLHttpRequest();
-                        xmlHttpRequest.open("POST", '{{ route('ecom_product.upload_images') }}', true);
-                        var formData = new FormData();
-                        formData.append("_token", $('meta[name="csrf-token"]').attr('content'));
-                        formData.append("file", file);
-                        formData.append("product_id", product_id);
-                        xmlHttpRequest.send(formData);
-
-                        xmlHttpRequest.onreadystatechange = function() {
-                            if (xmlHttpRequest.readyState == XMLHttpRequest.DONE) {
-                                var response = JSON.parse(xmlHttpRequest.responseText);
-
-                                if (response.success) {
-                                    var html = $('#imageTemplate').html();
-                                    var item = $(html);
-                                    item.find('.img').attr('src', response.data.fullPath);
-                                    item.find('.inputImageId').val(response.data.id);
-                                    item.find('.inputImageSrc').val(response.data.path);
-
-                                    $('#image-container').append(item);
-                                }
+                            const response = await fetch(uploadUrl, { method: 'POST', headers: { Accept: 'application/json' }, body });
+                            const result = await response.json().catch(() => ({}));
+                            if (!response.ok || !result.success) {
+                                const message = result.errors?.file?.[0] || result.message || 'Upload failed. Please try again.';
+                                throw new Error(message);
                             }
+
+                            const item = template.content.cloneNode(true);
+                            item.querySelector('.img').src = result.data.fullPath;
+                            item.querySelector('.inputImageId').value = result.data.id;
+                            item.querySelector('.inputImageSrc').value = result.data.path;
+                            imageList.append(item);
+                            uploaded++;
+                        } catch (error) {
+                            const item = document.createElement('li');
+                            item.textContent = file.name + ': ' + error.message;
+                            errors.append(item);
                         }
                     }
-                });
+                } finally {
+                    status.textContent = uploaded ? uploaded + ' image(s) uploaded. Click Save to finish.' : '';
+                    uploadButton.disabled = false;
+                    saveButton.disabled = false;
+                    uploading = false;
+                }
+            }
 
-                $(this).val('');
-            });
-
-            $('body').on('click', '.btnRemoveImage', function () {
-                $(this).closest('li').remove();
-            });
-        });
+            if (window.jQuery?.fn.sortable) {
+                window.jQuery(imageList).sortable({ items: '> li', cancel: '.btnRemoveImage' });
+            }
+        })();
     </script>
 @endsection

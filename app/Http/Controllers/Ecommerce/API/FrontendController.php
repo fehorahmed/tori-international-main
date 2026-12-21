@@ -517,8 +517,7 @@ class FrontendController extends Controller
     }
 
     public function getProductDetailsData($slug){
-        $product = Product::with('brand')->where('slug',$slug)->where('status',1)->firstOrFail();
-        $product->setRelation('images', collect());
+        $product = Product::with('brand', 'images:id,product_id,path')->where('slug',$slug)->where('status',1)->firstOrFail();
         $relatedProducts = Product::select('id','name','slug','image','youtube_video_link','catalog_type','package_warehouse_id','selling_price','old_selling_price','discount','discount_percent','member_discount_percent','status','total_review','rating','is_show','is_new_arrival','sort')->where('category_id', $product->category_id)->where('id', '!=', $product->id)->where('is_show',1)->where('status', 1)->get();
         return response()->json([
             'product' => $this->memberPrices($product),

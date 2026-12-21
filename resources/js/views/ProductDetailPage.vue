@@ -22,7 +22,12 @@
       <div class="container custom_container sp_pro_container">
         <div class="row sh_page">
           <div class="col-xl-5 col-md-6 col-12">
-            <ProductDetailSlider :images="product.images" :main_image="product.image" />
+            <ProductDetailSlider
+              :key="product.id"
+              :images="product.images"
+              :main-image="product.image"
+              :product-name="product.name"
+            />
           </div>
           <div class="col-xl-7 col-md-6 col-12 mt-3">
             <div class="sp_product_detail">

@@ -72,7 +72,8 @@ const actions = {
       // Set SEO dynamically
       const title = product.name ? `${product.name} | Ecommerce` : 'Product | Ecommerce';
       const description = product?.short_description || 'Check out this amazing product at Ecommerce.';
-      const image = product.images?.[0] || '/default-product.jpg';
+      const imagePath = product.image || product.images?.[0]?.path || '/img/no-image.webp';
+      const image = new URL(imagePath, window.location.origin).href;
       const url = window.location.href;
 
       commit('SET_SEO', { title, description, image, url });
