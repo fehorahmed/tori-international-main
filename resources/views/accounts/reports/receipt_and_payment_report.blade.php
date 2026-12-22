@@ -75,7 +75,7 @@
                                 <th class="text-center">Payment Mode</th>
                                 <th class="text-center">Receipt Amount</th>
                                 <th class="text-center">Payment Amount</th>
-                                <th class="text-center">Profit</th>
+                                <th class="text-center">Balance</th>
                             </tr>
                             </thead>
                             <tbody>

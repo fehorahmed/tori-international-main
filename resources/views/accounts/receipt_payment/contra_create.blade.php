@@ -88,6 +88,15 @@
                 </div>
                 <!-- /.card-header -->
                     <div class="card-body">
+                        @if($errors->any())
+                            <div class="alert alert-danger" role="alert">
+                                <ul class="mb-0">
+                                    @foreach(array_unique($errors->all()) as $message)
+                                        <li>{{ $message }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
                         <div class="row">
                             <div class="col-sm-12">
                                 <table class="table table-bordered">
@@ -105,7 +114,7 @@
                                        </tr>
                                    </thead>
                                     <tbody id="account-head-container">
-                                        @if (old('debit_account_head_id') != null && sizeof(old('debit_account_head_id')) > 0)
+                                        @if (is_array(old('debit_account_head_id')))
                                             @foreach(old('debit_account_head_id') as $key => $item)
                                                 <tr class="account-head-item">
                                                     <td class="text-center">
@@ -136,7 +145,7 @@
                                             @endforeach
                                         @endif
                                         </tbody>
-                                    <tfoot style="{{ (old('account_head_id') != null && sizeof(old('account_head_id'))) > 0 ? 'display: revert' : 'display: none' }}" id="footer_area">
+                                    <tfoot style="display: none" id="footer_area">
                                         <tr>
                                             <th></th>
                                             <th  class="text-right">Total Debit</th>

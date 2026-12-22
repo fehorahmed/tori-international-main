@@ -16,6 +16,7 @@ use App\Models\Supplier;
 use App\Models\Account\Transaction;
 use App\Models\Account\Voucher;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -342,6 +343,16 @@ class ReceiptPaymentController extends Controller
 
     public function create(Request $request)
     {
+        if ($request->voucher_type == VoucherType::$CONTRA_VOUCHER) {
+            abort_unless(auth()->user()->hasPermissionTo('contra_voucher_create'), 403, 'Unauthorized');
+
+            return view('accounts.receipt_payment.contra_create', [
+                'accountHeads' => $this->contraAccountHeads()->get(),
+                'voucherTitle' => 'Contra Voucher',
+                'voucherType' => VoucherType::$CONTRA_VOUCHER,
+            ]);
+        }
+
         $paymentModes = AccountHead::where(function($q) { $q->whereNull('sister_concern_id')->orWhere('sister_concern_id', auth()->user()->activeConcernId()); })->where('payment_mode', '>', 0)->where('status',1)->get();
         $accountHeads = AccountHead::with('supplier:id,name,member_no')
             ->where('payment_mode', 0)
@@ -365,14 +376,6 @@ class ReceiptPaymentController extends Controller
             $voucherTitle = 'Receipt Voucher';
             $partyLabel = 'Depositor';
             $permission = 'receipt_voucher_create';
-        } elseif ($request->voucher_type == VoucherType::$CONTRA_VOUCHER) {
-            $accountHeads = AccountHead::where(function($q) { $q->whereNull('sister_concern_id')->orWhere('sister_concern_id', auth()->user()->activeConcernId()); })->where('payment_mode', '>', 0)->get();
-            $voucherTitle = 'Contra Voucher';
-            $partyLabel = '';
-            $permission = 'contra_voucher_create';
-            return view('accounts.receipt_payment.contra_create', compact('paymentModes',
-                'accountHeads', 'parties', 'voucherTitle', 'voucherType', 'partyLabel', 'isNotJournalVoucher'));
-
         } else {
             $partyLabel = '';
             $permission = '';
@@ -385,6 +388,16 @@ class ReceiptPaymentController extends Controller
             'accountHeads', 'parties', 'voucherTitle', 'voucherType',
             'partyLabel', 'isNotJournalVoucher'));
 
+    }
+
+    private function contraAccountHeads(): Builder
+    {
+        $branchId = auth()->user()->activeConcernId();
+
+        return AccountHead::where('status', 1)
+            ->whereIn('payment_mode', [1, 2, 3])
+            ->where(fn ($query) => $query->whereNull('sister_concern_id')
+                ->orWhere('sister_concern_id', $branchId));
     }
 
     public function store(Request $request)
@@ -403,14 +416,14 @@ class ReceiptPaymentController extends Controller
             ];
         } elseif ($request->voucher_type == VoucherType::$CONTRA_VOUCHER) {
             $rules = [
-                'debit_account_head_id' => 'required|array',
-                'credit_account_head_id' => 'required|array',
-                'debit_amount' => 'required|array',
-                'credit_amount' => 'required|array',
+                'debit_account_head_id' => 'required|array|list',
+                'credit_account_head_id' => 'required|array|list',
+                'debit_amount' => 'required|array|list',
+                'credit_amount' => 'required|array|list',
                 'debit_account_head_id.*' => 'required|integer|min:1',
                 'credit_account_head_id.*' => 'required|integer|min:1',
-                'debit_amount.*' => 'required|numeric|min:.01',
-                'credit_amount.*' => 'required|numeric|min:.01',
+                'debit_amount.*' => 'required|numeric|decimal:0,2|min:0.01|max:9999999999999.99',
+                'credit_amount.*' => 'required|numeric|decimal:0,2|min:0.01|max:9999999999999.99',
                 'date' => 'required|date',
                 'notes' => 'nullable|max:255',
             ];
@@ -473,23 +486,39 @@ class ReceiptPaymentController extends Controller
                     ->withInput()->with('error', 'For journal voucher debit and credit amount must be same');
             }
         } elseif ($request->voucher_type == VoucherType::$CONTRA_VOUCHER) {
+            $rowCount = count($request->debit_account_head_id);
+            if (count($request->credit_account_head_id) !== $rowCount
+                || count($request->debit_amount) !== $rowCount
+                || count($request->credit_amount) !== $rowCount) {
+                throw ValidationException::withMessages([
+                    'debit_account_head_id' => 'Each contra voucher row must have both accounts and both amounts.',
+                ]);
+            }
+
+            $totalMinor = 0;
             foreach ($request->debit_account_head_id as $key => $debitHeadId) {
-                if ((int) $debitHeadId === (int) ($request->credit_account_head_id[$key] ?? 0)) {
+                if ((int) $debitHeadId === (int) $request->credit_account_head_id[$key]) {
                     throw ValidationException::withMessages([
                         "credit_account_head_id.$key" => 'Choose different account heads for debit and credit.',
                     ]);
                 }
+
+                $debitMinor = (int) round((float) $request->debit_amount[$key] * 100);
+                $creditMinor = (int) round((float) $request->credit_amount[$key] * 100);
+                if ($debitMinor !== $creditMinor) {
+                    throw ValidationException::withMessages([
+                        "credit_amount.$key" => 'Debit and credit amounts must match on each row.',
+                    ]);
+                }
+                $totalMinor += $debitMinor;
+                if ($totalMinor > 999999999999999) {
+                    throw ValidationException::withMessages([
+                        'debit_amount' => 'The total amount must not exceed 9,999,999,999,999.99.',
+                    ]);
+                }
             }
 
-            $debitTotal = array_sum($request->debit_amount);
-            $creditTotal = array_sum($request->credit_amount);
-            $total = $debitTotal;
-            if ($debitTotal != $creditTotal) {
-                return redirect()
-                    ->back()
-                    ->withInput()
-                    ->with('error', 'For contra voucher debit and credit amount must be same');
-            }
+            $total = number_format($totalMinor / 100, 2, '.', '');
         } else {
             $total = array_sum($request->amount);
         }
@@ -499,21 +528,21 @@ class ReceiptPaymentController extends Controller
             // if (!$paymentAccount->isSufficient($total)) {
             //     // throw new \Exception("Insufficient balance in {$paymentAccount->name}. Current balance is " . number_format($paymentAccount->current_balance, 2));
             // }
-        } elseif ($request->voucher_type == VoucherType::$CONTRA_VOUCHER) {
-            foreach ($request->credit_account_head_id as $key => $headId) {
-                $creditAccount = AccountHead::find($headId);
-                // if (!$creditAccount->isSufficient($request->credit_amount[$key])) {
-                //     // throw new \Exception("Insufficient balance in {$creditAccount->name}. Current balance is " . number_format($creditAccount->current_balance, 2));
-                // }
-            }
         }
 
         // Start a database transaction
         DB::beginTransaction();
 
         try {
-
-
+            if ($request->voucher_type == VoucherType::$CONTRA_VOUCHER) {
+                $headIds = array_unique(array_merge($request->debit_account_head_id, $request->credit_account_head_id));
+                $eligibleIds = $this->contraAccountHeads()->whereKey($headIds)->orderBy('id')->sharedLock()->pluck('id')->all();
+                if (array_diff(array_map('intval', $headIds), $eligibleIds)) {
+                    throw ValidationException::withMessages([
+                        'debit_account_head_id' => 'Choose active cash, bank or mobile banking accounts available to this branch.',
+                    ]);
+                }
+            }
 
             $voucherNo = generateVoucherNo($request->voucher_type);
             $voucherNoGroupSl = abs((int)filter_var($voucherNo, FILTER_SANITIZE_NUMBER_INT));
@@ -750,6 +779,9 @@ class ReceiptPaymentController extends Controller
             // Redirect to the index page with a success message
             return redirect()->route('voucher.details', ['voucher' => $voucher, 'voucher_type' => $request->voucher_type])->with('success', $voucherTitle . ' created successfully');
 
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Exception $e) {
             // Roll back the transaction in case of an error
             DB::rollback();
