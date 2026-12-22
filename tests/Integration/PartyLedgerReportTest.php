@@ -154,13 +154,20 @@ class PartyLedgerReportTest extends TestCase
         $this->entry(1, '12.25');
         foreach (['customer' => $this->customer, 'supplier' => $this->supplier] as $kind => $party) {
             $url = route('report.accounts_'.$kind.'_ledger');
-            $this->get($url)->assertOk()->assertSee('Default Today')->assertSee('Generate Report');
+            $this->get($url)->assertOk()->assertSee('Default Today')->assertSee('Generate Report')
+                ->assertSee('id="party-ledger-table"', false)->assertDontSee('Statement of Account');
             $this->getJson($url.'?search=1')->assertUnprocessable()->assertJsonValidationErrors([$kind.'_id', 'start_date', 'end_date']);
             $f = ['search' => 1, $kind.'_id' => $party->id, 'start_date' => '15-04-2088', 'end_date' => '15-04-2088'];
-            $this->get($url.'?'.http_build_query($f))->assertOk()->assertSee('Statement of Account')->assertSee('Opening Balance')->assertSee('Closing Balance');
+            $table = ['view' => 'table'] + array_diff_key($f, ['search' => 1]);
+            $this->getJson($url.'?'.http_build_query($table))->assertOk()
+                ->assertJsonCount($kind === 'customer' ? 1 : 0, 'rows')
+                ->assertJsonPath('balance', $kind === 'customer' ? 1225 : 0);
+            $this->get($url.'?'.http_build_query($f))->assertOk()->assertSee('Change Filters')
+                ->assertSee('Statement of Account')->assertSee('Opening Balance')->assertSee('Closing Balance')
+                ->assertSee('title="Print"', false)->assertDontSee('Generate Report');
             $this->getJson($url.'?'.http_build_query(array_replace($f, ['end_date' => '14-04-2088'])))->assertUnprocessable();
             $wrong = $kind === 'customer' ? $this->supplier : $this->customer;
-            $this->getJson($url.'?'.http_build_query(array_replace($f, [$kind.'_id' => $wrong->id])))->assertUnprocessable()->assertJsonValidationErrors([$kind.'_id']);
+            $this->getJson($url.'?'.http_build_query(array_replace($table, [$kind.'_id' => $wrong->id])))->assertUnprocessable()->assertJsonValidationErrors([$kind.'_id']);
         }
         $url = route('report.accounts_customer_ledger');
         $f = ['search' => 1, 'customer_id' => $this->customer->id, 'start_date' => '15-04-2088', 'end_date' => '15-04-2088'];
