@@ -339,6 +339,9 @@ class AccountController extends Controller
         $existingAccountCustomerIds = ShomriddhiAccount::pluck('customer_id')->toArray();
 
         $customers = Supplier::whereNotNull('id')
+            ->with(['membershipAgent' => fn ($query) => $query
+                ->where('status', '!=', 'Removed')
+                ->select('id', 'customer_id', 'agent_code')])
             ->where('origin_sister_concern_id', $sisterConcernId)
             ->whereIn('type', [SupplierType::$CUSTOMER, SupplierType::$AGENT, SupplierType::$CORPORATE_CUSTOMER, SupplierType::$DEALER])
             ->whereNotIn('id', $existingAccountCustomerIds)

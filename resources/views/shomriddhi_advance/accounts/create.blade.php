@@ -23,6 +23,9 @@
                                 @foreach($customers as $customer)
                                     <option value="{{ $customer->id }}" {{ old('customer_id') == $customer->id ? 'selected' : '' }}>
                                         {{ $customer->name }} | {{ $customer->member_no }}
+                                        @if($customer->membershipAgent?->agent_code)
+                                            ({{ $customer->membershipAgent->agent_code }})
+                                        @endif
                                     </option>
                                 @endforeach
                             </select>
