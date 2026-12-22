@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
 
+use App\Enumeration\PaymentPurpose;
 use App\Enumeration\TransactionType;
 use App\Enumeration\VoucherType;
 use App\Models\Account\AccountHead;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Ramsey\Uuid\Uuid;
 use SakibRahaman\DecimalToWords\DecimalToWords;
 use Yajra\DataTables\Facades\DataTables;
@@ -175,6 +177,23 @@ class ReceiptPaymentController extends Controller
 
         $query = Voucher::where('sister_concern_id',auth()->user()->activeConcernId())->where('voucher_type', request('voucher_type'))
             ->with('paymentAccountHead', 'payeeDepositorAccountHead', 'transactions', 'salesReturn', 'purchaseReturn', 'shomriddhiTransaction', 'employeeAdvance');
+
+        if ($permission === 'receipt_voucher') {
+            $salesReceipt = fn ($source) => $source->whereNotNull('sale_order_id')
+                ->orWhere(fn ($purpose) => $purpose->whereNotNull('payment_purpose')
+                    ->whereIn('payment_purpose', [
+                        PaymentPurpose::$ORDER_DUE_COLLECTION,
+                        PaymentPurpose::$OPENING_DUE_COLLECTION,
+                        PaymentPurpose::$ADVANCE_COLLECTION,
+                        PaymentPurpose::$INSTANT_COLLECTION,
+                    ]));
+
+            match (request('receipt_source')) {
+                'sales' => $query->where($salesReceipt),
+                'account' => $query->whereNot($salesReceipt),
+                default => null,
+            };
+        }
 
         if (\request()->has('purchase_order_id') && \request('purchase_order_id') != ''){
             $query->where('purchase_order_id', request('purchase_order_id'));
@@ -384,8 +403,12 @@ class ReceiptPaymentController extends Controller
             ];
         } elseif ($request->voucher_type == VoucherType::$CONTRA_VOUCHER) {
             $rules = [
-                'debit_account_head_id.*' => 'required',
-                'credit_account_head_id.*' => 'required',
+                'debit_account_head_id' => 'required|array',
+                'credit_account_head_id' => 'required|array',
+                'debit_amount' => 'required|array',
+                'credit_amount' => 'required|array',
+                'debit_account_head_id.*' => 'required|integer|min:1',
+                'credit_account_head_id.*' => 'required|integer|min:1',
                 'debit_amount.*' => 'required|numeric|min:.01',
                 'credit_amount.*' => 'required|numeric|min:.01',
                 'date' => 'required|date',
@@ -450,6 +473,14 @@ class ReceiptPaymentController extends Controller
                     ->withInput()->with('error', 'For journal voucher debit and credit amount must be same');
             }
         } elseif ($request->voucher_type == VoucherType::$CONTRA_VOUCHER) {
+            foreach ($request->debit_account_head_id as $key => $debitHeadId) {
+                if ((int) $debitHeadId === (int) ($request->credit_account_head_id[$key] ?? 0)) {
+                    throw ValidationException::withMessages([
+                        "credit_account_head_id.$key" => 'Choose different account heads for debit and credit.',
+                    ]);
+                }
+            }
+
             $debitTotal = array_sum($request->debit_amount);
             $creditTotal = array_sum($request->credit_amount);
             $total = $debitTotal;

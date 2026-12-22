@@ -35,6 +35,18 @@
                                        placeholder="Enter End Date">
                             </div>
                         </div>
+                        @if($voucherType == \App\Enumeration\VoucherType::$COLLECTION_VOUCHER)
+                            <div class="col-12 col-md-3">
+                                <div class="form-group">
+                                    <label for="receipt_source" class="col-form-label">Source</label>
+                                    <select name="receipt_source" id="receipt_source" class="form-control">
+                                        <option value="">All</option>
+                                        <option value="sales" @selected(request('receipt_source') === 'sales')>Sales</option>
+                                        <option value="account" @selected(request('receipt_source') === 'account')>Account</option>
+                                    </select>
+                                </div>
+                            </div>
+                        @endif
                         <div class="col-md-2">
                             <div class="form-group">
                                 <label>&nbsp;</label>
@@ -81,6 +93,7 @@
                     data: function (d) {
                         d.sister_concern = $('#sister_concern').val()
                         d.voucher_type = '{{ request('voucher_type') }}'
+                        d.receipt_source = $('#receipt_source').val()
                         d.purchase_order_id = '{{ request('purchase_order_id') }}'
                         d.product_utilize_id = '{{ request('product_utilize_id') }}'
                         d.sale_order_id = '{{ request('sale_order_id') }}'
@@ -113,10 +126,11 @@
                 "buttons": datatableButtons(),
                 "responsive": true, "autoWidth": false,"colReorder": true,
             });
-            $('#start_date,#end_date,#sister_concern,#search_btn').change(function () {
+            $('#start_date,#end_date,#sister_concern,#receipt_source').change(function () {
                 table.ajax.reload();
-                let start_date = $("#start_date").val();
-                let end_date = $("#end_date").val();
+            });
+            $('#search_btn').click(function () {
+                table.ajax.reload();
             });
             $('body').on('click', '.btn-delete', function () {
                 let id = $(this).data('id');

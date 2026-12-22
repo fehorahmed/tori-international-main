@@ -216,6 +216,22 @@
 @section('script')
     <script>
         $(function (){
+            const debitHead = $('#select_debit_account_head');
+            const creditHead = $('#select_credit_account_head');
+
+            function syncAccountHeadOptions() {
+                const selectedDebit = debitHead.val();
+                const selectedCredit = creditHead.val();
+                debitHead.find('option').each(function () {
+                    this.disabled = this.value !== '' && this.value === selectedCredit;
+                });
+                creditHead.find('option').each(function () {
+                    this.disabled = this.value !== '' && this.value === selectedDebit;
+                });
+            }
+
+            debitHead.add(creditHead).on('change', syncAccountHeadOptions);
+            syncAccountHeadOptions();
             calculate();
             $('body').on('keyup', '#add_debit_amount', function (e) {
                 $("#add_credit_amount").val($(this).val());
@@ -262,7 +278,7 @@
                     Swal.fire({
                         icon: 'error',
                         title: 'Oops...',
-                        text: 'Please, debit account head & credit account head never same at the same trnasction!',
+                        text: 'Choose different account heads for debit and credit.',
                     });
                     // Play the notification sound
                     let notificationSound = document.getElementById('notification-error-audio');
