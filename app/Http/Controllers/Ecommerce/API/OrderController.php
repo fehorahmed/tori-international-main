@@ -12,7 +12,13 @@ class OrderController extends Controller
 {
     public function index()
     {
-        $orders = SaleOrder::where('type',SaleType::$ECOMMERCE)->where('customer_id',auth()->guard('customer')->user()->id)->orderBy('id','desc')->get();
+        $orders = SaleOrder::with('packageCheckout:id,sale_order_id,billing')
+            ->where('type', SaleType::$ECOMMERCE)->where('customer_id', auth()->guard('customer')->id())
+            ->latest('id')->get();
+        foreach ($orders as $order) {
+            $order->delivery_method = $order->packageCheckout?->pickupPoint() ? 'pickup' : 'courier';
+            $order->unsetRelation('packageCheckout');
+        }
         return response()->json($orders);
     }
     public function store(Request $request)

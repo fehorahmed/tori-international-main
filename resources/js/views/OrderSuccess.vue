@@ -37,7 +37,7 @@
                 <div>
                     <p class="text-gray-700 font-medium">Payment Method</p>
                     <p class="font-bold text-gray-900 text-lg capitalize">
-                        {{ order.payment_method === 'points' ? 'Membership Points' : (order.payment_method === 'membership' ? 'Membership Account Balance' : order.payment_method) }}
+                        {{ order.payment_method === 'points' ? 'Membership Points' : (order.payment_method === 'membership' ? 'Membership Account Balance' : (order.payment_method === 'cod' && order.pickup_point ? 'Cash on Pickup' : order.payment_method)) }}
                     <span v-if="order.point_payment" class="block text-sm">{{ order.point_payment.points }} points · Tk {{ order.point_payment.point_value }} per point</span>
                         </p>
                 </div>
@@ -51,10 +51,17 @@
 
             <!-- Shipping Info -->
             <div class="mb-6">
-                <h2 class="text-xl font-semibold mb-2">Shipping Address</h2>
+                <h2 class="text-xl font-semibold mb-2">{{ order.pickup_point ? 'Pickup Point' : 'Shipping Address' }}</h2>
                 <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
                     <p class="text-gray-700">{{ order.billing_name }}</p>
-                    <p class="text-gray-700">{{ order.billing_address }}</p>
+                    <template v-if="order.pickup_point">
+                        <p class="text-gray-800 font-semibold">{{ order.pickup_point.name }}</p>
+                        <p class="text-gray-700">{{ order.pickup_point.address }}</p>
+                        <p v-if="order.status == 2" class="text-sm text-green-700">Ready for pickup</p>
+                        <p v-else-if="order.status == 3" class="text-sm text-gray-700">Collected</p>
+                        <p v-else-if="order.status < 2" class="text-sm text-gray-700">Check My Orders for pickup status before visiting.</p>
+                    </template>
+                    <p v-else class="text-gray-700">{{ order.billing_address }}</p>
                     <p class="text-gray-700">
                         📞 {{ order.billing_mobile_no }}
                     </p>

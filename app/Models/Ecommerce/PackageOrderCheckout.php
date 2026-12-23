@@ -12,6 +12,11 @@ class PackageOrderCheckout extends Model
 
     protected $casts = ['billing' => 'array', 'lines' => 'array'];
 
+    public function pickupPoint(): ?array
+    {
+        return $this->billing['pickup_point'] ?? null;
+    }
+
     public function ordinaryReturnLine(SaleOrderItem $item): ?int
     {
         $lines = $this->lines;

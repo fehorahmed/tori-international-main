@@ -137,13 +137,35 @@
 
                 <!-- Address: same location hierarchy as registration -->
                 <div v-for="field in addressFields" :key="field.key">
-                  <label class="block text-sm font-medium text-gray-700 mb-1">{{ field.label }}{{ field.required ? ' *' : ' (Optional)' }}</label>
-                  <select v-model="location[field.key]" @change="locationChanged(field.key)" :disabled="!field.enabled" :required="field.required" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                  <label :for="field.key" class="block text-sm font-medium text-gray-700 mb-1">{{ field.label }}{{ field.required ? ' *' : ' (Optional)' }}</label>
+                  <select :id="field.key" v-model="location[field.key]" @change="locationChanged(field.key)" :disabled="!field.enabled" :required="field.required" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
                     <option value="">Select {{ field.label }}</option>
                     <option v-for="option in field.options" :key="option.value || option.id" :value="option.value || option.id">{{ option.name }}</option>
                   </select>
                 </div>
-                <div><label class="block text-sm font-medium text-gray-700 mb-1">Address details *</label><textarea v-model="form.address" rows="3" maxlength="500" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" required></textarea></div>
+                <div>
+                  <label for="delivery-method" class="block text-sm font-medium text-gray-700 mb-1">Delivery Method</label>
+                  <select id="delivery-method" v-model="deliveryMethod" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                    <option value="courier">Courier Delivery</option>
+                    <option value="pickup">Pickup Point</option>
+                  </select>
+                </div>
+                <p v-if="deliveryMethod === 'pickup' && !pickupUpazilaId" class="text-sm text-gray-600">Select an upazila above to see its pickup points.</p>
+                <div v-if="pickupUpazilaId">
+                  <label for="pickup-point" class="block text-sm font-medium text-gray-700 mb-1">Pickup Point *</label>
+                  <select id="pickup-point" v-model="pickupPointId" :disabled="pickupPointsLoading || !pickupPoints.length" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                    <option value="">Select a pickup point</option>
+                    <option v-for="point in pickupPoints" :key="point.id" :value="point.id">{{ point.name }} — {{ point.address }}</option>
+                  </select>
+                  <p v-if="selectedPickupPoint" class="mt-1 break-words text-sm text-gray-600">{{ selectedPickupPoint.address }}</p>
+                  <p v-if="pickupPointsLoading" role="status" class="mt-1 text-sm text-gray-600">Loading pickup points…</p>
+                  <p v-else-if="pickupPointsError" role="alert" class="mt-1 text-sm text-red-600">
+                    Unable to load pickup points. <button type="button" class="underline" @click="loadPickupPoints">Try again</button>
+                  </p>
+                  <p v-else-if="!pickupPoints.length" class="mt-1 text-sm text-gray-600">No pickup points are available in this upazila. Choose Courier Delivery.</p>
+                </div>
+
+                <div v-if="deliveryMethod === 'courier'"><label class="block text-sm font-medium text-gray-700 mb-1">Address details *</label><textarea v-model="form.address" rows="3" maxlength="500" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" required></textarea></div>
                 <p v-if="locationError" class="text-sm text-red-600" role="alert">{{ locationError }}</p>
                 <p v-if="deliveryCharge === null" class="text-sm text-amber-700">Delivery charge is unavailable for this location.</p>
 
@@ -151,7 +173,7 @@
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Payment Method</label>
                   <select v-model="paymentMethod" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring focus:ring-green-200">
-                    <option value="cod" :disabled="requiresAccountPayment">Cash on Delivery</option>
+                    <option value="cod" :disabled="requiresAccountPayment">{{ deliveryMethod === 'pickup' ? 'Cash on Pickup' : 'Cash on Delivery' }}</option>
                     <option value="membership" :disabled="!membershipSavings">Membership Account Balance</option>
                     <option value="points" :disabled="!membershipPoints?.enabled">Membership Points (MRP only)</option>
                     <option value="bkash" disabled>bKash (Unavailable)</option>
@@ -227,7 +249,7 @@
                 </div>
 
                 <!-- Submit -->
-                <button type="submit" :disabled="placingOrder || !cartItems.length || deliveryCharge === null || (paymentMethod === 'points' && !enoughPoints)" class="w-full py-2 bg-primary_color text-white rounded-lg font-bold text-lg hover:bg-[#d95513] transition">
+                <button type="submit" :disabled="placingOrder || !cartItems.length || deliveryCharge === null || (deliveryMethod === 'pickup' && (pickupPointsLoading || !selectedPickupPoint)) || (paymentMethod === 'points' && !enoughPoints)" class="w-full py-2 bg-primary_color text-white rounded-lg font-bold text-lg hover:bg-[#d95513] transition">
                   Place Order
                 </button>
 
@@ -261,6 +283,12 @@ export default {
       form: { name: "", mobile: "", address: "" },
       location: { division_id: '', district_id: '', upazila_id: '', area: '', village_id: '' },
       divisions: [], districts: [], upazilas: [], areas: [], villages: [], locationError: '', locationVersion: 0,
+      deliveryMethod: 'courier',
+      pickupPointId: '',
+      pickupPoints: [],
+      pickupPointsLoading: false,
+      pickupPointsError: false,
+      pickupPointsVersion: 0,
       paymentMethod: "cod",
       couponCode: "",
       placingOrder: false,
@@ -271,6 +299,12 @@ export default {
   computed: {
     ...mapGetters("cart", ["cartLoading", "cartItems", "coupon", "totalCartItem", "cartSubtotal", "cartTotal", "cartDiscount", "productDiscount", "couponDiscount", "membershipPoints"]),
     ...mapGetters("auth", ["isLoggedIn","loginUser"]),
+    pickupUpazilaId() {
+      return this.deliveryMethod === 'pickup' ? this.location.upazila_id : '';
+    },
+    selectedPickupPoint() {
+      return this.pickupPoints.find(point => point.id === this.pickupPointId);
+    },
     addressFields() { return [
       {key: 'division_id', label: 'Division', options: this.divisions, enabled: true, required: true},
       {key: 'district_id', label: 'District', options: this.districts, enabled: !!this.location.division_id, required: true},
@@ -301,6 +335,11 @@ export default {
     }
   },
   watch: {
+    pickupUpazilaId() {
+      this.pickupPointId = '';
+      this.pickupPoints = [];
+      this.loadPickupPoints();
+    },
     cartItems: {
       handler(items) {
         if (!this.checkoutTracked && items?.length) {
@@ -339,6 +378,29 @@ export default {
     }
   },
   methods: {
+    async loadPickupPoints() {
+      const version = ++this.pickupPointsVersion;
+      const upazilaId = this.pickupUpazilaId;
+      this.pickupPointsError = false;
+      this.pickupPointsLoading = !!upazilaId;
+      if (!upazilaId) return;
+
+      try {
+        const { data } = await axios.get('/api/checkout-pickup-points', { params: { upazila_id: upazilaId } });
+        if (version === this.pickupPointsVersion) {
+          this.pickupPoints = data;
+          if (!this.selectedPickupPoint) this.pickupPointId = '';
+        }
+      } catch (_) {
+        if (version === this.pickupPointsVersion) {
+          this.pickupPoints = [];
+          this.pickupPointId = '';
+          this.pickupPointsError = true;
+        }
+      } finally {
+        if (version === this.pickupPointsVersion) this.pickupPointsLoading = false;
+      }
+    },
     async loadLocations(level, parent = null) {
       try {
         const {data} = await axios.get('/api/checkout-locations', {params: {level, parent}});
@@ -396,6 +458,10 @@ export default {
 	  const toast = useToast();
       if (this.placingOrder || !this.cartItems.length) return;
       if (this.deliveryCharge === null) { toast.error('Delivery is not available for this location.'); return; }
+      if (this.deliveryMethod === 'pickup' && (this.pickupPointsLoading || !this.selectedPickupPoint)) {
+        toast.error('Select an available pickup point.');
+        return;
+      }
       if (this.requiresAccountPayment && this.paymentMethod === 'cod') {
         this.paymentMethod = 'membership';
         toast.error('Select Membership Account Balance or Membership Points for this order.');
@@ -428,6 +494,7 @@ export default {
           coupon_discount: this.paymentMethod === 'points' ? 0 : this.couponDiscount,
           point_value: this.paymentMethod === 'points' ? this.membershipPoints?.point_value : null,
           shipping_charge: this.deliveryCharge,
+          delivery_method: this.deliveryMethod,
           location: {
             division_id: this.location.division_id, district_id: this.location.district_id, upazila_id: this.location.upazila_id,
             union_id: this.location.area.startsWith('union_') ? this.location.area.split('_')[1] : null,
@@ -441,14 +508,23 @@ export default {
           billing: {
             name: this.form.name,
             phone: this.form.mobile,
-            address: [this.form.address, ...this.addressFields.map(field => field.options.find(o => String(o.value || o.id) === String(this.location[field.key]))?.name).filter(Boolean).reverse()].join(', ')
           }
         };
+        if (this.deliveryMethod === 'pickup') {
+          payload.pickup_point_id = this.pickupPointId;
+        } else {
+          const addressParts = this.addressFields
+            .map(field => field.options.find(o => String(o.value || o.id) === String(this.location[field.key]))?.name)
+            .filter(Boolean).reverse();
+          payload.billing.address = [this.form.address, ...addressParts].join(', ');
+        }
         const hasPackage = this.cartItems.some(item => item.product?.catalog_type === 'package');
         if (['cod', 'membership', 'points'].includes(this.paymentMethod) || hasPackage) {
           if (!['cod', 'membership', 'points'].includes(this.paymentMethod)) { toast.error('Select Cash on Delivery, Membership Account or Membership Points.'); return; }
-          const fingerprint = JSON.stringify([this.loginUser?.id, payload.billing, payload.shipping_charge, payload.payment_method, payload.expected_total, payload.point_value,
-            payload.items.map(item => [item.product_id, item.quantity]).sort((a, b) => a[0] - b[0])]);
+          const requestFields = [this.loginUser?.id, payload.billing, payload.shipping_charge, payload.payment_method, payload.expected_total, payload.point_value,
+            payload.items.map(item => [item.product_id, item.quantity]).sort((a, b) => a[0] - b[0])];
+          if (payload.pickup_point_id) requestFields.push(payload.pickup_point_id, payload.location);
+          const fingerprint = JSON.stringify(requestFields);
           let pending;
           try { pending = JSON.parse(sessionStorage.getItem('ecommerce_checkout_request')); } catch (_) { pending = null; }
           if (!pending || pending.fingerprint !== fingerprint) {
@@ -476,7 +552,9 @@ export default {
           	toast.error(response.data.message || "Failed to place order.");
         }
       } catch (error) {
-        toast.error(error.response?.data?.message || "Server error, try again.");
+        const pickupError = error.response?.data?.errors?.pickup_point_id?.[0];
+        toast.error(pickupError || error.response?.data?.message || "Server error, try again.");
+        if (pickupError) this.loadPickupPoints();
         if(error.response?.status === 422) await this.$store.dispatch('cart/fetchCart');
       } finally {
         this.placingOrder = false;

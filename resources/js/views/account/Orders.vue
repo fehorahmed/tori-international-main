@@ -65,10 +65,14 @@
               <td class="px-4 py-3 capitalize">
                 <span v-if="order.status==0">Pending</span>
                 <span v-else-if="order.status==1">Processing</span>
-                <span v-else-if="order.status==2">In-transit</span>
-                <span v-else-if="order.status==3">Completed</span>
+                <span v-else-if="order.status==2">{{ order.delivery_method === 'pickup' ? 'Ready for pickup' : 'In-transit' }}</span>
+                <span v-else-if="order.status==3">{{ order.delivery_method === 'pickup' ? 'Collected' : 'Completed' }}</span>
+                <span v-else-if="order.status==4">Cancelled</span>
               </td>
               <td class="px-4 py-3 text-center space-x-2">
+                <router-link v-if="order.delivery_method === 'pickup'" :to="`/order-success/${encodeURIComponent(order.order_no)}`" class="text-primary_color underline text-sm">
+                  Pickup details
+                </router-link>
                 <a
                   :href="`/api/order/${encodeURIComponent(order.order_no)}/receipt`"
                   target="_blank"

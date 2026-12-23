@@ -99,8 +99,8 @@ class OrderController extends Controller{
             ->addColumn('status', function (SaleOrder $order) {
                 if ($order->status == 0) return '<span class="badge badge-warning">Pending</span>';
                 elseif ($order->status == 1) return '<span class="badge badge-info">Processing</span>';
-                elseif ($order->status == 2) return '<span class="badge badge-info">In-transit</span>';
-                elseif ($order->status == 3) return '<span class="badge badge-success">Completed</span>';
+                elseif ($order->status == 2) return '<span class="badge badge-info">'.($order->packageCheckout?->pickupPoint() ? 'Ready for pickup' : 'In-transit').'</span>';
+                elseif ($order->status == 3) return '<span class="badge badge-success">'.($order->packageCheckout?->pickupPoint() ? 'Collected' : 'Completed').'</span>';
                 elseif ($order->status == 4) return '<span class="badge badge-danger">Cancelled</span>';
             })
             ->addColumn('action', function (SaleOrder $order) {

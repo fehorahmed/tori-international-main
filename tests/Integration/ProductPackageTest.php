@@ -218,6 +218,77 @@ class ProductPackageTest extends TestCase
         $this->assertSame(0, PurchaseReferralPayoutService::statement($this->customer, 1)['history']->total());
     }
 
+    public function test_pickup_checkout_uses_selected_checkout_upazila_rate_and_snapshots_the_active_point(): void
+    {
+        $location = DB::table('upazilas as u')->join('districts as d', 'd.id', '=', 'u.district_id')
+            ->join('divisions as v', 'v.id', '=', 'd.division_id')
+            ->select('u.id as upazila_id', 'd.id as district_id', 'd.division_id',
+                'u.name as upazila', 'd.name as district', 'v.name as division')->first();
+        DB::table('divisions')->where('id', $location->division_id)->update(['ecommerce_active' => 1]);
+        DB::table('districts')->where('id', $location->district_id)->update(['ecommerce_active' => 1]);
+        DB::table('upazilas')->where('id', $location->upazila_id)
+            ->update(['ecommerce_active' => 1, 'delivery_charge' => '75.00']);
+
+        $createPoint = function (string $name, ?string $address, string $status, ?string $upazila = null) use ($location) {
+            $agent = Supplier::create([
+                'name' => $name, 'type' => 'Agent', 'status' => 1,
+                'business_address' => $address, 'business_upazila' => $upazila ?? $location->upazila,
+                'business_district' => $location->district, 'business_division' => $location->division,
+            ]);
+
+            return MembershipAgent::create([
+                'customer_id' => $agent->id, 'agent_code' => 'TEST-'.Str::random(10),
+                'status' => $status, 'approved_by' => $this->operator->id, 'approved_at' => now(),
+            ]);
+        };
+        $active = $createPoint('Pickup test agent', 'Test shop, main road', 'Active');
+        $suspended = $createPoint('Suspended test agent', 'Test street', 'Suspended');
+        $noAddress = $createPoint('Addressless test agent', '   ', 'Active');
+        $outside = $createPoint('Out-of-area test agent', 'Another street', 'Active', 'Different upazila');
+        $this->actingAs($this->customer, 'customer');
+        $this->getJson('/api/checkout-pickup-points')->assertUnprocessable()->assertJsonValidationErrors('upazila_id');
+        $points = $this->getJson('/api/checkout-pickup-points?upazila_id='.$location->upazila_id)->assertOk()->json();
+        $this->assertContains($active->id, array_column($points, 'id'));
+        $this->assertNotContains($suspended->id, array_column($points, 'id'));
+        $this->assertNotContains($noAddress->id, array_column($points, 'id'));
+        $this->assertNotContains($outside->id, array_column($points, 'id'));
+
+        $data = array_replace($this->data(), [
+            'delivery_method' => 'pickup', 'pickup_point_id' => $active->id,
+            'location' => (array) $location, 'shipping_charge' => '75.00',
+            'items' => [['product_id' => $this->a->id, 'quantity' => 1]],
+        ]);
+        unset($data['billing']['address']);
+        $this->postJson('/api/order', array_replace($data, ['shipping_charge' => '50.00']))
+            ->assertUnprocessable()->assertJsonValidationErrors('shipping_charge');
+        $this->postJson('/api/order', array_replace($data, ['pickup_point_id' => $suspended->id]))
+            ->assertUnprocessable()->assertJsonValidationErrors('pickup_point_id');
+        $this->postJson('/api/order', array_replace($data, ['pickup_point_id' => $outside->id]))
+            ->assertUnprocessable()->assertJsonValidationErrors('pickup_point_id');
+
+        $response = $this->postJson('/api/order', $data)->assertCreated()
+            ->assertJsonPath('order.delivery_method', 'pickup')
+            ->assertJsonPath('order.pickup_point.address', implode(', ', ['Test shop, main road', $location->upazila, $location->district, $location->division]))
+            ->assertJsonPath('order.shipping_charge', '75.00');
+        $number = $response->json('order_no');
+        $active->update(['status' => 'Suspended']);
+        $this->postJson('/api/order', $data)->assertCreated()->assertJsonPath('order_no', $number);
+        $this->postJson('/api/order', array_replace($data, ['request_key' => (string) Str::uuid()]))
+            ->assertUnprocessable()->assertJsonValidationErrors('pickup_point_id');
+        $this->getJson('/api/order/'.$number)->assertOk()->assertJsonPath('pickup_point.id', $active->id);
+        $this->get('/api/order/'.$number.'/receipt')->assertOk()->assertSee('Test shop, main road');
+        $this->getJson('/api/orders')->assertOk()->assertJsonPath('0.delivery_method', 'pickup');
+
+        $courier = $data;
+        unset($courier['delivery_method'], $courier['pickup_point_id']);
+        $courier['request_key'] = (string) Str::uuid();
+        $courier['billing']['address'] = 'Customer courier address';
+        $this->postJson('/api/order', $courier)->assertCreated()
+            ->assertJsonPath('order.delivery_method', 'courier')
+            ->assertJsonPath('order.pickup_point', null)
+            ->assertJsonPath('order.shipping_charge', '75.00');
+    }
+
     public function test_one_member_discount_line_blocks_cod_for_the_entire_mixed_cart(): void
     {
         $account = $this->fundedSavings();
