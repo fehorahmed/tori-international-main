@@ -401,11 +401,17 @@ class SalaryProcessController extends Controller
         ]);
         try {
             DB::beginTransaction();
+            $employee = Employee::lockForUpdate()->findOrFail($salary_process_item->employee_id);
+            $salary_process_item = SalaryProcessItem::lockForUpdate()->findOrFail($salary_process_item->id);
+            if ($salary_process_item->voucher_id) {
+                throw new \RuntimeException('This salary has already been disbursed and cannot be edited.');
+            }
+
+            $salaryService->validateAdvanceDeduction($employee, (float) ($request->advance ?? 0), $salary_process_item);
             $salaryProcess = $salary_process_item->salaryProcess;
             $paymentAccountHead = AccountHead::find($salaryProcess->payment_mode_account_head_id);
             $paymentMode = $paymentAccountHead ? $paymentAccountHead->id : null;
             $paymentModeType = $paymentAccountHead ? $paymentAccountHead->payment_mode : null;
-            $employee = Employee::find($salary_process_item->employee_id);
             $request['year'] = $salary_process_item->year;
             $request['month'] = $salary_process_item->month;
             $request['process_date'] = $salaryProcess->process_date;

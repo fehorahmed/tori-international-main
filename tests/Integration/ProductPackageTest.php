@@ -91,6 +91,48 @@ class ProductPackageTest extends TestCase
         $this->assertEquals(130, $checkout->saleOrder->total);
     }
 
+    public function test_pickup_report_summarizes_filtered_orders_by_agent_in_the_active_branch(): void
+    {
+        $service = app(PackageOrderService::class);
+        $record = function (string $number, ?array $point, int $status, string $date, array $changes = []) use ($service) {
+            $checkout = $service->checkout($this->customer, $this->data());
+            if ($point) {
+                $checkout->update(['billing' => $checkout->billing + ['pickup_point' => $point]]);
+            }
+            $checkout->saleOrder->update($changes + ['order_no' => $number, 'status' => $status, 'date' => $date]);
+
+            return $checkout;
+        };
+        $agentA = ['id' => 1001, 'name' => 'Test Pickup Agent A', 'address' => 'Test pickup address A'];
+        $agentB = ['id' => 1002, 'name' => 'Test Pickup Agent B', 'address' => 'Test pickup address B'];
+        $collected = $record('PICKUP-COLLECTED', $agentA, 3, '2026-12-20', ['total' => 300, 'paid' => 100, 'due' => 200]);
+        $record('PICKUP-CANCELLED', $agentA, 4, '2026-12-20');
+        $record('PICKUP-EARLIER', $agentA, 2, '2026-12-19');
+        $record('PICKUP-OTHER-AGENT', $agentB, 2, '2026-12-20');
+        $record('COURIER-NOT-PICKUP', null, 3, '2026-12-20');
+        $otherBranch = \App\Models\BranchManagement\SisterConcern::whereKeyNot($this->warehouse->sister_concern_id)->firstOrFail();
+        $record('PICKUP-OTHER-BRANCH', $agentA, 3, '2026-12-20', ['sister_concern_id' => $otherBranch->id]);
+
+        $filters = ['agent_id' => $agentA['id'], 'start_date' => '2026-12-20', 'end_date' => '2026-12-20'];
+        $response = $this->get(route('ecom_pickup_point_report', $filters))->assertOk();
+        $response->assertSee('PICKUP-COLLECTED')->assertSee('PICKUP-CANCELLED')
+            ->assertDontSee('PICKUP-EARLIER')->assertDontSee('PICKUP-OTHER-AGENT')
+            ->assertDontSee('COURIER-NOT-PICKUP')->assertDontSee('PICKUP-OTHER-BRANCH')
+            ->assertSee(route('package-orders.show', $collected), false);
+        $summary = $response->viewData('summary')->sole();
+        $this->assertEquals(2, $summary->order_count);
+        $this->assertEquals(1, $summary->collected);
+        $this->assertEquals(1, $summary->cancelled);
+        $this->assertEquals(300, $summary->total);
+        $this->assertEquals(100, $summary->paid);
+        $this->assertEquals(200, $summary->due);
+
+        $this->get(route('ecom_pickup_point_report', $filters + ['status' => 3]))->assertOk()
+            ->assertSee('PICKUP-COLLECTED')->assertDontSee('PICKUP-CANCELLED');
+        $this->get(route('ecom_pickup_point_report', $filters + ['status' => 0]))->assertOk()
+            ->assertSee('No pickup orders match these filters.');
+    }
+
     public function test_purchase_referral_recipient_settings_filter_new_orders_without_removing_existing_bonuses(): void
     {
         $this->operator->forceFill(['role' => 'Admin'])->save();

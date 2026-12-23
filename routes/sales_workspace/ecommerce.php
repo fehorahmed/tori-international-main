@@ -9,6 +9,7 @@ use App\Http\Controllers\Ecommerce\EcomProductController;
 use App\Http\Controllers\Ecommerce\GalleryController;
 
 use App\Http\Controllers\Ecommerce\OrderController;
+use App\Http\Controllers\Ecommerce\PickupPointReportController;
 use App\Http\Controllers\Ecommerce\SettingController;
 use App\Http\Controllers\Ecommerce\FilterController;
 use App\Http\Controllers\Ecommerce\DashboardController;
@@ -130,6 +131,7 @@ Route::middleware('permission:ecommerce_product_delete')->group(function () {
 // Order
 Route::middleware('permission:ecommerce_order')->group(function () {
     Route::get('ecommerce/order', [OrderController::class, 'index'])->name('ecom_order');
+    Route::get('ecommerce/pickup-point-report', PickupPointReportController::class)->name('ecom_pickup_point_report');
     Route::get('ecommerce/order-datatable', [OrderController::class, 'dataTable'])->name('ecom_order.datatable');
     Route::get('ecommerce/order/details/{order}', [OrderController::class, 'details'])->name('ecom_order.details');
     Route::get('ecommerce/get-order-details', [OrderController::class, 'getOrderDetails'])->name('get_order_details');

@@ -131,6 +131,14 @@
                     
                     <!-- Sales Orders Rows -->
                     @forelse($unpaidOrders as $order)
+                        @php
+                            $orderRoute = match ((int) $order->type) {
+                                \App\Enumeration\SaleType::$ECOMMERCE => 'ecom_order.details',
+                                \App\Enumeration\SaleType::$CORPORATE => 'corporate-sales.show',
+                                \App\Enumeration\SaleType::$DEALER => 'dealer-sales.show',
+                                default => 'sales.details',
+                            };
+                        @endphp
                         <tr class="order-row {{ $remaining_opening_due > 0 ? 'opacity-50' : '' }}">
                             <td class="text-center">
                                 <div class="custom-control custom-checkbox">
@@ -139,7 +147,7 @@
                                 </div>
                             </td>
                             <td>
-                                <a href="{{ route('sales.show', $order->id) }}" target="_blank">Order #{{ $order->order_no }}</a><br>
+                                <a href="{{ route($orderRoute, $order->id) }}" target="_blank" rel="noopener">Order #{{ $order->order_no }}</a><br>
                                 <small class="text-muted">{{ \Carbon\Carbon::parse($order->date)->format('d M Y') }}</small>
                             </td>
                             <td class="text-right">{{ number_format($order->total, 2) }}</td>

@@ -32,6 +32,7 @@ Route::middleware(['permission:payroll'])->group(function () {
     
     Route::post('employee-advances/{employee_advance}/approve', [\App\Http\Controllers\Payroll\EmployeeAdvanceController::class, 'approve'])->name('employee-advances.approve')->middleware('permission:employee_advances')->middleware('permission:employee_advance_approve');
     Route::post('employee-advances/{employee_advance}/reject', [\App\Http\Controllers\Payroll\EmployeeAdvanceController::class, 'reject'])->name('employee-advances.reject')->middleware('permission:employee_advances')->middleware('permission:employee_advance_reject');
+    Route::delete('employee-advances/{employee_advance}', [\App\Http\Controllers\Payroll\EmployeeAdvanceController::class, 'destroy'])->name('employee-advances.destroy')->middleware(['permission:employee_advances', 'permission:employee_advance_delete']);
     Route::resource('employee-advances', \App\Http\Controllers\Payroll\EmployeeAdvanceController::class)->only(['index','create','store'])->middleware('permission:employee_advances')->middlewareFor(['create','store'],'permission:employee_advance_create');
 
     Route::get('salary-processes/item-edit/{salary_process_item}', [SalaryProcessController::class, 'salaryItemEdit'])->name('salary-processes.item_edit')->middleware('permission:salary_process_item_edit');

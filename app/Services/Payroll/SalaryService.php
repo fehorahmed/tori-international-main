@@ -337,6 +337,8 @@ class SalaryService
             }
             
             $employeeIds = array_keys($requestData['employees']);
+            // Serialize salary deductions with approval and deletion of advances.
+            $employees = Employee::whereIn('id', $employeeIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             $alreadyProcessedEmployees = SalaryProcessItem::whereIn('employee_id', $employeeIds)
                 ->where('year', $year)
                 ->where('month', $month)
@@ -405,8 +407,6 @@ class SalaryService
 
 
 
-            $employeeIds = array_keys($requestData['employees']);
-            $employees = Employee::whereIn('id', $employeeIds)->get()->keyBy('id');
             $accountHeads = AccountHead::whereIn('employee_id', $employeeIds)->get()->keyBy('employee_id');
 
             $totalDaysInMonth = $this->monthDayCount($year, $month);
@@ -449,6 +449,7 @@ class SalaryService
                 $lateDeduction = $data['late_deduction'] ?? 0;
                 $penalty = $data['penalty'] ?? 0;
                 $advance = $data['advance'] ?? 0;
+                $this->validateAdvanceDeduction($employee, (float) $advance);
                 $otherDeductionRaw = $data['other_deduction'] ?? 0;
 
                 $totalDeduction = $absentDeduction + $lateDeduction + $pfDeduction + $taxDeduction + $penalty + $advance + $otherDeductionRaw;
@@ -515,6 +516,27 @@ class SalaryService
         } catch (\Exception $exception) {
             DB::rollBack();
             throw $exception;
+        }
+    }
+
+    public function validateAdvanceDeduction(Employee $employee, float $deduction, ?SalaryProcessItem $existingItem = null): void
+    {
+        if ($deduction <= ($existingItem?->advance ?? 0)) {
+            return;
+        }
+
+        $postedRecovery = 0;
+        if ($existingItem?->jv_voucher_id) {
+            $postedRecovery = Transaction::where('voucher_id', $existingItem->jv_voucher_id)
+                ->where('employee_id', $employee->id)
+                ->where('account_head_id', reservedAccountHeadId(ReservedAccountHead::EMPLOYEE_ADVANCE))
+                ->where('transaction_type', TransactionType::$CREDIT)
+                ->sum('amount');
+        }
+
+        // Preview rounds the pooled balance; recheck before accepting a possibly stale preview.
+        if ($deduction > max(0, round($employee->advanceBalance() + $postedRecovery))) {
+            throw new \RuntimeException("The advance balance for {$employee->name} has changed. Reload the salary details and check the advance deduction.");
         }
     }
 

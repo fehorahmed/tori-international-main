@@ -795,6 +795,7 @@ class ReceiptPaymentController extends Controller
 
     public function edit(Voucher $voucher, Request $request)
     {
+        abort_if($voucher->employeeAdvance()->exists(), 403, 'Employee advance vouchers are managed from Payroll.');
         abort_if($voucher->isReferralReward() || $voucher->isMembershipCashout() || $voucher->isMembershipTransfer() || $voucher->isMembershipRegistrationFee() || $voucher->isPackageSale(), 403, 'System payment vouchers are locked.');
 
         $paymentModes = AccountHead::where(function($q) { $q->whereNull('sister_concern_id')->orWhere('sister_concern_id', auth()->user()->activeConcernId()); })->where('payment_mode', '>', 0)
@@ -840,6 +841,7 @@ class ReceiptPaymentController extends Controller
 
     public function update(Voucher $voucher, Request $request)
     {
+        abort_if($voucher->employeeAdvance()->exists(), 403, 'Employee advance vouchers are managed from Payroll.');
         abort_if($voucher->isReferralReward() || $voucher->isMembershipCashout() || $voucher->isMembershipTransfer() || $voucher->isMembershipRegistrationFee() || $voucher->isPackageSale(), 403, 'System payment vouchers are locked.');
 
         if ($voucher->voucher_type == '')
@@ -1179,6 +1181,7 @@ class ReceiptPaymentController extends Controller
      */
     public function destroy(Voucher $voucher)
     {
+        abort_if($voucher->employeeAdvance()->exists(), 403, 'Employee advance vouchers are managed from Payroll.');
         abort_if($voucher->isReferralReward() || $voucher->isMembershipCashout() || $voucher->isMembershipTransfer() || $voucher->isMembershipRegistrationFee() || $voucher->isPackageSale(), 403, 'System payment vouchers are locked.');
         try {
             $permissionDelete = '';

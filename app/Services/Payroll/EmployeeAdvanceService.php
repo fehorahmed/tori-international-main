@@ -6,6 +6,7 @@ use App\Models\Payroll\EmployeeAdvance;
 use App\Models\Account\Transaction;
 use App\Models\Account\Voucher;
 use App\Models\Account\AccountHead;
+use App\Models\Hrm\Employee;
 use App\Enumeration\ReservedAccountHead;
 use App\Enumeration\VoucherType;
 use App\Enumeration\TransactionType;
@@ -27,6 +28,12 @@ class EmployeeAdvanceService
     {
         try {
             DB::beginTransaction();
+
+            Employee::withTrashed()->lockForUpdate()->findOrFail($advance->employee_id);
+            $advance = EmployeeAdvance::lockForUpdate()->findOrFail($advance->id);
+            if ($advance->status !== 'Pending') {
+                throw new Exception('Transaction is not pending.');
+            }
 
             $date = $advance->date;
             $scId = auth()->user()->activeConcernId();
@@ -114,5 +121,50 @@ class EmployeeAdvanceService
             DB::rollBack();
             return ['success' => false, 'message' => $e->getMessage()];
         }
+    }
+
+    public function delete(EmployeeAdvance $advance): void
+    {
+        DB::transaction(function () use ($advance) {
+            Employee::withTrashed()->lockForUpdate()->findOrFail($advance->employee_id);
+            $advance = EmployeeAdvance::withSalaryDeduction()->lockForUpdate()->findOrFail($advance->id);
+
+            if (!$advance->isUnposted()) {
+                abort_if($advance->has_salary_deduction, 409, 'This advance cannot be deleted because it may be included in a processed salary deduction.');
+                $this->deletePaymentVoucher($advance);
+            }
+
+            $advance->delete();
+        });
+    }
+
+    private function deletePaymentVoucher(EmployeeAdvance $advance): void
+    {
+        $error = 'The advance payment voucher or its entries could not be verified. No records were deleted.';
+        abort_unless(in_array($advance->status, ['Approved', 'Paid'], true) && $advance->voucher_no, 409, $error);
+
+        $vouchers = Voucher::where('voucher_no', $advance->voucher_no)
+            ->where('sister_concern_id', $advance->sister_concern_id)
+            ->where('voucher_type', VoucherType::$PAYMENT_VOUCHER)
+            ->limit(2)->lockForUpdate()->get();
+        abort_unless($vouchers->count() === 1, 409, $error);
+        $voucher = $vouchers->first();
+
+        $entries = $voucher->transactions()->lockForUpdate()->get();
+        $advanceHeadId = AccountHead::where('reserved_id', ReservedAccountHead::EMPLOYEE_ADVANCE)->value('id');
+        $debit = $entries->firstWhere('transaction_type', TransactionType::$DEBIT);
+        $credit = $entries->firstWhere('transaction_type', TransactionType::$CREDIT);
+        abort_unless(
+            $entries->count() === 2 && $advanceHeadId && $voucher->payment_account_head_id
+            && $debit && $debit->account_head_id == $advanceHeadId
+            && $credit && $credit->account_head_id == $voucher->payment_account_head_id
+            && $entries->every(fn (Transaction $entry) => $entry->employee_id == $advance->employee_id
+                && $entry->sister_concern_id == $advance->sister_concern_id && $entry->amount == $advance->amount),
+            409,
+            $error
+        );
+
+        $voucher->transactions()->delete();
+        $voucher->delete();
     }
 }

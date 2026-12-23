@@ -148,6 +148,12 @@
         <p>Orders</p>
     </a>
 </li>
+<li class="nav-item">
+    <a href="{{ route('ecom_pickup_point_report') }}" class="nav-link {{ request()->routeIs('ecom_pickup_point_report') ? 'active' : '' }}">
+        <i class="nav-icon fas fa-map-marker-alt"></i>
+        <p>Pickup Point Report</p>
+    </a>
+</li>
 @endif
 
 <!-- 10. Blogs -->

@@ -2,6 +2,9 @@
 namespace Tests\Integration;
 use App\Models\User;
 use App\Models\BranchManagement\SisterConcern;
+use App\Enumeration\SaleType;
+use App\Models\Sales\SaleOrder;
+use App\Models\Supplier;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
@@ -43,5 +46,30 @@ class CustomerPermissionsTest extends TestCase
     }
     public function test_actions_have_route_guards(): void {
         foreach (['store'=>'create','update'=>'edit','destroy'=>'delete'] as $n=>$suffix) $this->assertContains('permission:customer_'.$suffix,\Illuminate\Support\Facades\Route::getRoutes()->getByName('customer.'.$n)->gatherMiddleware());
+    }
+
+    public function test_payment_form_renders_unpaid_sales_and_ecommerce_order_links(): void
+    {
+        $this->user->givePermissionTo('sales_payment_receive');
+        $customer = Supplier::create(['name' => 'Payment test customer', 'type' => 'Customer', 'status' => 1]);
+        $responseRoutes = [
+            SaleType::$GENERAL => 'sales.details',
+            SaleType::$ECOMMERCE => 'ecom_order.details',
+        ];
+        $orders = [];
+        foreach ($responseRoutes as $type => $route) {
+            $order = SaleOrder::create([
+                'customer_id' => $customer->id, 'sister_concern_id' => session('active_sister_concern_id'),
+                'order_no' => 'PAY-'.uniqid(), 'type' => $type, 'date' => now()->toDateString(),
+                'sub_total' => 100, 'total' => 100, 'paid' => 0, 'due' => 100, 'status' => 3,
+                'user_id' => $this->user->id,
+            ]);
+            $orders[] = [$order, $route];
+        }
+
+        $response = $this->get(route('customer-payment.create', ['customer_id' => $customer->id]))->assertOk();
+        foreach ($orders as [$order, $route]) {
+            $response->assertSee($order->order_no)->assertSee(route($route, $order->id), false);
+        }
     }
 }

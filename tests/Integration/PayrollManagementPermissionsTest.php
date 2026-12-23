@@ -1,5 +1,13 @@
 <?php
 namespace Tests\Integration;
+use App\Enumeration\ReservedAccountHead;
+use App\Enumeration\TransactionType;
+use App\Enumeration\VoucherType;
+use App\Models\Account\AccountHead;
+use App\Models\Account\Voucher;
+use App\Models\Hrm\Employee;
+use App\Models\Payroll\EmployeeAdvance;
+use App\Models\Payroll\SalaryProcessItem;
 use App\Models\User;
 use App\Models\BranchManagement\SisterConcern;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -57,5 +65,102 @@ class PayrollManagementPermissionsTest extends TestCase
         $role->givePermissionTo('salary_structures');$this->user->assignRole($role);
         $r=$this->getJson(route('salary-structures.datatable',['draw'=>1,'length'=>10]))->assertOk();
         foreach ($r->json('data') as $row) $this->assertStringNotContainsString('btn-change-status',$row['action']);
+    }
+
+    public function test_pending_advance_can_only_be_deleted_with_permission_in_its_own_branch(): void
+    {
+        $advance = $this->advanceRequest();
+        $url = route('employee-advances.destroy', $advance);
+        $this->user->givePermissionTo('employee_advances');
+        $this->deleteJson($url)->assertForbidden();
+
+        $this->user->givePermissionTo('employee_advance_delete');
+        $advance->update(['sister_concern_id' => 999999]);
+        $this->deleteJson($url)->assertForbidden();
+
+        $advance->update(['sister_concern_id' => $this->user->activeConcernId()]);
+        $this->deleteJson($url)->assertOk();
+        $this->assertSoftDeleted($advance);
+    }
+
+    public function test_salary_deduction_locks_approved_advance_even_without_a_salary_voucher(): void
+    {
+        $this->user->givePermissionTo(['employee_advances', 'employee_advance_delete']);
+        $advance = $this->advanceRequest(['status' => 'Approved', 'approved_at' => now()->addDay()]);
+        SalaryProcessItem::create([
+            'sister_concern_id' => $advance->sister_concern_id,
+            'salary_process_id' => 0,
+            'employee_id' => $advance->employee_id,
+            'year' => now()->year,
+            'month' => now()->month,
+            'advance' => 5,
+            'updated_at' => now()->addDay()->addMinute(),
+        ]);
+
+        $this->getJson(route('employee-advances.requests-datatable', ['employee_id' => $advance->employee_id]))
+            ->assertOk()->assertSee('Locked by salary process');
+        $this->deleteJson(route('employee-advances.destroy', $advance))
+            ->assertConflict()->assertJsonFragment([
+                'message' => 'This advance cannot be deleted because it may be included in a processed salary deduction.',
+            ]);
+        $this->assertNotSoftDeleted($advance);
+    }
+
+    public function test_unused_approved_advance_deletes_its_voucher_and_both_entries(): void
+    {
+        $this->user->givePermissionTo(['employee_advances', 'employee_advance_delete']);
+        $advanceHead = AccountHead::where('reserved_id', ReservedAccountHead::EMPLOYEE_ADVANCE)->firstOrFail();
+        $paymentHead = AccountHead::where('payment_mode', '>', 0)->firstOrFail();
+        $advance = $this->advanceRequest([
+            'status' => 'Approved',
+            'approved_at' => now()->addDay(),
+            'voucher_no' => uniqid('advance-test-'),
+        ]);
+        $voucher = Voucher::create([
+            'voucher_no' => $advance->voucher_no,
+            'sister_concern_id' => $advance->sister_concern_id,
+            'voucher_type' => VoucherType::$PAYMENT_VOUCHER,
+            'voucher_no_group_sl' => 1,
+            'date' => today(),
+            'amount' => $advance->amount,
+            'payment_account_head_id' => $paymentHead->id,
+            'user_id' => $this->user->id,
+        ]);
+        $entries = $voucher->transactions()->createMany([
+            ['account_head_id' => $advanceHead->id, 'transaction_type' => TransactionType::$DEBIT] + $this->voucherEntry($voucher, $advance),
+            ['account_head_id' => $paymentHead->id, 'transaction_type' => TransactionType::$CREDIT] + $this->voucherEntry($voucher, $advance),
+        ]);
+
+        $this->deleteJson(route('employee-advances.destroy', $advance))->assertOk();
+        $this->assertSoftDeleted($advance);
+        $this->assertSoftDeleted($voucher);
+        foreach ($entries as $entry) {
+            $this->assertSoftDeleted($entry);
+        }
+    }
+
+    private function advanceRequest(array $attributes = []): EmployeeAdvance
+    {
+        return EmployeeAdvance::create($attributes + [
+            'employee_id' => Employee::firstOrFail()->id,
+            'sister_concern_id' => $this->user->activeConcernId(),
+            'date' => today(),
+            'amount' => 10,
+            'created_by' => $this->user->id,
+        ]);
+    }
+
+    private function voucherEntry(Voucher $voucher, EmployeeAdvance $advance): array
+    {
+        return [
+            'voucher_no' => $voucher->voucher_no,
+            'sister_concern_id' => $voucher->sister_concern_id,
+            'voucher_type' => $voucher->voucher_type,
+            'voucher_no_group_sl' => $voucher->voucher_no_group_sl,
+            'date' => today(),
+            'employee_id' => $advance->employee_id,
+            'amount' => $advance->amount,
+            'user_id' => $this->user->id,
+        ];
     }
 }

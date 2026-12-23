@@ -57,6 +57,7 @@
                     </div>
                 </div>
                 <div class="card-header text-right">
+                    <a href="{{ route('ecom_pickup_point_report') }}" class="btn btn-outline-primary">Pickup Point Report</a>
                     @if (request('type') == null)
                         <a href="{{ route('ecom_order',['type'=>'trash']) }}" class="btn btn-danger"><i class="fas fa-trash-alt"></i> Trash</a>
                         <a href="{{ route('ecom_order',['type'=>'cancel']) }}" class="btn btn-danger"><i class="fas fa-trash-alt"></i> Cancel List</a>

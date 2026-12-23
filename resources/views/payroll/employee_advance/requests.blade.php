@@ -135,6 +135,42 @@ $(document).ready(function() {
         table.ajax.reload();
     });
 
+    @can('employee_advance_delete')
+    $('#advance-table').on('click', '.btn-delete-advance', function () {
+        const button = $(this);
+        Swal.fire({
+            title: 'Delete this advance?',
+            text: button.data('posted')
+                ? 'This will also remove the payment voucher and its ledger entries. Continue only if the payment was recorded in error.'
+                : 'This will remove the advance request.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            confirmButtonText: 'Delete'
+        }).then((result) => {
+            if (!result.isConfirmed) return;
+
+            button.prop('disabled', true);
+            $.ajax({
+                method: 'DELETE',
+                url: button.data('url'),
+                headers: { Accept: 'application/json' },
+                data: { _token: '{{ csrf_token() }}' }
+            }).done(function (response) {
+                table.ajax.reload(null, false);
+                Swal.fire('Deleted', response.message, 'success');
+            }).fail(function (response) {
+                if (response.status === 409 || response.status === 404) {
+                    table.ajax.reload(null, false);
+                }
+                Swal.fire('Could not delete', response.responseJSON?.message || 'Something went wrong.', 'error');
+            }).always(function () {
+                button.prop('disabled', false);
+            });
+        });
+    });
+    @endcan
+
     // Initialize Datepicker if needed
     if($('.date-picker').length > 0) {
         $('.date-picker').datepicker({

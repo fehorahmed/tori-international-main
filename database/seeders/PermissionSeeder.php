@@ -274,6 +274,7 @@ class PermissionSeeder extends Seeder
                         ['name' => 'employee_advance_create', 'sort' => 1],
                         ['name' => 'employee_advance_approve', 'sort' => 2],
                         ['name' => 'employee_advance_reject', 'sort' => 3],
+                        ['name' => 'employee_advance_delete', 'sort' => 4],
                     ]],
                     [
                         'name' => 'salary_process',

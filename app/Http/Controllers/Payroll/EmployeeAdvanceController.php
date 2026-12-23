@@ -7,6 +7,7 @@ use App\Models\Payroll\EmployeeAdvance;
 use App\Models\Hrm\Employee;
 use App\Models\Account\AccountHead;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
 use App\Repositories\Payroll\Contracts\EmployeeAdvanceRepositoryInterface;
 use App\Http\Requests\Payroll\StoreEmployeeAdvanceRequest;
@@ -75,8 +76,12 @@ class EmployeeAdvanceController extends Controller
 
     public function requestsDataTable(Request $request)
     {
+        $canDelete = auth()->user()->can('employee_advance_delete');
         $query = $this->advanceRepository->datatable(auth()->user()->activeConcernId())
                       ->with(['createdBy', 'approvedBy']);
+        if ($canDelete) {
+            $query->withSalaryDeduction();
+        }
 
         if ($request->filled('employee_id')) {
             $query->where('employee_id', $request->employee_id);
@@ -89,13 +94,22 @@ class EmployeeAdvanceController extends Controller
         }
 
         return DataTables::eloquent($query)
-            ->addColumn('action', function (EmployeeAdvance $advance) {
+            ->addColumn('action', function (EmployeeAdvance $advance) use ($canDelete) {
                 $btn = '';
                 if ($advance->status === 'Pending') {
                     if (auth()->user()->can('employee_advance_approve')) $btn .= '<button type="button" class="btn btn-sm btn-success btn-approve" data-id="' . $advance->id . '" data-amount="' . $advance->amount . '" data-employee="' . ($advance->employee->name ?? '') . '"><i class="fa fa-check"></i> Approve</button> ';
                     if (auth()->user()->can('employee_advance_reject')) $btn .= '<button type="button" class="btn btn-sm btn-danger btn-reject" data-id="' . $advance->id . '"><i class="fa fa-times"></i> Reject</button>';
                 } else {
                     $btn .= '<span class="badge badge-' . ($advance->status == 'Approved' || $advance->status == 'Paid' ? 'success' : 'danger') . '">' . $advance->status . '</span>';
+                }
+                if ($canDelete) {
+                    if (!$advance->isUnposted() && $advance->has_salary_deduction) {
+                        $btn .= ' <small class="text-muted">Locked by salary process</small>';
+                    } elseif ($advance->isUnposted() || $advance->voucher_no) {
+                        $url = e(route('employee-advances.destroy', $advance));
+                        $posted = $advance->isUnposted() ? '0' : '1';
+                        $btn .= ' <button type="button" class="btn btn-sm btn-danger btn-delete-advance" data-url="' . $url . '" data-posted="' . $posted . '">Delete</button>';
+                    }
                 }
                 return $btn;
             })
@@ -168,11 +182,22 @@ class EmployeeAdvanceController extends Controller
     public function reject(EmployeeAdvance $employee_advance)
     {
         abort_unless($employee_advance->sister_concern_id == auth()->user()->activeConcernId(), 403);
-        if ($employee_advance->status !== 'Pending') {
-            return response()->json(['success' => false, 'message' => 'Transaction is not pending.']);
-        }
+        return DB::transaction(function () use ($employee_advance) {
+            $advance = EmployeeAdvance::lockForUpdate()->findOrFail($employee_advance->id);
+            if ($advance->status !== 'Pending') {
+                return response()->json(['success' => false, 'message' => 'Transaction is not pending.']);
+            }
 
-        $this->advanceRepository->update($employee_advance->id, ['status' => 'Rejected']);
-        return response()->json(['success' => true, 'message' => 'Transaction rejected.']);
+            $this->advanceRepository->update($advance->id, ['status' => 'Rejected']);
+            return response()->json(['success' => true, 'message' => 'Transaction rejected.']);
+        });
+    }
+
+    public function destroy(EmployeeAdvance $employee_advance)
+    {
+        abort_unless($employee_advance->sister_concern_id == auth()->user()->activeConcernId(), 403);
+        $this->advanceService->delete($employee_advance);
+
+        return response()->json(['success' => true, 'message' => 'Employee advance deleted.']);
     }
 }
