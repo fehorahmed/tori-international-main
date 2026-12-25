@@ -66,6 +66,7 @@
                             </div>
                             <div class="col-3">
                                 <h5 class="text-center m-0">ORDER NO. {{ $sale->order_no }}</h5>
+                                <h5 class="text-center m-0 mt-1 text-break">MEMO NO. {{ filled($sale->memo_no) ? $sale->memo_no : '—' }}</h5>
                             </div>
                             <div class="col-3">
                                 <h5 class="text-right m-0">DATE: {{ \Carbon\Carbon::parse($sale->date)->format('d-m-Y') }}</h5>

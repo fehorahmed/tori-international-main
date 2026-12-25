@@ -61,6 +61,11 @@ Route::prefix('admin')->group(function () {
 
 
         require __DIR__ . '/db_backup.php';
+        // The browser reset is temporarily disabled. The Artisan command remains available.
+        // Route::middleware('role_check:Admin')->controller(\App\Http\Controllers\MembershipActivityResetController::class)->group(function () {
+        //     Route::get('/membership/reset-activity', 'show')->name('membership.reset-activity.show')->block(120, 5);
+        //     Route::post('/membership/reset-activity', 'apply')->name('membership.reset-activity.apply')->block(120, 5);
+        // });
         require __DIR__ . '/common.php';
         // require __DIR__ . '/microfinance.php';
 
