@@ -82,6 +82,7 @@
                                 <th class="text-center">Total</th>
                                 <th class="text-center">Discount</th>
                                 <th class="text-center">Paid</th>
+                                <th class="text-center">Advance Adjustment</th>
                                 <th class="text-center">Due</th>
                                 <th class="text-center">Notes</th>
                                 <th class="text-center">Action</th>
@@ -90,6 +91,7 @@
                             <tfoot>
                             <tr>
                                 <th colspan="4" class="text-center">Total</th>
+                                <th class="text-right"></th>
                                 <th class="text-right"></th>
                                 <th class="text-right"></th>
                                 <th class="text-right"></th>
@@ -352,6 +354,14 @@
                             }
                         },className:'text-right'
                     },
+                    {
+                        data: 'advance_adjust',
+                        name: 'advance_adjust',
+                        render: function (data) {
+                            return jsNumberFormat(Number(data ?? 0).toFixed(2));
+                        },
+                        className: 'text-right'
+                    },
                     {data: 'due', name: 'due',
                         render: function(data) {
                             return jsNumberFormat(parseFloat(data).toFixed(2));
@@ -375,25 +385,13 @@
                                 i : 0;
                     };
 
-                    // Total over this page for each column
-                    var pageTotalTotal = api.column(4, { page: 'current' }).data().reduce(function (a, b) {
-                        return intVal(a) + intVal(b);
-                    }, 0);
-                    var pageTotalDiscount = api.column(5, { page: 'current' }).data().reduce(function (a, b) {
-                        return intVal(a) + intVal(b);
-                    }, 0);
-                    var pageTotalPaid = api.column(6, { page: 'current' }).data().reduce(function (a, b) {
-                        return intVal(a) + intVal(b);
-                    }, 0);
-                    var pageTotalDue = api.column(7, { page: 'current' }).data().reduce(function (a, b) {
-                        return intVal(a) + intVal(b);
-                    }, 0);
-
-                    // Update footer
-                    $(api.column(4).footer()).html(jsNumberFormat(pageTotalTotal.toFixed(2)));
-                    $(api.column(5).footer()).html(jsNumberFormat(pageTotalDiscount.toFixed(2)));
-                    $(api.column(6).footer()).html(jsNumberFormat(pageTotalPaid.toFixed(2)));
-                    $(api.column(7).footer()).html(jsNumberFormat(pageTotalDue.toFixed(2)));
+                    ['total', 'discount', 'paid', 'advance_adjust', 'due'].forEach(function (name) {
+                        var column = api.column(name + ':name', { page: 'current' });
+                        var pageTotal = column.data().reduce(function (sum, value) {
+                            return sum + intVal(value);
+                        }, 0);
+                        $(column.footer()).html(jsNumberFormat(pageTotal.toFixed(2)));
+                    });
                 }
             });
             $('#start_date,#end_date,#search_btn,#customer,#sr').change(function () {

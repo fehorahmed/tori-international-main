@@ -90,8 +90,8 @@
                                 <th class="text-center">Discount</th>
                                 <th class="text-center">Total</th>
                                 <th class="text-center">Paid</th>
-                                <th class="text-center">Due</th>
                                 <th class="text-center">Advance Adjustment</th>
+                                <th class="text-center">Due</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -105,8 +105,8 @@
                                         <td class="text-right">{{ number_format($order->discount,2) }}</td>
                                         <td class="text-right">{{ number_format($order->total,2) }}</td>
                                         <td class="text-right">{{ number_format($order->paid,2) }}</td>
-                                        <td class="text-right">{{ number_format($order->due,2) }}</td>
                                         <td class="text-right">{{ number_format($order->advance_adjust ?? 0, 2) }}</td>
+                                        <td class="text-right">{{ number_format($order->due,2) }}</td>
                                     </tr>
                                 @endforeach
                                 <tr>
@@ -115,8 +115,8 @@
                                     <th class="text-right">{{ number_format($orders->sum('discount'),2) }}</th>
                                     <th class="text-right">{{ number_format($orders->sum('total')-$orders->sum('vat_amount'),2) }}</th>
                                     <th class="text-right">{{ number_format($orders->sum('paid'),2) }}</th>
-                                    <th class="text-right">{{ number_format($orders->sum('due'),2) }}</th>
                                     <th class="text-right">{{ number_format($orders->sum('advance_adjust'), 2) }}</th>
+                                    <th class="text-right">{{ number_format($orders->sum('due'),2) }}</th>
                                 </tr>
                             </tbody>
                         </table>
