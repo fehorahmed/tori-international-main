@@ -144,6 +144,7 @@ Route::middleware(['auth'])->prefix('service')->name('service.')->group(function
 // Reports
 Route::middleware('permission:sales_reports')->group(function () {
     Route::get('sales-report', [ReportController::class, 'saleReport'])->name('report.sale')->middleware('permission:sale_report');
+    Route::get('day-wise-sales-report', \App\Http\Controllers\Sales\DayWiseSalesReportController::class)->name('report.day_wise_sales')->middleware('permission:sale_report');
     Route::get('invoice-profit-loss-report', [ReportController::class, 'invoiceProfitLossReport'])->name('report.invoice_profit_loss')->middleware('permission:sale_report');
     Route::get('product-profit-loss-report', [ReportController::class, 'productProfitLossReport'])->name('report.product_profit_loss')->middleware('permission:sale_report');
     Route::get('customer-due-report', [ReportController::class, 'customerDueReport'])->name('report.customer_due')->middleware('permission:customer_due_report');

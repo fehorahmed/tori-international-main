@@ -130,6 +130,13 @@
             Financial Reports
         </li>
 
+        <li class="nav-item">
+            <a href="{{ route('report.branch_top_sheet') }}" class="nav-link {{ $currentRoute == 'report.branch_top_sheet' ? 'active' : '' }}">
+                <i class="nav-icon fas fa-table"></i>
+                <p>Branch Top Sheet</p>
+            </a>
+        </li>
+
         <!-- Cash/Bank Book -->
         @if(auth()->user()->can('cash_book'))
             <li class="nav-item">

@@ -97,6 +97,10 @@
                 <span>View Balance Sheet</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+            <a href="{{ route('report.branch_top_sheet') }}" class="premium-footer d-flex justify-content-between align-items-center">
+                <span>Branch Top Sheet</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
             @else
             <div class="premium-footer d-flex justify-content-between align-items-center text-muted">
                 <span>Reports Overview</span>

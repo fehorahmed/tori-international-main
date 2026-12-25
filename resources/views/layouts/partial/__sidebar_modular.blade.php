@@ -49,7 +49,7 @@
         'sales' => [
             'sales.', 'customer-payment.', 'customer.', 'pre-orders.', 'advance-sales.', 'emi-sales.', 
             'sales-return.', 'corporate-customer.', 'corporate-sales.', 'dealer.', 
-            'dealer-sales.', 'pos', 'report.sale', 'report.customer_due', 'report.customer', 'service.', 'service-catalog.', 'tasks.',
+            'dealer-sales.', 'pos', 'report.sale', 'report.day_wise_sales', 'report.customer_due', 'report.customer', 'service.', 'service-catalog.', 'tasks.',
             'report.invoice_profit_loss', 'report.product_profit_loss'
         ],
         'ecommerce' => ['offer-campaigns.', 'product-packages.', 'package-orders.', 'membership-app.',
@@ -84,7 +84,7 @@
             'tracking.'
         ],
         'accounts' => [
-            'accounts.dashboard', 'account-group.', 'account-head.', 'voucher.', 'cashbook',
+            'accounts.dashboard', 'account-group.', 'account-head.', 'voucher.', 'cashbook', 'report.branch_top_sheet',
             'report.cash_or_bank_book', 'report.cash_or_bank_transaction_details', 'report.receipt_and_payment', 'report.ledger', 'report.accounts_customer_ledger', 'report.accounts_supplier_ledger', 'report.trial_balance', 'report.income_statement', 'report.balance_sheet', 'report.inter_company_ledger', 'inter_company_settlements.', 'report.daily_transactions'
         ],
         'card_management' => [

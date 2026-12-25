@@ -194,6 +194,13 @@
                 </a>
             </li>
             <li class="nav-item">
+                <a href="{{ route('report.day_wise_sales') }}"
+                    class="nav-link {{ $currentRoute == 'report.day_wise_sales' ? 'active' : '' }}">
+                    <i class="nav-icon fas fa-calendar-day"></i>
+                    <p>Day Wise Sales Report</p>
+                </a>
+            </li>
+            <li class="nav-item">
                 <a href="{{ route('report.invoice_profit_loss') }}"
                     class="nav-link {{ $currentRoute == 'report.invoice_profit_loss' ? 'active' : '' }}">
                     <i class="nav-icon fas fa-file-invoice-dollar"></i>

@@ -1,6 +1,7 @@
 <?php
 use App\Http\Controllers\Account\AccountGroupController;
 use App\Http\Controllers\Account\AccountHeadController;
+use App\Http\Controllers\Account\BranchTopSheetController;
 use App\Http\Controllers\Account\DashboardController;
 use App\Http\Controllers\Account\InterCompanySettlementController;
 use App\Http\Controllers\Account\ReceiptPaymentController;
@@ -31,6 +32,7 @@ Route::middleware('permission:accounts')->group(function () {
 Route::middleware('permission:accounts_reports')->group(function () {
 
     //Report
+    Route::get('report/branch-top-sheet', BranchTopSheetController::class)->name('report.branch_top_sheet')->middleware('permission:accounts');
     Route::get('report/cash-and-bank-book', [ReportController::class, 'cashBankBook'])->name('report.cash_or_bank_book')->middleware('permission:cash_book');
     Route::get('report/cash-and-bank-transaction-details', [ReportController::class, 'cashBankTransactionDetails'])->name('report.cash_or_bank_transaction_details')->middleware('permission:cash_book');
     Route::get('report/receipt-and-payment', [ReportController::class, 'receiptAndPayment'])->name('report.receipt_and_payment')->middleware('permission:receipt_and_payment');

@@ -62,6 +62,12 @@
                 <span>Sales Report</span>
                 <i class="fas fa-arrow-right"></i>
             </a>
+            @if(auth()->user()->can('sales_reports') && auth()->user()->can('sale_report'))
+                <a href="{{ route('report.day_wise_sales') }}" class="premium-footer d-flex justify-content-between align-items-center">
+                    <span>Day Wise Sales Report</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            @endif
         </div>
     </div>
     
