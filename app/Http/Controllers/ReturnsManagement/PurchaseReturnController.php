@@ -4,6 +4,7 @@ namespace App\Http\Controllers\ReturnsManagement;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use App\Models\Supplier;
 use App\Models\Settings\Warehouse;
 use App\Models\Settings\Product;
@@ -35,13 +36,13 @@ class PurchaseReturnController extends Controller
     }
     public function index()
     {
-        $suppliers = Supplier::where('type', SupplierType::$SUPPLIER)->get();
+        $suppliers = $this->branchSuppliers()->get();
         return view('returns_management.purchase_return.index', compact('suppliers'));
     }
 
     public function dataTable(Request $request)
     {
-        $sisterConcernId = auth()->user()->sister_concern_id;
+        $sisterConcernId = auth()->user()->activeConcernId();
         if ($request->status === 'Deleted') {
             $query = PurchaseReturn::onlyTrashed()->with('supplier')
                 ->where('sister_concern_id', $sisterConcernId);
@@ -116,7 +117,8 @@ class PurchaseReturnController extends Controller
     {
         $supplierId = $request->supplier_id;
         // Status 'received' indicates the purchase order has been received
-        $orders = PurchaseOrder::where('supplier_id', $supplierId)
+        $orders = PurchaseOrder::where('sister_concern_id', auth()->user()->activeConcernId())
+            ->whereIn('supplier_id', $this->branchSuppliers()->whereKey($supplierId)->select('id'))
             ->where('status', 'received')
             ->get();
         return response()->json($orders);
@@ -126,6 +128,13 @@ class PurchaseReturnController extends Controller
     {
         $orderId = $request->purchase_order_id;
         $warehouseId = $request->warehouse_id;
+        $branchId = auth()->user()->activeConcernId();
+
+        if (!PurchaseOrder::where('sister_concern_id', $branchId)->where('status', 'received')
+            ->whereIn('supplier_id', $this->branchSuppliers()->select('id'))->whereKey($orderId)->exists()
+            || !Warehouse::where('sister_concern_id', $branchId)->whereIn('type', ['main', 'damage'])->where('status', 1)->whereKey($warehouseId)->exists()) {
+            return response()->json([]);
+        }
         
         $items = PurchaseOrderItem::with([
             'product' => function ($q) {
@@ -142,6 +151,7 @@ class PurchaseReturnController extends Controller
             }
 
             $query = Inventory::where('product_id', $item->product_id)
+                ->where('sister_concern_id', $branchId)
                 ->where('warehouse_id', $warehouseId)
                 ->where('batch_no', $item->batch_no);
 
@@ -153,9 +163,10 @@ class PurchaseReturnController extends Controller
 
     public function create()
     {
-        $sisterConcernId = auth()->user()->sister_concern_id;
-        $suppliers = Supplier::where('type', SupplierType::$SUPPLIER)->get();
-        $warehouses = Warehouse::where('status', 1)->where('sister_concern_id', $sisterConcernId)->where('type', 'damage')->get();
+        $sisterConcernId = auth()->user()->activeConcernId();
+        $suppliers = $this->branchSuppliers()->get();
+        $warehouses = Warehouse::where('status', 1)->where('sister_concern_id', $sisterConcernId)
+            ->whereIn('type', ['main', 'damage'])->orderByRaw("CASE WHEN type = 'main' THEN 0 ELSE 1 END")->orderBy('name')->get();
         $products = Product::forActiveBranch()->where('status', 1)->get();
 
         return view('returns_management.purchase_return.create', compact('suppliers', 'warehouses', 'products'));
@@ -163,28 +174,38 @@ class PurchaseReturnController extends Controller
 
     public function store(Request $request)
     {
+        $branchId = auth()->user()->activeConcernId();
         $request->validate([
-            'supplier_id' => 'required',
-            'purchase_order_id' => 'required',
+            'supplier_id' => ['required', 'integer', Rule::exists('suppliers', 'id')->withoutTrashed()
+                ->where('origin_sister_concern_id', $branchId)->where('type', SupplierType::$SUPPLIER)],
+            'purchase_order_id' => ['required', 'integer', Rule::exists('purchase_orders', 'id')->withoutTrashed()
+                ->where('sister_concern_id', $branchId)->where('status', 'received')->where('supplier_id', $request->input('supplier_id'))],
             'date' => 'required|date',
-            'return_warehouse_id' => 'required',
+            'return_warehouse_id' => ['required', 'integer', Rule::exists('warehouses', 'id')->withoutTrashed()
+                ->where('sister_concern_id', $branchId)->whereIn('type', ['main', 'damage'])->where('status', 1)],
             'return_items' => 'required|array',
-            'return_items.*.product_id' => 'required',
-            'return_items.*.quantity' => 'nullable|numeric|min:0',
-            'return_items.*.unit_price' => 'nullable|numeric|min:0'
+            'return_items.*.purchase_order_item_id' => 'required|integer|distinct',
+            'return_items.*.quantity' => 'nullable|numeric|decimal:0,2|min:0',
         ]);
 
         try {
-            $this->purchaseReturnService->storeAndApprove($request->all(), auth()->id(), auth()->user()->sister_concern_id);
+            $this->purchaseReturnService->storeAndApprove($request->all(), auth()->id(), $branchId);
             return redirect()->route('returns-management.purchase-returns.index')->with('success', 'Purchase Return Created and Approved Successfully!');
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage())->withInput();
         }
     }
 
+    private function branchSuppliers()
+    {
+        return Supplier::where('type', SupplierType::$SUPPLIER)
+            ->where('origin_sister_concern_id', auth()->user()->activeConcernId());
+    }
+
     public function show($id)
     {
-        $purchaseReturn = PurchaseReturn::withTrashed()->with(['supplier', 'items.product', 'items.inventory', 'createUser', 'warehouse'])->findOrFail($id);
+        $purchaseReturn = PurchaseReturn::withTrashed()->with(['supplier', 'items.product', 'createdBy', 'returnWarehouse'])
+            ->where('sister_concern_id', auth()->user()->activeConcernId())->findOrFail($id);
         return view('returns_management.purchase_return.show', compact('purchaseReturn'));
     }
 
@@ -201,7 +222,7 @@ class PurchaseReturnController extends Controller
     public function destroy($id)
     {
         try {
-            $this->purchaseReturnService->deleteAndReverse($id);
+            $this->purchaseReturnService->deleteAndReverse($id, auth()->user()->activeConcernId());
             return response()->json(['success' => true, 'message' => 'Purchase Return deleted and reversed successfully.']);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);

@@ -33,13 +33,13 @@
                     <div class="row mb-4">
                         <div class="col-6">
                             <strong>Supplier:</strong> {{ $purchaseReturn->supplier->name ?? 'N/A' }}<br>
-                            <strong>Phone:</strong> {{ $purchaseReturn->supplier->mobile ?? 'N/A' }}<br>
+                            <strong>Phone:</strong> {{ $purchaseReturn->supplier->mobile_no ?? 'N/A' }}<br>
                             <strong>Address:</strong> {{ $purchaseReturn->supplier->address ?? 'N/A' }}
                         </div>
                         <div class="col-6 text-right">
                             <strong>Return No:</strong> {{ $purchaseReturn->return_no }}<br>
                             <strong>Date:</strong> {{ \Carbon\Carbon::parse($purchaseReturn->date)->format('d-m-Y') }}<br>
-                            <strong>Defect Warehouse:</strong> {{ $purchaseReturn->warehouse->name ?? 'N/A' }}<br>
+                            <strong>Return Warehouse:</strong> {{ $purchaseReturn->returnWarehouse->name ?? 'N/A' }}<br>
                             <strong>Status:</strong> 
                             @if($purchaseReturn->status == 1)
                                 <span class="badge badge-warning">Draft</span>
@@ -82,11 +82,11 @@
                     <div class="row mt-5 pt-5 signature-area">
                         <div class="col-4 text-center">
                             <hr style="border-top: 1px solid #000; width: 60%;">
-                            <p>Store / Defect Warehouse In-charge</p>
+                            <p>Warehouse In-charge</p>
                         </div>
                         <div class="col-4 text-center">
                             <hr style="border-top: 1px solid #000; width: 60%;">
-                            <p>Prepared By ({{ $purchaseReturn->createUser->name ?? '' }})</p>
+                            <p>Prepared By ({{ $purchaseReturn->createdBy->name ?? '' }})</p>
                         </div>
                         <div class="col-4 text-center">
                             <hr style="border-top: 1px solid #000; width: 60%;">

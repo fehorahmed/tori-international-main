@@ -191,8 +191,7 @@
 <template id="return-row-template">
     <tr>
         <td>
-            <input type="hidden" class="template-return-product-id">
-            <input type="hidden" class="template-return-batch-no">
+            <input type="hidden" class="template-return-order-item-id">
             <span class="template-return-product-name font-weight-bold"></span>
         </td>
         <td class="text-center template-batch-no"></td>
@@ -204,7 +203,7 @@
             <input type="number" step="0.01" min="0" class="form-control text-center template-return-qty-input return_qty" placeholder="0.00">
         </td>
         <td>
-            <input type="number" step="0.01" min="0" class="form-control text-right template-return-price-input return_price" placeholder="0.00">
+            <input type="number" step="0.01" min="0" class="form-control text-right template-return-price-input return_price" placeholder="0.00" readonly>
         </td>
         <td>
             <input type="text" class="form-control text-right return_total" value="0.00" readonly>
@@ -302,8 +301,7 @@
                                 let html = $('#return-row-template').html();
                                 let row = $($.parseHTML($.trim(html)));
 
-                                row.find('.template-return-product-id').attr('name', 'return_items[' + index + '][product_id]').val(item.product_id);
-                                row.find('.template-return-batch-no').attr('name', 'return_items[' + index + '][batch_no]').val(item.batch_no);
+                                row.find('.template-return-order-item-id').attr('name', 'return_items[' + index + '][purchase_order_item_id]').val(item.id);
                                 row.find('.template-return-product-name').text(item.product ? item.product.name : 'Unknown Product');
                                 row.find('.template-batch-no').text(item.batch_no ? item.batch_no : '-');
                                 row.find('.template-invoiced-qty').text(invoicedQty);
@@ -316,7 +314,7 @@
                                 }
 
                                 row.find('.template-return-qty-input').attr('name', 'return_items[' + index + '][quantity]').attr('max', returnableQty);
-                                row.find('.template-return-price-input').attr('name', 'return_items[' + index + '][unit_price]').val(unitPrice);
+                                row.find('.template-return-price-input').val(unitPrice);
 
                                 tbody.append(row);
                             }
