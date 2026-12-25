@@ -8,6 +8,7 @@ use App\Enumeration\VoucherType;
 use App\Http\Controllers\Hrm\AttendanceController;
 use App\Http\Controllers\Controller;
 use App\Models\Account\AccountHead;
+use App\Models\BranchManagement\SisterConcern;
 use App\Models\Hrm\Department;
 use App\Models\Hrm\Employee;
 use App\Models\Payroll\SalaryProcess;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Yajra\DataTables\Facades\DataTables;
 
 class SalaryProcessController extends Controller
@@ -33,21 +35,42 @@ class SalaryProcessController extends Controller
         }
         return view('payroll.salary_process.index');
     }
-    public function details(SalaryProcess $salary_process)
+    public function details(Request $request, SalaryProcess $salary_process)
     {
         if (!auth()->user()->hasPermissionTo('salary_process_items')) {
             abort(403, 'Unauthorized');
         }
-        $salaryProcesses = SalaryProcess::get();
-        $employees = Employee::where('sister_concern_id',auth()->user()->activeConcernId())->get();
-        $paymentModes = AccountHead::where(function($q) { $q->whereNull('sister_concern_id')->orWhere('sister_concern_id', auth()->user()->activeConcernId()); })->where('payment_mode', '>', 0)->get();
-        return view('payroll.salary_process.details', compact('salaryProcesses',
-            'salary_process','employees', 'paymentModes'));
+        $user = $request->user();
+        $isAdmin = $user->role === 'Admin';
+        $activeBranchId = $user->activeConcernId();
+        $branchId = $this->detailsBranchId($request);
+        abort_if($salary_process->exists && !$isAdmin && (int) $salary_process->sister_concern_id !== $branchId, 404);
+
+        $branches = $isAdmin ? SisterConcern::orderBy('code')->orderBy('name')->get(['id', 'code', 'name']) : collect();
+        $employees = Employee::when(!$isAdmin, fn ($query) => $query->where('sister_concern_id', $branchId))
+            ->orderBy('name')->get(['id', 'sister_concern_id', 'name', 'id_no']);
+        $paymentModes = AccountHead::where(fn ($query) => $query->whereNull('sister_concern_id')->orWhere('sister_concern_id', $activeBranchId))
+            ->where('payment_mode', '>', 0)->get();
+
+        return view('payroll.salary_process.details', compact('salary_process', 'employees', 'paymentModes', 'branches', 'isAdmin', 'branchId'));
+    }
+
+    private function detailsBranchId(Request $request): ?int
+    {
+        if ($request->user()->role === 'Admin' && $request->has('branch_id')) {
+            $request->validate(['branch_id' => ['nullable', 'integer', Rule::exists(SisterConcern::class, 'id')]]);
+
+            return $request->filled('branch_id') ? $request->integer('branch_id') : null;
+        }
+
+        return (int) $request->user()->activeConcernId();
     }
 
     public function dataTable()
     {
-        $query = SalaryProcess::with( 'salaryProcessItems');
+        $user = auth()->user();
+        $query = SalaryProcess::with('salaryProcessItems')
+            ->when($user->role !== 'Admin', fn ($query) => $query->where('sister_concern_id', $user->activeConcernId()));
 
         if (request()->has('year') && request('year') != '') {
             $query->where('year', request('year'));
@@ -58,7 +81,7 @@ class SalaryProcessController extends Controller
 
         return DataTables::eloquent($query)
             ->addIndexColumn()
-            ->addColumn('action', function (SalaryProcess $salary_process) {
+            ->addColumn('action', function (SalaryProcess $salary_process) use ($user) {
                 $btn = '';
 
                 if (auth()->user()->hasPermissionTo('salary_process_delete')) {
@@ -68,7 +91,11 @@ class SalaryProcessController extends Controller
                     $btn .= ' <a target="_blank" href="' . route('voucher.details', ['voucher' => $salary_process->voucher->id, 'voucher_type' => $salary_process->voucher->voucher_type]) . '" class="btn btn-info bg-gradient-info btn-sm btn-edit"><i class="fa fa-info-circle"></i></a>';
                 }
                 if (auth()->user()->hasPermissionTo('salary_process_items')) {
-                    $btn .= ' <a href="' . route('salary-processes.details', ['salary_process' => $salary_process->id]) . '" class="btn btn-info bg-gradient-info btn-sm btn-edit"><i class="fa fa-info-circle"></i></a>';
+                    $params = ['salary_process' => $salary_process->id];
+                    if ($user->role === 'Admin') {
+                        $params['branch_id'] = $salary_process->sister_concern_id;
+                    }
+                    $btn .= ' <a href="' . route('salary-processes.details', $params) . '" class="btn btn-info bg-gradient-info btn-sm btn-edit"><i class="fa fa-info-circle"></i></a>';
                 }
                 return dropdownMenuContainer($btn);
 
@@ -89,13 +116,28 @@ class SalaryProcessController extends Controller
             ->rawColumns(['action'])
             ->toJson();
     }
-    public function detailsDataTable()
+    public function detailsDataTable(Request $request)
     {
+        $user = $request->user();
+        $branchId = $this->detailsBranchId($request);
+        $request->validate(['salary_process' => ['nullable', 'integer']]);
+        $activeBranchId = (int) $user->activeConcernId();
         $query = SalaryProcessItem::select('salary_process_items.*')->with('employee', 'salaryProcess',
-            'voucher','jVoucher','employee.designation','employee.department');
+            'voucher', 'jVoucher', 'employee.designation', 'employee.department', 'branch');
+        if ($branchId !== null) {
+            $query->where('salary_process_items.sister_concern_id', $branchId);
+        }
 
-        if (request()->has('salary_process') && request('salary_process') != ''){
-            $query->where('salary_process_id', request('salary_process'));
+        $processId = $request->input('salary_process', $request->route('salary_process'));
+        if (filled($processId)) {
+            $process = SalaryProcess::findOrFail($processId);
+            abort_if($user->role !== 'Admin' && (int) $process->sister_concern_id !== $branchId, 404);
+            if ($user->role === 'Admin' && $branchId !== (int) $process->sister_concern_id) {
+                // Another branch has its own process IDs; compare the same payroll period.
+                $query->where('salary_process_items.year', $process->year)->where('salary_process_items.month', $process->month);
+            } else {
+                $query->where('salary_process_id', $process->id);
+            }
         }
         if (request()->has('employee') && request('employee') != ''){
             $query->where('employee_id', request('employee'));
@@ -112,21 +154,20 @@ class SalaryProcessController extends Controller
             });
         }
 
-        if (request()->has('employee') && request('employee') != '') {
-            $query->where('employee_id', request('employee'));
-        }
         return DataTables::eloquent($query)
             ->addIndexColumn()
-            ->addColumn('action', function (SalaryProcessItem $salaryProcessItem) {
+            ->addColumn('branch_name', fn (SalaryProcessItem $item) => $item->branch?->display_name ?? '—')
+            ->addColumn('action', function (SalaryProcessItem $salaryProcessItem) use ($activeBranchId) {
                 $btn = '';
+                $isActiveBranch = (int) $salaryProcessItem->sister_concern_id === $activeBranchId;
                 if (auth()->user()->hasPermissionTo('salary_process_items')) {
                     $btn .= '<a href="' . route('salary-processes.item_view',['salary_process_item'=>$salaryProcessItem->id]) . '" class="btn btn-primary bg-gradient-primary btn-sm btn-view" title="View Payslip"><i class="fa fa-eye"></i></a> ';
                     $btn .= '<a role="button" data-url="' . route('salary-processes.item_history',['salary_process_item'=>$salaryProcessItem->id]) . '" class="btn btn-secondary bg-gradient-secondary btn-sm btn-history" title="View Audit History"><i class="fa fa-history"></i></a> ';
                 }
-                if (auth()->user()->hasPermissionTo('salary_process_item_edit') && !$salaryProcessItem->voucher_id) {
+                if ($isActiveBranch && auth()->user()->hasPermissionTo('salary_process_item_edit') && !$salaryProcessItem->voucher_id) {
                     $btn .= '<a href="' . route('salary-processes.item_edit',['salary_process_item'=>$salaryProcessItem->id]) . '" class="btn btn-info bg-gradient-info btn-sm btn-edit" title="Edit Salary"><i class="fa fa-edit"></i></a> ';
                 }
-                if (auth()->user()->hasPermissionTo('salary_process_item_delete')) {
+                if ($isActiveBranch && auth()->user()->hasPermissionTo('salary_process_item_delete')) {
                     $btn .= ' <a role="button" data-id="' . $salaryProcessItem->id . '" class="btn btn-danger btn-sm btn-delete"><i class="fa fa-trash"></i></a>';
                 }
                 if ($salaryProcessItem->voucher) {
@@ -165,8 +206,8 @@ class SalaryProcessController extends Controller
             ->addColumn('net_pay', function (SalaryProcessItem $salaryProcessItem) {
                 return number_format($salaryProcessItem->net_pay, 2);
             })
-            ->addColumn('checkbox', function (SalaryProcessItem $salaryProcessItem) {
-                if (!auth()->user()->can('salary_process_item_edit')) return '';
+            ->addColumn('checkbox', function (SalaryProcessItem $salaryProcessItem) use ($activeBranchId) {
+                if ((int) $salaryProcessItem->sister_concern_id !== $activeBranchId || !auth()->user()->can('salary_process_item_edit')) return '';
                 if ($salaryProcessItem->voucher_id) {
                     return '<span class="badge badge-success">Paid</span>';
                 }
@@ -321,7 +362,7 @@ class SalaryProcessController extends Controller
         if (!auth()->user()->hasPermissionTo('salary_process_items')) {
             abort(403, 'Unauthorized');
         }
-        if($salary_process_item->sister_concern_id != auth()->user()->activeConcernId()){
+        if (auth()->user()->role !== 'Admin' && $salary_process_item->sister_concern_id != auth()->user()->activeConcernId()) {
             abort(403, 'Unauthorized');
         }
 
@@ -336,6 +377,7 @@ class SalaryProcessController extends Controller
         if (!auth()->user()->hasPermissionTo('salary_process_items')) {
             abort(403, 'Unauthorized');
         }
+        abort_if(auth()->user()->role !== 'Admin' && $salary_process_item->sister_concern_id != auth()->user()->activeConcernId(), 403);
 
         $logs = \App\Models\Microfinance\ActivityLog::with('user')
             ->where('loggable_type', SalaryProcessItem::class)
@@ -377,6 +419,7 @@ class SalaryProcessController extends Controller
         if (!auth()->user()->hasPermissionTo('salary_process_item_edit')) {
             abort(403, 'Unauthorized');
         }
+        abort_if($salary_process_item->sister_concern_id != auth()->user()->activeConcernId(), 403);
 
         if ($salary_process_item->voucher_id) {
             return redirect()->back()->with('error', 'This salary has already been disbursed and cannot be edited.');
@@ -468,6 +511,7 @@ class SalaryProcessController extends Controller
      */
     public function destroy(SalaryProcess $salary_process)
     {
+        abort_if(auth()->user()->role !== 'Admin' && $salary_process->sister_concern_id != auth()->user()->activeConcernId(), 403);
         DB::beginTransaction();
         try {
             if (!auth()->user()->hasPermissionTo('salary_process_delete')) {
@@ -498,6 +542,7 @@ class SalaryProcessController extends Controller
     }
     public function detailsItemDestroy(SalaryProcessItem $salary_process_item)
     {
+        abort_if($salary_process_item->sister_concern_id != auth()->user()->activeConcernId(), 403);
         DB::beginTransaction();
         try {
             if (!auth()->user()->hasPermissionTo('salary_process_item_delete')) {
@@ -557,6 +602,12 @@ class SalaryProcessController extends Controller
                 ->orderBy('id')
                 ->lockForUpdate()
                 ->get();
+            $branchId = (int) $request->user()->activeConcernId();
+            if ($items->contains(fn (SalaryProcessItem $item) => (int) $item->sister_concern_id !== $branchId)) {
+                DB::rollBack();
+
+                return response()->json(['success' => false, 'message' => 'Switch to the salary record’s branch before disbursing.'], Response::HTTP_FORBIDDEN);
+            }
             $accountHeads = AccountHead::whereIn('employee_id', $items->pluck('employee_id')->filter()->unique())->get()->keyBy('employee_id');
 
             foreach ($items as $salaryItem) {

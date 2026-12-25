@@ -9,13 +9,26 @@
                 </div>
                 <div class="card-header">
                     <div class="row">
+                        @if($isAdmin)
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="branch_id">Branch</label>
+                                <select name="branch_id" id="branch_id" class="form-control select2">
+                                    <option value="" @selected($branchId === null)>All Branches</option>
+                                    @foreach($branches as $branch)
+                                        <option value="{{ $branch->id }}" @selected($branchId === (int) $branch->id)>{{ $branch->display_name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                        @endif
                         <div class="col-md-3">
                             <div class="form-group">
                                 <label for="employee">Employee <span class="text-danger">*</span></label>
                                 <select name="employee" id="employee" class="form-control select2">
                                     <option value="">All Employee</option>
                                     @foreach($employees as $employee)
-                                        <option value="{{ $employee->id }}">{{ $employee->name }} ID No. {{ $employee->id_no }}</option>
+                                        <option value="{{ $employee->id }}" data-branch="{{ $employee->sister_concern_id }}">{{ $employee->name }} ID No. {{ $employee->id_no }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -100,6 +113,7 @@
                                 <th class="text-center"><input type="checkbox" id="select-all"></th>
                                 <th>S/L</th>
                                 <th>Employee</th>
+                                <th>Branch</th>
                                 <th>Year</th>
                                 <th>Month</th>
                                 <th>Date</th>
@@ -124,6 +138,24 @@
 @section('script')
     <script>
         $(function () {
+            const branchFilter = $('#branch_id');
+            const employeeFilter = $('#employee');
+            const employeeOptions = employeeFilter.children().clone();
+
+            function filterEmployeeOptions() {
+                const branch = branchFilter.val();
+                const employee = employeeFilter.val();
+                const options = employeeOptions.filter(function () {
+                    return !this.value || !branch || this.dataset.branch === branch;
+                });
+                employeeFilter.empty().append(options.clone());
+                employeeFilter.val(options.filter(function () { return this.value === employee; }).length ? employee : '')
+                    .trigger('change.select2');
+            }
+
+            if (branchFilter.length) {
+                filterEmployeeOptions();
+            }
 
            let table = $('#table').DataTable({
                 processing: true,
@@ -133,6 +165,9 @@
                     data: function (d) {
                         d.salary_process = '{{ $salary_process->id ?? '' }}'
                         d.employee = $("#employee").val()
+                        if (branchFilter.length) {
+                            d.branch_id = branchFilter.val();
+                        }
                         d.year = $("#year").val()
                         d.month = $("#month").val()
                     }
@@ -144,6 +179,7 @@
                     {data: 'checkbox', name: 'checkbox', orderable: false, sorting: false, searchable: false, className: 'text-center'},
                     {data: 'id', name: 'id',visible:false},
                     {data: 'employee_name', name: 'employee.name'},
+                    {data: 'branch_name', name: 'branch.name'},
                     {data: 'year', name: 'year'},
                     {data: 'month', name: 'month'},
                     {data: 'process_date', name: 'process_date'},
@@ -161,6 +197,10 @@
                 table.ajax.reload();
             });
             $('#year,#month,#salary_process,#employee').change(function () {
+                table.ajax.reload();
+            });
+            branchFilter.on('change', function () {
+                filterEmployeeOptions();
                 table.ajax.reload();
             });
             $('body').on('click', '.btn-delete', function () {

@@ -17,6 +17,7 @@ use App\Models\Account\AccountHead;
 use App\Enumeration\VoucherType;
 use App\Enumeration\TransactionType;
 use App\Enumeration\PaymentPurpose;
+use App\Enumeration\SupplierType;
 use App\Models\Inventory\Inventory;
 use App\Models\Inventory\InventoryLog;
 use App\Enumeration\InventoryLogType;
@@ -34,7 +35,7 @@ class PurchaseReturnController extends Controller
     }
     public function index()
     {
-        $suppliers = Supplier::where('type', 1)->get();
+        $suppliers = Supplier::where('type', SupplierType::$SUPPLIER)->get();
         return view('returns_management.purchase_return.index', compact('suppliers'));
     }
 
@@ -153,7 +154,7 @@ class PurchaseReturnController extends Controller
     public function create()
     {
         $sisterConcernId = auth()->user()->sister_concern_id;
-        $suppliers = Supplier::where('type', 1)->get(); // 1 is typically supplier
+        $suppliers = Supplier::where('type', SupplierType::$SUPPLIER)->get();
         $warehouses = Warehouse::where('status', 1)->where('sister_concern_id', $sisterConcernId)->where('type', 'damage')->get();
         $products = Product::forActiveBranch()->where('status', 1)->get();
 

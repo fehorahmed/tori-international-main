@@ -61,15 +61,18 @@
                     <div class="table-responsive" id="printAreaChallan">
                         @include('layouts.partial.__report_header')
                         <div class="row m-0 header-common-info pt-3 pb-3" >
-                            <div class="col-6">
+                            <div class="col-12 col-md-5">
                                 <h5 class="text-left m-0">Customer: {{ $sale->customer->member_no ?? '' }} - {{ $sale->customer->name ?? '' }}</h5>
                             </div>
-                            <div class="col-3">
-                                <h5 class="text-center m-0">ORDER NO. {{ $sale->order_no }}</h5>
-                                <h5 class="text-center m-0 mt-1 text-break">MEMO NO. {{ filled($sale->memo_no) ? $sale->memo_no : '—' }}</h5>
+                            <div class="col-12 col-md-4">
+                                <h5 class="text-md-center m-0">
+                                    <span class="d-inline-block">ORDER NO. {{ $sale->order_no }}</span>
+                                    <span aria-hidden="true">|</span>
+                                    <span class="d-inline-block">MEMO NO. {{ filled($sale->memo_no) ? $sale->memo_no : '—' }}</span>
+                                </h5>
                             </div>
-                            <div class="col-3">
-                                <h5 class="text-right m-0">DATE: {{ \Carbon\Carbon::parse($sale->date)->format('d-m-Y') }}</h5>
+                            <div class="col-12 col-md-3">
+                                <h5 class="text-md-right m-0">DATE: {{ \Carbon\Carbon::parse($sale->date)->format('d-m-Y') }}</h5>
                             </div>
                         </div>
                         <table id="table" class="table table-bordered" style="width: 100%;">

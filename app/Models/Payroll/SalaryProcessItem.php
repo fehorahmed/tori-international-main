@@ -4,6 +4,7 @@ namespace App\Models\Payroll;
 
 use App\Models\Hrm\Employee;
 use App\Models\Account\Voucher;
+use App\Models\BranchManagement\SisterConcern;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Traits\Auditable;
@@ -16,6 +17,10 @@ class SalaryProcessItem extends Model
     public function salaryProcess()
     {
         return $this->belongsTo(SalaryProcess::class);
+    }
+    public function branch()
+    {
+        return $this->belongsTo(SisterConcern::class, 'sister_concern_id');
     }
     public function jVoucher()
     {
