@@ -31,6 +31,7 @@ use App\Models\Supplier;
 use App\Models\Account\Transaction;
 use App\Models\Account\Voucher;
 use App\Models\Settings\Warehouse;
+use App\Services\Sales\CustomerAdvanceReceipt;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -75,7 +76,7 @@ class SalesController extends Controller
             abort(403, 'Unauthorized');
         }
 
-        $sale->load('saleOrderItems', 'serviceItems');
+        $sale->load('saleOrderItems', 'serviceItems', 'excessAdvanceReceipt');
         $this->authorizeServiceInvoiceView($sale);
         return view('pos.details', compact('sale'));
     }
@@ -208,8 +209,9 @@ class SalesController extends Controller
             ->get();
 
         $serviceCatalog = $this->saleServiceCatalog();
+        $selectedCustomer = old('customer') ? Supplier::find(old('customer')) : null;
 
-        return view('sales.create', compact('warehouses', 'products', 'paymentModes', 'srs', 'serviceCatalog'));
+        return view('sales.create', compact('warehouses', 'products', 'paymentModes', 'srs', 'serviceCatalog', 'selectedCustomer'));
     }
     public function store(Request $request)
     {
@@ -267,8 +269,8 @@ class SalesController extends Controller
         DB::beginTransaction();
         try {
             $serviceLines = $this->resolveServiceLines($request);
-            if ($serviceLines !== []) {
-                $serviceRevenue = $this->applyServiceInvoiceTotals($request, $serviceLines);
+            if ($request->is_pos != 1 || $serviceLines !== []) {
+                $serviceRevenue = $this->applyInvoiceTotals($request, $serviceLines);
             }
             $sisterConcern = auth()->user()->active_sister_concern;
             $areaManagerId = $sisterConcern->area_manager_id ?? null;
@@ -331,7 +333,13 @@ class SalesController extends Controller
             }
 
             $saleOrder->serviceItems()->createMany($serviceLines);
-            $this->createAccountingEntries($saleOrder, $costingTotal, $request, $serviceRevenue ?? 0);
+            $this->createAccountingEntries(
+                $saleOrder,
+                $costingTotal,
+                $request,
+                $serviceRevenue ?? 0,
+                $saleOrder->is_pos != 1 ? (float) $request->input('excess_advance') : 0
+            );
 
             CalculateIncentiveJob::dispatchSync($saleOrder);
             DB::commit();
@@ -434,7 +442,13 @@ class SalesController extends Controller
 
         DB::beginTransaction();
         try {
+            Supplier::whereIn('id', [$sale->customer_id, $request->customer])->orderBy('id')->lockForUpdate()->get();
             $saleOrder = SaleOrder::lockForUpdate()->findOrFail($sale->id);
+            if ($saleOrder->excessAdvanceReceipt()->exists()) {
+                throw ValidationException::withMessages([
+                    'paid_amount' => 'An invoice with a linked excess advance receipt cannot be edited.',
+                ]);
+            }
             $serviceLines = $this->resolveServiceLines($request, $saleOrder);
             if ($serviceLines !== [] || $saleOrder->serviceItems->isNotEmpty()) {
                 if ($saleOrder->salesReturns()->exists() || $this->hasLaterPayments($saleOrder)) {
@@ -442,7 +456,7 @@ class SalesController extends Controller
                         'service_items' => 'An invoice with returns or subsequent payments cannot be edited.',
                     ]);
                 }
-                $serviceRevenue = $this->applyServiceInvoiceTotals($request, $serviceLines, $saleOrder);
+                $serviceRevenue = $this->applyInvoiceTotals($request, $serviceLines, $saleOrder);
             }
             $saleOrder->warehouse_id = $hasProducts ? $request->warehouse : null;
             $saleOrder->date = Carbon::parse($request->date);
@@ -1004,6 +1018,9 @@ class SalesController extends Controller
 
         return response()->json([
             'current_balance' => $currentBalance,
+            'available_advance' => $request->boolean('include_available_advance') && $customer
+                ? $customer->availableSalesAdvance(netBalance: $currentBalance)
+                : max(0, round(-$currentBalance, 2)),
             'has_pending_preorder' => $hasPendingPreOrder
         ]);
     }
@@ -1085,12 +1102,13 @@ class SalesController extends Controller
 
         DB::beginTransaction();
         try {
+            Supplier::whereKey($sale->customer_id)->lockForUpdate()->first();
             $sale = SaleOrder::lockForUpdate()->findOrFail($sale->id);
             if ($sale->salesReturns()->exists() || $this->hasLaterPayments($sale)) {
                 DB::rollBack();
                 return response()->json([
                     'success' => false,
-                    'message' => 'Cannot delete an invoice with returns or subsequent customer payments.',
+                    'message' => 'Cannot delete an invoice with returns, later payments, or a linked advance receipt.',
                 ], 200);
             }
 
@@ -1220,7 +1238,7 @@ class SalesController extends Controller
         return $result;
     }
 
-    private function applyServiceInvoiceTotals(Request $request, array $serviceLines, ?SaleOrder $sale = null): float
+    private function applyInvoiceTotals(Request $request, array $serviceLines, ?SaleOrder $sale = null): float
     {
         $request->validate([
             'product_quantity.*' => 'required|numeric|gt:0',
@@ -1238,12 +1256,12 @@ class SalesController extends Controller
         }
 
         $advance = (float) ($request->advance_amount ?? 0);
-        if ($advance > 0) {
-            $existingAdvance = $sale?->customer_id == $customer->id ? $sale->advance_adjust : 0;
-            $availableAdvance = max((float) $existingAdvance, -$customer->customer_current_balance);
-            if ($advance > round($availableAdvance, 2)) {
-                throw ValidationException::withMessages(['due_amount' => 'The customer does not have enough available advance.']);
-            }
+        $automaticAllocation = $request->is_pos != 1 && !$sale;
+        $sameCustomer = $sale?->customer_id == $customer->id;
+        $netBalance = $customer->customer_current_balance;
+        $availableAdvance = max($sameCustomer ? (float) $sale->advance_adjust : 0, $customer->availableSalesAdvance($netBalance));
+        if (!$automaticAllocation && $advance > $availableAdvance) {
+            throw ValidationException::withMessages(['advance_amount' => 'The customer does not have enough available advance.']);
         }
 
         if (($request->paid_amount ?? 0) > 0 && !AccountHead::whereKey($request->payment_method)
@@ -1267,12 +1285,26 @@ class SalesController extends Controller
             : round($request->discount_amount ?? 0, 2);
         $vat = round($subtotal * ($request->vat_percent ?? 0) / 100, 2);
         $total = round($subtotal - $discount + $vat, 2);
-        $due = round($total - ($request->paid_amount ?? 0) - $advance, 2);
+        if ($total < 0 || $discount > $subtotal) {
+            throw ValidationException::withMessages(['total_amount' => 'Discount cannot exceed the subtotal.']);
+        }
 
-        if ($total < 0 || $discount > $subtotal || $due < 0) {
-            throw ValidationException::withMessages([
-                'total_amount' => 'Discount cannot exceed the subtotal and payments cannot exceed the bill.',
-            ]);
+        $invoicePayment = (float) ($request->paid_amount ?? 0);
+        $excess = 0;
+        if ($automaticAllocation) {
+            $excess = max(0, round($invoicePayment - $total, 2));
+            $invoicePayment = min($invoicePayment, $total);
+            $advance = min($availableAdvance, round($total - $invoicePayment, 2));
+            if ($excess > 0 && round($netBalance, 2) > 0) {
+                throw ValidationException::withMessages([
+                    'paid_amount' => 'Clear the customer’s existing dues in Customer Payment before keeping excess as advance.',
+                ]);
+            }
+        }
+
+        $due = round($total - $invoicePayment - $advance, 2);
+        if ($due < 0) {
+            throw ValidationException::withMessages(['total_amount' => 'Payments cannot exceed the bill.']);
         }
 
         $request->merge([
@@ -1283,6 +1315,9 @@ class SalesController extends Controller
             'discount_amount' => $discount,
             'vat_amount' => $vat,
             'total_amount' => $total,
+            'paid_amount' => $invoicePayment,
+            'advance_amount' => $advance,
+            'excess_advance' => $excess,
             'due_amount' => $due,
         ]);
 
@@ -1291,7 +1326,8 @@ class SalesController extends Controller
 
     private function hasLaterPayments(SaleOrder $sale): bool
     {
-        return Transaction::where('sale_order_id', $sale->id)
+        return $sale->excessAdvanceReceipt()->exists()
+            || Transaction::where('sale_order_id', $sale->id)
             ->whereIn('payment_purpose', [PaymentPurpose::$ORDER_DUE_COLLECTION, PaymentPurpose::$ADVANCE_COLLECTION_ADJUST])
             ->exists()
             || $sale->vouchers()
@@ -1299,7 +1335,7 @@ class SalesController extends Controller
                 ->exists();
     }
 
-    private function createAccountingEntries($saleOrder, $costingTotal, $request, float $serviceRevenue = 0)
+    private function createAccountingEntries($saleOrder, $costingTotal, $request, float $serviceRevenue = 0, float $excessAdvance = 0)
     {
         $customerAccountHead = AccountHead::where('head_type', 'primary')->where('supplier_id', $saleOrder->customer_id)->first();
         $receivablesGroup = AccountGroup::where('reserved_id', ReservedAccountGroup::ACCOUNTS_RECEIVABLE)->first();
@@ -1356,12 +1392,6 @@ class SalesController extends Controller
             $this->transaction($voucher, reservedAccountHeadId(ReservedAccountHead::FINISHED_GOODS_INVENTORY), TransactionType::$CREDIT, $costingTotal, $saleOrder->id, $saleOrder->notes);
         }
 
-        $advanceAdjustAmount = $request->advance_amount ?? 0;
-        if ($advanceAdjustAmount > 0) {
-            // Note: Journal voucher for advance offset could be created here if needed.
-            // Currently using Voucher and Transaction for accounts, SalePayment is removed.
-        }
-
         $cashPaidAmount = $request->paid_amount ?? 0;
 
         if ($cashPaidAmount > 0) {
@@ -1385,6 +1415,20 @@ class SalesController extends Controller
 
             $this->transaction($pVoucher, $request->payment_method, TransactionType::$DEBIT, $cashPaidAmount, $saleOrder->id, $saleOrder->notes, PaymentPurpose::$INSTANT_COLLECTION);
             $this->transaction($pVoucher, $payeeId, TransactionType::$CREDIT, $cashPaidAmount, $saleOrder->id, $saleOrder->notes, PaymentPurpose::$INSTANT_COLLECTION);
+        }
+
+        if ($excessAdvance > 0) {
+            $paymentHead = AccountHead::findOrFail($request->payment_method);
+            app(CustomerAdvanceReceipt::class)->record(
+                $customerAccountHead,
+                $paymentHead->id,
+                $paymentHead->payment_mode,
+                $excessAdvance,
+                $saleOrder->date->format('Y-m-d'),
+                'Advance Receive — excess payment on ' . $saleOrder->order_no,
+                saleId: $saleOrder->id,
+                receiptNo: $saleOrder->memo_no,
+            );
         }
     }
 

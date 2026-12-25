@@ -119,6 +119,11 @@ class Supplier extends Authenticatable
         return $debit - $credit;
     }
 
+    public function availableSalesAdvance(?float $netBalance = null): float
+    {
+        return max(0, round(-($netBalance ?? $this->customer_current_balance), 2));
+    }
+
     public function getTotalSupplierPaidAttribute()
     {
         $accountHead = AccountHead::where('head_type', 'primary')->where('supplier_id', $this->id)->first();

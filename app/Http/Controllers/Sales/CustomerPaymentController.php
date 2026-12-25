@@ -6,6 +6,7 @@ use App\Enumeration\TransactionType;
 use App\Enumeration\VoucherType;
 use App\Http\Controllers\Controller;
 use App\Services\Ecommerce\ReferralCommissionService;
+use App\Services\Sales\CustomerAdvanceReceipt;
 use App\Models\Account\Transaction;
 use App\Models\Account\Voucher;
 use Carbon\Carbon;
@@ -138,8 +139,7 @@ class CustomerPaymentController extends Controller
             ->get();
             
         // Calculate available advance
-        $balance = $supplier->customer_current_balance;
-        $available_advance = $balance < 0 ? abs($balance) : 0;
+        $available_advance = $supplier->availableSalesAdvance();
         
         // Fetch payment modes (Account Heads)
         $paymentModes = AccountHead::where(function($q) { $q->whereNull('sister_concern_id')->orWhere('sister_concern_id', auth()->user()->activeConcernId()); })
@@ -211,26 +211,27 @@ class CustomerPaymentController extends Controller
             }
         }
 
-        // Available Advance Use Check
-        $useAdvance = $request->has('use_advance') && $request->use_advance == 1;
-        $available_advance = $customer->customer_current_balance < 0 ? abs($customer->customer_current_balance) : 0;
-
-        $totalAvailable = $totalReceive + ($useAdvance ? $available_advance : 0);
-        $unallocated = $totalAvailable - $totalAllocated;
-
-        if ($unallocated > 0.01 && $totalAllocated < $totalDue - 0.01) {
-            return redirect()->back()->with('error', 'You cannot keep Advance without clearing all pending Dues first!');
-        }
-
         DB::beginTransaction();
 
         try {
+            $customer = Supplier::lockForUpdate()->findOrFail($customer->id);
+            $availableAdvance = $useAdvance ? $customer->availableSalesAdvance() : 0;
+            $unallocated = round($totalReceive + $availableAdvance - $totalAllocated, 2);
+            if ($unallocated < 0) {
+                DB::rollBack();
+                return redirect()->back()->with('error', 'The allocated amount exceeds the available payment and advance.');
+            }
+            if ($unallocated > 0.01 && $totalAllocated < $totalDue - 0.01) {
+                DB::rollBack();
+                return redirect()->back()->with('error', 'You cannot keep Advance without clearing all pending Dues first!');
+            }
+
             $payment_mode_data = explode('|', $request->payment_mode);
             $payment_account_head_id = $payment_mode_data[0];
             $payment_mode_type = $payment_mode_data[1];
 
             $remainingCash = $totalReceive;
-            $remainingAdvance = $useAdvance ? $available_advance : 0;
+            $remainingAdvance = $availableAdvance;
 
             foreach ($allocations as $allocation) {
                 $amtToAllocate = $allocation['amount'];
@@ -381,61 +382,17 @@ class CustomerPaymentController extends Controller
                 }
             }
 
-            // Create Advance Payment record for unallocated cash
-            if ($remainingCash > 0) {
-                $voucherNo = generateVoucherNo(VoucherType::$COLLECTION_VOUCHER);
-                $voucherNoGroupSl = abs((int) filter_var($voucherNo, FILTER_SANITIZE_NUMBER_INT));
-
-                $voucher = new Voucher();
-                $voucher->sister_concern_id = auth()->user()->activeConcernId();
-                $voucher->voucher_type = VoucherType::$COLLECTION_VOUCHER;
-                $voucher->amount = $remainingCash;
-                $voucher->date = $date;
-                $voucher->voucher_no = $voucherNo;
-                $voucher->voucher_no_group_sl = $voucherNoGroupSl;
-                $voucher->account_head_payee_depositor_id = $accountHead->id;
-                $voucher->payment_type_id = $payment_mode_type;
-                $voucher->payment_account_head_id = $payment_account_head_id;
-                $voucher->cheque_no = $request->cheque_no;
-                $voucher->notes = 'Advance Receive' . ($request->note ? ' - ' . $request->note : '');
-                $voucher->payment_purpose = PaymentPurpose::$ADVANCE_COLLECTION;
-                $voucher->rm_no = $request->rm_no;
-                $voucher->user_id = auth()->id();
-                $voucher->save();
-
-                // Debit: Cash/Bank
-                $debitTx = new Transaction();
-                $debitTx->sister_concern_id = auth()->user()->activeConcernId();
-                $debitTx->voucher_id = $voucher->id;
-                $debitTx->account_head_id = $payment_account_head_id;
-                $debitTx->voucher_type = VoucherType::$COLLECTION_VOUCHER;
-                $debitTx->transaction_type = TransactionType::$DEBIT;
-                $debitTx->amount = $remainingCash;
-                $debitTx->date = $date;
-                $debitTx->voucher_no = $voucherNo;
-                $debitTx->voucher_no_group_sl = $voucherNoGroupSl;
-                $debitTx->account_head_payee_depositor_id = $accountHead->id;
-                $debitTx->notes = 'Advance Receive' . ($request->note ? ' - ' . $request->note : '');
-                $debitTx->payment_purpose = PaymentPurpose::$ADVANCE_COLLECTION;
-                $debitTx->user_id = auth()->id();
-                $debitTx->save();
-
-                // Credit: Customer
-                $creditTx = new Transaction();
-                $creditTx->sister_concern_id = auth()->user()->activeConcernId();
-                $creditTx->voucher_id = $voucher->id;
-                $creditTx->account_head_id = $accountHead->id;
-                $creditTx->voucher_type = VoucherType::$COLLECTION_VOUCHER;
-                $creditTx->transaction_type = TransactionType::$CREDIT;
-                $creditTx->amount = $remainingCash;
-                $creditTx->date = $date;
-                $creditTx->voucher_no = $voucherNo;
-                $creditTx->voucher_no_group_sl = $voucherNoGroupSl;
-                $creditTx->account_head_payee_depositor_id = $accountHead->id;
-                $creditTx->notes = 'Advance Receive' . ($request->note ? ' - ' . $request->note : '');
-                $creditTx->payment_purpose = PaymentPurpose::$ADVANCE_COLLECTION;
-                $creditTx->user_id = auth()->id();
-                $creditTx->save();
+            if (round($remainingCash, 2) > 0) {
+                app(CustomerAdvanceReceipt::class)->record(
+                    $accountHead,
+                    (int) $payment_account_head_id,
+                    (int) $payment_mode_type,
+                    round($remainingCash, 2),
+                    $date,
+                    'Advance Receive' . ($request->note ? ' - ' . $request->note : ''),
+                    receiptNo: $request->rm_no,
+                    chequeNo: $request->cheque_no,
+                );
             }
 
             DB::commit();

@@ -2,6 +2,8 @@
 
 namespace App\Models\Account;
 
+use App\Enumeration\PaymentPurpose;
+use App\Enumeration\SaleType;
 use App\Models\Purchase\PurchaseOrder;
 use App\Models\Sales\Service\Service;
 use App\Models\StockConversion\StockConversion;
@@ -90,6 +92,14 @@ class Voucher extends Model
     public function isReferralReward(): bool
     {
         return in_array((int) $this->payment_purpose, [34, 35, 36, 37, \App\Enumeration\PaymentPurpose::$PURCHASE_REFERRAL_PAYOUT], true);
+    }
+
+    public function isPartOfSaleOverpayment(): bool
+    {
+        return $this->sale_order_id
+            && in_array((int) $this->payment_purpose, [PaymentPurpose::$ADVANCE_COLLECTION, PaymentPurpose::$INSTANT_COLLECTION], true)
+            && $this->saleOrder?->type == SaleType::$GENERAL
+            && $this->saleOrder->excessAdvanceReceipt()->exists();
     }
 
     public function isPackageSale(): bool

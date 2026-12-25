@@ -55,6 +55,11 @@ class SaleOrder extends Model
         return $this->hasOne(Voucher::class)->where('payment_purpose', PaymentPurpose::$INSTANT_COLLECTION);
     }
 
+    public function excessAdvanceReceipt()
+    {
+        return $this->hasOne(Voucher::class)->where('payment_purpose', PaymentPurpose::$ADVANCE_COLLECTION);
+    }
+
     public function emiSaleDetail() {
         return $this->hasOne(EmiSaleDetail::class, 'sale_order_id');
     }

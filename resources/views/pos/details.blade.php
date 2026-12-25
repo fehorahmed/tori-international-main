@@ -153,6 +153,12 @@
                                     <th class="text-right" colspan="6">Due</th>
                                     <th class="text-right" colspan="2">{{ number_format($sale->due,2) }}</th>
                                 </tr>
+                                @if ($sale->type == \App\Enumeration\SaleType::$GENERAL && $sale->excessAdvanceReceipt)
+                                    <tr>
+                                        <th class="text-right" colspan="6">Excess Received as Customer Advance</th>
+                                        <th class="text-right" colspan="2">{{ number_format($sale->excessAdvanceReceipt->amount, 2) }}</th>
+                                    </tr>
+                                @endif
                             </tbody>
                         </table>       
                         @if($sale->notes)

@@ -236,34 +236,47 @@
                                         <th colspan="6" class="text-right">Total Receivable</th>
                                         <th class="text-right">
                                             <div
-                                                class="form-group mb-0  {{ $errors->has('total_receivable') ? 'has-error' :'' }}">
+                                                class="form-group mb-0 {{ $errors->has('total_amount') ? 'has-error' : '' }}">
                                                 <input type="number" readonly step="any" id="total_receivable"
                                                        name="total_receivable" class="form-control text-right">
-                                                <input type="hidden" name="total_amount" id="total_amount">       
+                                                <input type="hidden" name="total_amount" id="total_amount">
+                                                @error('total_amount')
+                                                <small class="text-danger">{{ $message }}</small>
+                                                @enderror
                                             </div>
                                         </th>
                                         <th></th>
                                     </tr>
 
                                     <tr class="footer_area" id="advance_row" style="display: none;">
-                                        <th colspan="6" class="text-right text-success">Adjust From Advance (Bal: <span id="advance_amount_text">0.00</span>)</th>
+                                        <th colspan="6" class="text-right text-success">
+                                            <label for="advance_amount" class="mb-0">Advance Used (Available: ৳<span id="advance_amount_text">0.00</span>)</label>
+                                        </th>
                                         <th class="text-right">
-                                            <div class="form-group mb-0">
-                                                <input type="number" readonly step="any" id="advance_amount" name="advance_amount" class="form-control text-right text-success font-weight-bold" value="0">
-                                            </div>
+                                            <input type="number" id="advance_amount" class="form-control text-right" readonly>
                                         </th>
                                         <th></th>
                                     </tr>
 
                                     <tr class="footer_area">
-                                        <th colspan="6" class="text-right">Paid</th>
+                                        <th colspan="6" class="text-right"><label for="paid_amount" class="mb-0">New Payment</label></th>
                                         <th class="text-right">
                                             <div
                                                 class="form-group mb-0  {{ $errors->has('paid_amount') ? 'has-error' :'' }}">
-                                                <input type="number" step="any" id="paid_amount"
+                                                <input type="number" min="0" step="0.01" id="paid_amount"
                                                        name="paid_amount" value="{{ old('paid_amount', 0) }}" class="form-control text-right">
+                                                @error('paid_amount')
+                                                <small class="text-danger">{{ $message }}</small>
+                                                @enderror
                                             </div>
                                         </th>
+                                        <th></th>
+                                    </tr>
+                                    <tr class="footer_area" id="excess_advance_row" style="display: none;">
+                                        <th colspan="6" class="text-right text-success">
+                                            <label for="excess_advance" class="mb-0">Excess to Customer Advance</label>
+                                        </th>
+                                        <th><input type="number" id="excess_advance" class="form-control text-right" readonly></th>
                                         <th></th>
                                     </tr>
                                     <tr class="footer_area">
@@ -350,6 +363,9 @@
                                     </label>
                                     <select class="form-control select2" id="customer" name="customer">
                                         <option value="">Search Name of Customer</option>
+                                        @if($selectedCustomer)
+                                            <option value="{{ $selectedCustomer->id }}" selected>{{ $selectedCustomer->member_no ? $selectedCustomer->member_no . ' - ' : '' }}{{ $selectedCustomer->name }}</option>
+                                        @endif
                                     </select>
                                     <small id="customer-previous-due" class="form-text text-warning font-weight-bold" role="status"></small>
                                     @error('customer')
@@ -370,7 +386,6 @@
                                     @error('payment_method')
                                     <span class="help-block">{{ $message }}</span>
                                     @enderror
-                                    <input type="hidden" id="advance_adjust" name="advance_adjust" value="0">
                                 </div>
                             </div>
 
@@ -481,8 +496,12 @@
                                     <td class="text-right text-success font-weight-bold" id="ov-advance">0.00</td>
                                 </tr>
                                 <tr>
-                                    <th class="bg-light text-right">Paid Amount:</th>
+                                    <th class="bg-light text-right">New Payment Applied to Invoice:</th>
                                     <td class="text-right text-success font-weight-bold" id="ov-paid">0.00</td>
+                                </tr>
+                                <tr id="ov-excess-row" style="display: none;">
+                                    <th class="bg-light text-right">Excess to Customer Advance:</th>
+                                    <td class="text-right text-success font-weight-bold" id="ov-excess">0.00</td>
                                 </tr>
                                 <tr class="table-danger">
                                     <th class="text-right font-weight-bold">Due Amount:</th>
@@ -656,12 +675,15 @@
             })
             
             let customerValidationRequest;
+            let balanceCustomer = $('#customer').val();
+            let balanceVerified = false;
             const previousDue = $('#customer-previous-due');
             $('#customer').on('change', function () {
                 const customerId = $(this).val();
                 customerValidationRequest?.abort();
-                
-                // Hide or reset advance adjust options
+
+                balanceCustomer = customerId;
+                balanceVerified = false;
                 previousDue.text('');
                 $('#advance_amount_text').text('0.00');
                 window.availableAdvance = 0;
@@ -672,7 +694,7 @@
                     customerValidationRequest = $.ajax({
                         url: '{{ route("customer_validation_check") }}',
                         type: 'GET',
-                        data: { customer_id: customerId },
+                        data: { customer_id: customerId, include_available_advance: 1 },
                         success: function(response) {
                             if(response.has_pending_preorder) {
                                 Swal.fire({
@@ -688,17 +710,17 @@
                                 return;
                             }
 
+                            balanceVerified = true;
                             const balance = Number(response.current_balance);
                             if (balance > 0) {
                                 previousDue.text('Previous Due: ৳' + balance.toLocaleString('en-US', {
                                     minimumFractionDigits: 2,
                                     maximumFractionDigits: 2
                                 }));
-                            } else if (balance < 0) {
-                                window.availableAdvance = -balance;
-                                $('#advance_amount_text').text((-balance).toFixed(2));
-                                calculate();
                             }
+                            window.availableAdvance = Number(response.available_advance) || 0;
+                            $('#advance_amount_text').text(window.availableAdvance.toFixed(2));
+                            calculate();
                         }
                     }).always(function () {
                         customerValidationRequest = null;
@@ -706,6 +728,21 @@
                     });
                 }
             });
+            if (balanceCustomer) {
+                $('#customer').trigger('change');
+            }
+
+            function validatePaymentSelection() {
+                if (!$('#customer').val() || !balanceVerified) {
+                    Swal.fire('Check customer', 'Select a customer and wait for the balance to load.', 'warning');
+                    return false;
+                }
+                if (Number($('#paid_amount').val()) > 0 && !$('#payment_method').val()) {
+                    Swal.fire('Payment method required', 'Select a payment method for the new payment.', 'warning');
+                    return false;
+                }
+                return document.getElementById('sales-form').reportValidity();
+            }
 
             var productIds = [];
 
@@ -870,9 +907,7 @@
                 }
 
                 // Check form validity before showing overview
-                let form = document.getElementById('sales-form');
-                if (form && !form.checkValidity()) {
-                    form.reportValidity();
+                if (!validatePaymentSelection()) {
                     return;
                 }
 
@@ -911,7 +946,7 @@
                 let srText = $('#sr option:selected').val() ? $('#sr option:selected').text().trim() : 'N/A';
                 let warehouseText = $('#warehouse option:selected').val() ? $('#warehouse option:selected').text().trim() : 'N/A';
                 let dateText = $('#date').val() || 'N/A';
-                let paymentMethodText = $('#payment_method option:selected').val() ? $('#payment_method option:selected').text().trim() : 'N/A';
+                let paymentMethodText = Number($('#paid_amount').val()) > 0 ? $('#payment_method option:selected').text().trim() : 'N/A';
                 let notesText = $('#notes').val() ? $('#notes').val().trim() : 'No notes added';
 
                 $('#ov-customer').text(customerText);
@@ -939,7 +974,10 @@
                     $('#ov-advance-row').hide();
                 }
 
-                $('#ov-paid').text(parseFloat($('#paid_amount').val() || 0).toFixed(2));
+                const excess = Number($('#excess_advance').val());
+                $('#ov-paid').text((Number($('#paid_amount').val()) - excess).toFixed(2));
+                $('#ov-excess').text(excess.toFixed(2));
+                $('#ov-excess-row').toggle(excess > 0);
                 $('#ov-due').text(parseFloat($('#due_amount').val() || 0).toFixed(2));
 
                 $('#modal-sale-overview').modal('show');
@@ -947,7 +985,9 @@
 
             $('#btn-confirm-submit').click(function() {
                 $(this).prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Saving...');
-                $('#sales-form').submit();
+                if (validatePaymentSelection()) {
+                    $('#sales-form').submit();
+                }
             });
         })
 
@@ -984,7 +1024,6 @@
 
             var total_quantity = 0;
             var sub_total = 0;
-            var paid_amount = $('#paid_amount').val();
             $('.product-item').each(function (i, obj) {
 
                 let product_stock = parseFloat($('.product_stock:eq(' + i + ')').val());
@@ -1008,6 +1047,7 @@
             $('#warehouse, #sr').prop('required', rows.length > 0);
             $('#sub_total').val(sub_total.toFixed(2));
 
+            sub_total = Number(sub_total.toFixed(2));
             let discountType = $('#discount_type').val() || '1';
             let discountInput = parseFloat($('#discount_percent').val()) || 0;
             let discountAmount = 0;
@@ -1028,7 +1068,8 @@
             let tax_percent = parseFloat($('#tax_percent').val());
             tax_percent = (isNaN(tax_percent) || vat_percent < 0) ? 0 : tax_percent;
 
-            let vatAmount = (sub_total / 100) * vat_percent;
+            discountAmount = Number(discountAmount.toFixed(2));
+            let vatAmount = Number(((sub_total / 100) * vat_percent).toFixed(2));
             let taxAmount = (sub_total / 100) * tax_percent;
 
             let total_receivable = (sub_total - discountAmount) + (vatAmount + taxAmount);
@@ -1041,35 +1082,20 @@
             $('#total_receivable').val(total_receivable.toFixed(2));
             $('#total_amount').val(total_receivable.toFixed(2));
             
-            // Auto Adjust Advance
-            let advance_adjusted = 0;
-            if (window.availableAdvance && window.availableAdvance > 0) {
-                $('#advance_adjust').val(1);
-                $('#advance_row').show();
-                advance_adjusted = Math.min(window.availableAdvance, total_receivable);
-                $('#advance_amount').val(advance_adjusted.toFixed(2));
-            } else {
-                $('#advance_adjust').val(0);
-                $('#advance_row').hide();
-                $('#advance_amount').val(0);
-            }
+            const availableAdvance = window.availableAdvance || 0;
+            const paid = Number($('#paid_amount').val()) || 0;
+            const balance = Number((total_receivable - paid).toFixed(2));
+            const advance = Math.min(availableAdvance, Math.max(0, balance));
+            const excess = total_receivable >= 0 ? Math.max(0, -balance) : 0;
+            $('#payment-method-required').toggleClass('d-none', paid <= 0);
+            $('#advance_amount').val(advance.toFixed(2));
+            $('#excess_advance').val(excess.toFixed(2));
+            $('#due_amount').val(Math.max(0, balance - advance).toFixed(2));
 
-            if (advance_adjusted >= total_receivable && total_receivable > 0) {
-                $('#paid_amount').val(0).attr('readonly', true);
-            } else {
-                $('#paid_amount').attr('readonly', false);
-            }
-
-            paid_amount = parseFloat($('#paid_amount').val()) || 0;
-            $('#payment-method-required').toggleClass('d-none', paid_amount <= 0);
-            let due_amount = total_receivable - advance_adjusted - paid_amount;
-            $('#due_amount').val(due_amount.toFixed(2));
-
-            if (rows.length > 0 || services.length > 0) {
-                $(".footer_area").show();
-            } else {
-                $(".footer_area").hide();
-            }
+            const hasLines = rows.length > 0 || services.length > 0;
+            $('.footer_area').toggle(hasLines);
+            $('#advance_row').toggle(hasLines && availableAdvance > 0);
+            $('#excess_advance_row').toggle(hasLines && excess > 0);
         }
     </script>
 @endsection
