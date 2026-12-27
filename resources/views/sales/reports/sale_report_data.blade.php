@@ -84,13 +84,13 @@
                             <tr class="bg-light">
                                 <th class="text-center">S/L</th>
                                 <th class="text-center">Date</th>
-                                <th class="text-center">Order No</th>
+                                <th class="text-center">Invoice No</th>
                                 <th class="text-center">Customer</th>
                                 <th class="text-center">Sub Total</th>
                                 <th class="text-center">Discount</th>
                                 <th class="text-center">Total</th>
                                 <th class="text-center">Paid</th>
-                                <th class="text-center">Advance Adjustment</th>
+                                <th class="text-center" style="width: 8%;">Adv. Adjustment</th>
                                 <th class="text-center">Due</th>
                             </tr>
                             </thead>

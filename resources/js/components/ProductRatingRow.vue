@@ -1,5 +1,5 @@
 <template>
-  <div class="flex items-center justify-between gap-1">
+  <div class="flex items-center justify-between gap-1 pb-1">
     <div class="flex shrink-0 items-center gap-1">
       <ul class="flex text-yellow-500">
         <li v-for="i in 5" :key="i">
@@ -11,7 +11,7 @@
     <RouterLink v-if="showJoinLink" :to="{ name: 'register' }"
       class="inline-flex rounded border border-primary_color px-2 py-0.5 text-center text-[11px] font-semibold leading-tight text-primary_color hover:bg-primary_color hover:text-white"
       @click.stop>
-      Become Member
+      Register Member
     </RouterLink>
   </div>
 </template>
