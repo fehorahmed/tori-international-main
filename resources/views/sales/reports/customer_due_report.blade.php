@@ -135,5 +135,6 @@
     </div>
 @endsection
 
-@include('layouts.partial.__location_filter_js')
-
+@section('script')
+    @include('layouts.partial.__location_filter_js')
+@endsection

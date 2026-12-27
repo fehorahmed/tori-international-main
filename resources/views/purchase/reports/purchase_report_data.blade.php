@@ -84,7 +84,7 @@
                             <tr class="bg-light">
                                 <th class="text-center">S/L</th>
                                 <th class="text-center">Date</th>
-                                <th class="text-center">Order No</th>
+                                <th class="text-center">Invoice No</th>
                                 <th class="text-center">Supplier</th>
                                 <th class="text-center">Total</th>
                                 <th class="text-center">Paid</th>

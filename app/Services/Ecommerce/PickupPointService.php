@@ -19,7 +19,7 @@ class PickupPointService
     {
         $point = $this->activeAgents($upazilaId)->where('a.id', $id)->first();
         if (! $point || blank($point->business_address)) {
-            throw ValidationException::withMessages(['pickup_point_id' => 'This pickup point is not available in the selected upazila. Select another point or choose courier delivery.']);
+            throw ValidationException::withMessages(['pickup_point_id' => 'This agent point is not available in the selected upazila. Select another point or choose courier delivery.']);
         }
 
         return $this->details($point);

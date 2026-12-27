@@ -301,6 +301,13 @@ class ProductPackageTest extends TestCase
             'items' => [['product_id' => $this->a->id, 'quantity' => 1]],
         ]);
         unset($data['billing']['address']);
+        $withoutAgentPoint = $data;
+        unset($withoutAgentPoint['pickup_point_id']);
+        $this->postJson('/api/order', $withoutAgentPoint)
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.pickup_point_id.0', 'Select an agent point to place your order.');
+        $this->postJson('/api/package-checkout', $withoutAgentPoint)
+            ->assertUnprocessable()->assertJsonValidationErrors('pickup_point_id');
         $this->postJson('/api/order', array_replace($data, ['shipping_charge' => '50.00']))
             ->assertUnprocessable()->assertJsonValidationErrors('shipping_charge');
         $this->postJson('/api/order', array_replace($data, ['pickup_point_id' => $suspended->id]))

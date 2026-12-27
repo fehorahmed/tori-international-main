@@ -147,22 +147,23 @@
                   <label for="delivery-method" class="block text-sm font-medium text-gray-700 mb-1">Delivery Method</label>
                   <select id="delivery-method" v-model="deliveryMethod" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
                     <option value="courier">Courier Delivery</option>
-                    <option value="pickup">Pickup Point</option>
+                    <option value="pickup">Agent Point</option>
                   </select>
                 </div>
-                <p v-if="deliveryMethod === 'pickup' && !pickupUpazilaId" class="text-sm text-gray-600">Select an upazila above to see its pickup points.</p>
+                <p v-if="deliveryMethod === 'pickup' && !pickupUpazilaId" class="text-sm text-gray-600">Select an upazila above to see its agent points.</p>
                 <div v-if="pickupUpazilaId">
-                  <label for="pickup-point" class="block text-sm font-medium text-gray-700 mb-1">Pickup Point *</label>
+                  <label for="pickup-point" class="block text-sm font-medium text-gray-700 mb-1">Agent Point *</label>
                   <select id="pickup-point" v-model="pickupPointId" :disabled="pickupPointsLoading || !pickupPoints.length" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
-                    <option value="">Select a pickup point</option>
+                    <option value="">Select an agent point</option>
                     <option v-for="point in pickupPoints" :key="point.id" :value="point.id">{{ point.name }} — {{ point.address }}</option>
                   </select>
                   <p v-if="selectedPickupPoint" class="mt-1 break-words text-sm text-gray-600">{{ selectedPickupPoint.address }}</p>
-                  <p v-if="pickupPointsLoading" role="status" class="mt-1 text-sm text-gray-600">Loading pickup points…</p>
+                  <p v-if="pickupPointsLoading" role="status" class="mt-1 text-sm text-gray-600">Loading agent points…</p>
                   <p v-else-if="pickupPointsError" role="alert" class="mt-1 text-sm text-red-600">
-                    Unable to load pickup points. <button type="button" class="underline" @click="loadPickupPoints">Try again</button>
+                    Unable to load agent points. <button type="button" class="underline" @click="loadPickupPoints">Try again</button>
                   </p>
-                  <p v-else-if="!pickupPoints.length" class="mt-1 text-sm text-gray-600">No pickup points are available in this upazila. Choose Courier Delivery.</p>
+                  <p v-else-if="!pickupPoints.length" class="mt-1 text-sm text-gray-600">No agent points are available in this upazila. Choose Courier Delivery.</p>
+                  <p v-else-if="!selectedPickupPoint" class="mt-1 text-sm text-amber-700">Select an agent point to place your order.</p>
                 </div>
 
                 <div v-if="deliveryMethod === 'courier'"><label class="block text-sm font-medium text-gray-700 mb-1">Address details *</label><textarea v-model="form.address" rows="3" maxlength="500" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" required></textarea></div>
@@ -173,7 +174,7 @@
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Payment Method</label>
                   <select v-model="paymentMethod" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring focus:ring-green-200">
-                    <option value="cod" :disabled="requiresAccountPayment">{{ deliveryMethod === 'pickup' ? 'Cash on Pickup' : 'Cash on Delivery' }}</option>
+                    <option value="cod" :disabled="requiresAccountPayment">{{ deliveryMethod === 'pickup' ? 'Cash on Agent Point' : 'Cash on Delivery' }}</option>
                     <option value="membership" :disabled="!membershipSavings">Membership Account Balance</option>
                     <option value="points" :disabled="!membershipPoints?.enabled">Membership Points (MRP only)</option>
                     <option value="bkash" disabled>bKash (Unavailable)</option>
@@ -459,7 +460,7 @@ export default {
       if (this.placingOrder || !this.cartItems.length) return;
       if (this.deliveryCharge === null) { toast.error('Delivery is not available for this location.'); return; }
       if (this.deliveryMethod === 'pickup' && (this.pickupPointsLoading || !this.selectedPickupPoint)) {
-        toast.error('Select an available pickup point.');
+        toast.error('Select an available agent point.');
         return;
       }
       if (this.requiresAccountPayment && this.paymentMethod === 'cod') {

@@ -220,7 +220,8 @@ class ReportController extends Controller
                         ->groupBy('account_head_id');
                 }, 'transactions' => function ($query) use ($startDate, $endDate) {
                     $query->whereReportBranch('sister_concern_id');
-                    $query->whereBetween('date', [$startDate, $endDate])
+                    $query->with(['payeeDepositorHead', 'voucher.purchaseOrder', 'voucher.purchaseReturn'])
+                        ->whereBetween('date', [$startDate, $endDate])
                         ->orderBy('date')
                         ->orderBy('voucher_no_group_sl');
                 },

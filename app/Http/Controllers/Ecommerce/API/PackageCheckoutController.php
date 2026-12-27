@@ -36,7 +36,10 @@ class PackageCheckoutController extends Controller
             'items' => 'required|array|min:1|max:50',
             'items.*.product_id' => 'required|integer|distinct|exists:products,id',
             'items.*.quantity' => 'required|integer|min:1|max:1000',
-        ]);
+        ], [
+            'pickup_point_id.required_if' => 'Select an agent point to place your order.',
+            'pickup_point_id.prohibited_unless' => 'An agent point can only be selected with Agent Point delivery.',
+        ], ['pickup_point_id' => 'agent point']);
         $data += $r->validate(['expected_total' => 'required_if:payment_method,membership,points|nullable|numeric|decimal:0,2|min:0.01']);
         $data += $r->validate(['point_value' => 'required_if:payment_method,points|nullable|numeric|decimal:0,2|min:0.01']);
         [$location, $charge] = app(\App\Services\Ecommerce\CheckoutLocationService::class)->resolve($r->input('location', []));
