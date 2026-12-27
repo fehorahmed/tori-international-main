@@ -18,6 +18,8 @@
           @load="handleImageLoad(product.id)"
         />
       </router-link>
+      <ProductDiscountBadge :product="product" />
+
       <!-- Overlay icons -->
       <div class="icons absolute w-full bottom-0 opacity-0 transition-all duration-400 ease-linear transform translate-y-0 group-hover:translate-y-[-15px] group-hover:opacity-100 group-hover:visible">
         <ul class="flex justify-center gap-2">
@@ -109,6 +111,7 @@
 
 <script>
 import ProductCardActions from "./product/ProductCardActions.vue";
+import ProductDiscountBadge from "./ProductDiscountBadge.vue";
 import ProductDiscountRow from "./ProductDiscountRow.vue";
 import ProductRatingRow from "./ProductRatingRow.vue";
 import { Dialog, DialogOverlay, TransitionRoot } from "@headlessui/vue";
@@ -124,6 +127,7 @@ export default {
   },
   components: {
     ProductCardActions,
+    ProductDiscountBadge,
     ProductDiscountRow,
     ProductRatingRow,
     Dialog,
