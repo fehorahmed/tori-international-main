@@ -70,6 +70,7 @@
                         <thead>
                             <tr>
                                 <th class="text-center">Date</th>
+                                <th class="text-center">Invoice / Reference</th>
                                 <th class="text-center">Particulars</th>
                                 <th class="text-center">Voucher No</th>
                                 <th class="text-center">Party</th>
@@ -83,6 +84,7 @@
                         <tbody>
                             <tr>
                                 <td class="text-center">{{ request('start_date') }}</td>
+                                <td class="text-center">—</td>
                                 <td class="text-left" colspan="5">Opening Balance</td>
                                 <td></td>
                                 <td></td>
@@ -90,6 +92,18 @@
                             </tr>
                             @foreach($transactions as $key => $transaction)
                                 @php
+                                    $voucher = $transaction->voucher;
+                                    $sale = $voucher?->saleOrder;
+                                    $purchase = $voucher?->purchaseOrder;
+                                    $voucherNumber = $transaction->voucher_no ?: $voucher?->voucher_no;
+                                    $voucherUrl = $voucher ? route('voucher.details', ['voucher' => $voucher]) : null;
+                                    $reference = $sale?->order_no ?: ($purchase?->order_no ?: $voucherNumber);
+                                    $referenceUrl = match (true) {
+                                        ! empty($sale?->order_no) && auth()->user()->can('sales') => route('sales.details', $sale),
+                                        ! empty($purchase?->order_no) && auth()->user()->can('purchase') && auth()->user()->can('purchase_list')
+                                            => route('purchase.details', $purchase),
+                                        default => $voucherUrl,
+                                    };
 
                                     if($transaction->transaction_type == \App\Enumeration\TransactionType::$DEBIT){
                                             $openingBalance += $transaction->amount;
@@ -101,6 +115,13 @@
                                 @endphp
                                 <tr>
                                     <td class="text-center">{{ \Carbon\Carbon::parse($transaction->date)->format('d-m-Y') }}</td>
+                                    <td class="text-center">
+                                        @if($reference && $referenceUrl)
+                                            <a target="_blank" rel="noopener" href="{{ $referenceUrl }}">{{ $reference }}</a>
+                                        @else
+                                            {{ $reference ?: '—' }}
+                                        @endif
+                                    </td>
                                     <td class="text-left">
                                         @if($transaction->sourceAccountHead)
                                             {{ $transaction->sourceAccountHead->name ?? '' }} to {{ $transaction->accountHead->name ?? '' }} (Transferred In)
@@ -111,20 +132,21 @@
                                         {{ $transaction->notes }}
                                     </td>
                                     <td>
-                                        <a target="_blank" href="{{ route('voucher.details', ['voucher' => $transaction->voucher_id]) }}">
-                                            {{ $transaction->voucher_no }}
-                                        </a>
+                                        @if($voucherUrl)
+                                            <a target="_blank" rel="noopener" href="{{ $voucherUrl }}">{{ $voucherNumber }}</a>
+                                        @else
+                                            {{ $voucherNumber ?: '—' }}
+                                        @endif
                                     </td>
                                     <td class="text-left">{{ $transaction->payeeDepositorHead->name ?? $transaction->party_name }}</td>
                                     <td class="text-center">{{ $transaction->cheque_no }}</td>
                                     <td class="text-center">
                                         @php
-                                            $mainTransactions = $transaction->voucher->transactions ? $transaction->voucher->transactions
-                                                   ->whereNull('source_account_head_id')
-                                                   ->where('except_edit',0)
-                                                    ->whereNull('parent_account_head_id')->where('account_head_id','!=',$transaction->payment_account_head_id) : [];
-
-                                            $otherDeductionTransactions = $transaction->voucher->transactions ? $transaction->voucher->transactions->where('other_deduct',1) : [];
+                                            $voucherTransactions = $voucher?->transactions ?? collect();
+                                            $mainTransactions = $voucherTransactions->whereNull('source_account_head_id')
+                                                ->where('except_edit', 0)
+                                                ->whereNull('parent_account_head_id')->where('account_head_id', '!=', $transaction->payment_account_head_id);
+                                            $otherDeductionTransactions = $voucherTransactions->where('other_deduct', 1);
                                         $totalMainTransactionAmount = 0;
                                         @endphp
                                         @foreach($mainTransactions as $key => $mainTransaction)
@@ -174,7 +196,7 @@
                             @endforeach
 
                             <tr>
-                                <th colspan="6" class="text-right">Total</th>
+                                <th colspan="7" class="text-right">Total</th>
                                 <th colspan=""
                                     class="text-right">{{ number_format($transactions->where('transaction_type',\App\Enumeration\TransactionType::$CREDIT)->sum('amount'),2) }}</th>
                                 <th colspan=""

@@ -42,7 +42,7 @@ class FinancialReportController extends Controller
                 $query->where('sister_concern_id', $request->sister_concern);
             }
 
-            $transactions = $query->with('voucher')
+            $transactions = $query->with(['voucher.saleOrder', 'voucher.purchaseOrder', 'voucher.transactions'])
                 ->orderBy('voucher_no_group_sl')
                 ->orderBy('date')
                 ->get();
