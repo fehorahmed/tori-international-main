@@ -369,16 +369,15 @@ class FrontendController extends Controller
         $limit = $request->input('limit', 10); // default 10
         $offset = $request->input('offset', 0);
         
-        $products = Product::select('id','name','slug','image','youtube_video_link','catalog_type','package_warehouse_id','selling_price','old_selling_price','discount','discount_percent','member_discount_percent','status','total_review','rating','is_new_arrival','sort')
-            ->where('status',1)
-            ->where('is_new_arrival',1)
-            ->orderBy('sort','asc')
+        $query = Product::where('status', 1)->where('is_show', 1)->where('is_new_arrival', 1);
+        $total = (clone $query)->count();
+        $products = $query
+            ->orderBy('sort', 'asc')
             ->skip($offset)
             ->take($limit)
-            ->get()
-            ->toArray();
-
-        $total = Product::select('id','status','is_new_arrival')->where('status',1)->where('is_new_arrival',1)->count();
+            ->get(['id', 'name', 'slug', 'image', 'youtube_video_link', 'catalog_type', 'package_warehouse_id',
+                'selling_price', 'old_selling_price', 'discount', 'discount_percent', 'member_discount_percent',
+                'status', 'total_review', 'rating', 'is_new_arrival', 'sort']);
 
         return response()->json([
             'products' => $this->memberPrices($products),
@@ -387,9 +386,9 @@ class FrontendController extends Controller
     }
     public function getHomeData(){
         $banners = Banner::select('type','sort','image','status','url')->where('type', 1)->where('status', 1)->orderBy('sort')->get();
-        $new_products = Product::select('id','name','slug','image','youtube_video_link','catalog_type','package_warehouse_id','selling_price','old_selling_price','discount','discount_percent','member_discount_percent','status','total_review','rating','is_new_arrival','sort')->where('status',1)->where('is_new_arrival',1)->orderBy('sort','asc')->get();
-        $trending_products = Product::select('id','name','slug','image','youtube_video_link','catalog_type','package_warehouse_id','selling_price','old_selling_price','discount','discount_percent','member_discount_percent','status','total_review','rating','is_trending','sort')->where('status',1)->where('is_trending',1)->orderBy('sort','asc')->get();
-        $featured_products = Product::select('id','name','slug','image','youtube_video_link','catalog_type','package_warehouse_id','selling_price','old_selling_price','discount','discount_percent','member_discount_percent','status','total_review','rating','is_featured','sort')->where('status',1)->where('is_featured',1)->orderBy('sort','asc')->get();
+        $new_products = Product::select('id','name','slug','image','youtube_video_link','catalog_type','package_warehouse_id','selling_price','old_selling_price','discount','discount_percent','member_discount_percent','status','total_review','rating','is_new_arrival','sort')->where('status',1)->where('is_show',1)->where('is_new_arrival',1)->orderBy('sort','asc')->get();
+        $trending_products = Product::select('id','name','slug','image','youtube_video_link','catalog_type','package_warehouse_id','selling_price','old_selling_price','discount','discount_percent','member_discount_percent','status','total_review','rating','is_trending','sort')->where('status',1)->where('is_show',1)->where('is_trending',1)->orderBy('sort','asc')->get();
+        $featured_products = Product::select('id','name','slug','image','youtube_video_link','catalog_type','package_warehouse_id','selling_price','old_selling_price','discount','discount_percent','member_discount_percent','status','total_review','rating','is_featured','sort')->where('status',1)->where('is_show',1)->where('is_featured',1)->orderBy('sort','asc')->get();
         $used_products = Product::select('id','name','slug','image','youtube_video_link','catalog_type','package_warehouse_id','selling_price','old_selling_price','discount','discount_percent','member_discount_percent','status','total_review','rating','is_used','sort')->where('status',1)->where('is_used',1)->orderBy('sort','asc')->get();
 
         $setting = Setting::first();
