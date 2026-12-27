@@ -3,12 +3,12 @@
     <span class="whitespace-nowrap" :class="{ 'line-through text-gray-500': memberActive }">
       <template v-if="generalRate > 0">Discount: <span class="font-bold" :class="memberActive ? 'text-gray-500' : 'text-red-500'">{{ generalRate }}%</span></template>
     </span>
-    <span v-if="showMember" class="member-discount relative ml-auto" @mouseenter="show" @mouseleave="open = false">
+    <span v-if="showMember" class="member-discount relative ml-auto">
       <button ref="trigger" type="button" class="whitespace-nowrap text-[12px] font-medium"
         :class="memberActive ? 'text-primary_color' : 'text-gray-500 line-through'"
         :aria-describedby="tooltipId" :aria-expanded="open" @click.stop="show" @focus="show" @blur="open = false"
-        @keydown.esc="open = false">
-        Member Discount: {{ memberRate }}%
+        @mouseenter="show" @mouseleave="close" @keydown.esc="close">
+        Member Dis.: {{ memberRate }}%
       </button>
       <Teleport to="body">
       <span v-if="open" :id="tooltipId" role="tooltip" class="member-discount-tooltip" :style="position">

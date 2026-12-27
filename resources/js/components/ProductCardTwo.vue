@@ -50,15 +50,7 @@
 
     <!-- Right: Product Body -->
     <div class="min-w-0 flex-1 p-2 flex flex-col justify-between">
-      <!-- Ratings -->
-      <div class="flex items-center gap-1 text-yellow-500">
-        <ul class="flex text-yellow-500">
-          <li v-for="i in 5" :key="i">
-            <i :class="i <= product.rating ? 'fas fa-star' : 'far fa-star'"></i>
-          </li>
-        </ul>
-        <span class="ml-1 text-sm text-gray-600">({{ product.total_review }})</span>
-      </div>
+      <ProductRatingRow :product="product" />
 
       <!-- Title -->
       <router-link
@@ -112,6 +104,7 @@
 <script>
 import ProductCardActions from "./product/ProductCardActions.vue";
 import ProductDiscountRow from "./ProductDiscountRow.vue";
+import ProductRatingRow from "./ProductRatingRow.vue";
 import { Dialog, DialogOverlay, TransitionRoot } from "@headlessui/vue";
 import { mapActions, mapGetters } from "vuex";
 import { useToast } from "vue-toastification";
@@ -121,6 +114,7 @@ export default {
   components: {
     ProductCardActions,
     ProductDiscountRow,
+    ProductRatingRow,
     Dialog,
     DialogOverlay,
     TransitionRoot
