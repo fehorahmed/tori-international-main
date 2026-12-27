@@ -4,7 +4,7 @@
     <Header></Header>
 
     <div id="shop_page" class="shop-page animate__animated animate__fadeInUp">
-      <div class="sp_header bg-white p-3">
+      <div class="sp_header bg-white p-3 d-none d-lg-block">
         <div class="container custom_container">
           <div class="row">
             <div class="col-12">
