@@ -116,7 +116,7 @@
     <!-- Receive Branch Payment -->
     @can('inter_company_settlements')
 <li class="nav-item">
-        <a href="{{ route('inter_company_settlements.receive_list') }}"
+        <a href="{{ route('inter_company_settlements.receive_list') }}" data-search-aliases="Receive Payment"
            class="nav-link {{ Route::currentRouteName() == 'inter_company_settlements.receive_list' ? 'active' : '' }}">
             <i class="nav-icon fa fa-download"></i>
             <p>Receive Branch Payment</p>

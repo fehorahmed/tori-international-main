@@ -2,12 +2,12 @@
     $currentRoute = Route::currentRouteName();
 @endphp
 
-@if(auth()->user()->hasPermissionTo('sms_dashboard') || auth()->user()->hasPermissionTo('sms_gateways') || auth()->user()->hasPermissionTo('sms_templates') || auth()->user()->hasPermissionTo('sms_campaign') || auth()->user()->hasPermissionTo('sms_logs'))
+@if(auth()->user()->can('sms_dashboard') || auth()->user()->can('sms_gateways') || auth()->user()->can('sms_templates') || auth()->user()->can('sms_campaign') || auth()->user()->can('sms_logs'))
     <li class="nav-header text-uppercase font-weight-bold text-muted" style="font-size: 0.7rem; padding-left: 10px; margin-top: 10px;">
         SMS Management
     </li>
 
-    @if(auth()->user()->hasPermissionTo('sms_dashboard'))
+    @if(auth()->user()->can('sms_dashboard'))
         <li class="nav-item">
             <a href="{{ route('sms_management.dashboard') }}"
                class="nav-link {{ $currentRoute == 'sms_management.dashboard' ? 'active' : '' }}">
@@ -17,7 +17,7 @@
         </li>
     @endif
 
-    @if(auth()->user()->hasPermissionTo('sms_campaign'))
+    @if(auth()->user()->can('sms_campaign'))
         <li class="nav-item">
             <a href="{{ route('sms_management.campaign.index') }}"
                class="nav-link {{ $currentRoute == 'sms_management.campaign.index' ? 'active' : '' }}">
@@ -27,7 +27,7 @@
         </li>
     @endif
 
-    @if(auth()->user()->hasPermissionTo('sms_logs'))
+    @if(auth()->user()->can('sms_logs'))
         <li class="nav-item">
             <a href="{{ route('sms_management.logs.index') }}"
                class="nav-link {{ $currentRoute == 'sms_management.logs.index' ? 'active' : '' }}">
@@ -37,7 +37,7 @@
         </li>
     @endif
 
-    @if(auth()->user()->hasPermissionTo('sms_templates'))
+    @if(auth()->user()->can('sms_templates'))
         <li class="nav-header text-uppercase font-weight-bold text-muted" style="font-size: 0.7rem; padding-left: 10px; margin-top: 15px;">
             SMS Settings
         </li>
@@ -51,7 +51,7 @@
         </li>
     @endif
 
-    @if(auth()->user()->hasPermissionTo('sms_gateways'))
+    @if(auth()->user()->can('sms_gateways'))
         <li class="nav-item">
             <a href="{{ route('sms_management.gateways.index') }}"
                class="nav-link {{ $currentRoute == 'sms_management.gateways.index' ? 'active' : '' }}">

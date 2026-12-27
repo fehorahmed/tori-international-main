@@ -42,6 +42,7 @@
            let table = $('#table').DataTable({
                 processing: true,
                 serverSide: true,
+                search: { search: @js(is_string(request('search')) ? request('search') : '') },
                 ajax: {
                     url: "{{ route('account-head.datatable') }}",
                     data: function (d) {

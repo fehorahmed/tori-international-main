@@ -433,6 +433,7 @@
             const $searchInput = $('#globalSearchInput');
             const $suggestionsPanel = $('#searchSuggestionsPanel');
             let debounceTimer;
+            let pendingRequest;
 
             // Focus search on Ctrl + K
             $(document).on('keydown', function(e) {
@@ -444,7 +445,8 @@
 
             // Handle typing with debouncing
             $searchInput.on('input', function() {
-                clearTimeout(debounceTimer);
+                cancelSearch();
+                $suggestionsPanel.hide();
                 const query = $(this).val().trim();
 
                 if (query.length === 0) {
@@ -460,6 +462,7 @@
             // Close panel when clicking outside
             $(document).on('click', function(e) {
                 if (!$(e.target).closest('.global-search-wrapper').length) {
+                    cancelSearch();
                     $suggestionsPanel.hide();
                 }
             });
@@ -469,8 +472,14 @@
                 fetchSuggestions($(this).val().trim());
             });
 
+            function cancelSearch() {
+                clearTimeout(debounceTimer);
+                pendingRequest?.abort();
+            }
+
             function fetchSuggestions(query) {
-                $.ajax({
+                cancelSearch();
+                pendingRequest = $.ajax({
                     url: "{{ route('global.search') }}",
                     type: "GET",
                     data: { q: query },
@@ -478,111 +487,74 @@
                     success: function(data) {
                         renderSuggestions(data);
                     },
-                    error: function(err) {
-                        console.error("Search error:", err);
+                    error: function(xhr, status) {
+                        if (status !== 'abort') {
+                            showSearchMessage('Search is temporarily unavailable');
+                        }
                     }
                 });
+            }
+
+            function showSearchMessage(message) {
+                $suggestionsPanel.empty()
+                    .append($('<div>', { class: 'no-results-item', text: message }))
+                    .show();
             }
 
             function renderSuggestions(data) {
-                $suggestionsPanel.empty();
+                $suggestionsPanel.empty().scrollTop(0);
 
                 if (data.length === 0) {
-                    $suggestionsPanel.html('<div class="no-results-item"><i class="fas fa-info-circle mr-2"></i>No matching results found</div>');
-                    $suggestionsPanel.show();
+                    showSearchMessage('No matching results found');
                     return;
                 }
 
-                // Group by category
-                const groups = {};
+                let previousCategory;
                 data.forEach(item => {
-                    if (!groups[item.category]) {
-                        groups[item.category] = [];
+                    if (item.category !== previousCategory) {
+                        $suggestionsPanel.append($('<div>', { class: 'suggestion-group-title', text: item.category }));
+                        previousCategory = item.category;
                     }
-                    groups[item.category].push(item);
+
+                    const $info = $('<div>', { class: 'suggestion-info' }).append(
+                        $('<span>', { class: 'suggestion-title', text: item.title }),
+                        $('<span>', { class: 'suggestion-category-badge', text: item.category })
+                    );
+                    $suggestionsPanel.append($('<a>', { href: item.url, class: 'suggestion-item' }).append(
+                        $('<i>', { class: item.icon }), $info
+                    ));
                 });
 
-                // Generate HTML
-                let html = '';
-                for (const [category, items] of Object.entries(groups)) {
-                    html += `<div class="suggestion-group-title">${category}</div>`;
-                    items.forEach(item => {
-                        html += `
-                            <a href="${item.url}" class="suggestion-item">
-                                <i class="${item.icon}"></i>
-                                <div class="suggestion-info">
-                                    <span class="suggestion-title">${item.title}</span>
-                                    <span class="suggestion-category-badge">${category}</span>
-                                </div>
-                            </a>
-                        `;
-                    });
-                }
-
-                $suggestionsPanel.html(html);
                 $suggestionsPanel.show();
             }
 
-            // Keyboard Arrow Keys & Enter Navigation
             $searchInput.on('keydown', function(e) {
-                const $items = $suggestionsPanel.find('.suggestion-item');
-                if (!$items.length) return;
-
-                let $active = $suggestionsPanel.find('.suggestion-item.active-item');
-
-                if (e.key === 'ArrowDown') {
-                    e.preventDefault();
-                    if (!$active.length) {
-                        $items.first().addClass('active-item');
-                    } else {
-                        $active.removeClass('active-item');
-                        const $next = $active.nextAll('.suggestion-item').first();
-                        if ($next.length) {
-                            $next.addClass('active-item');
-                        } else {
-                            $items.first().addClass('active-item');
-                        }
-                    }
-                    scrollActiveIntoView();
-                } else if (e.key === 'ArrowUp') {
-                    e.preventDefault();
-                    if (!$active.length) {
-                        $items.last().addClass('active-item');
-                    } else {
-                        $active.removeClass('active-item');
-                        const $prev = $active.prevAll('.suggestion-item').first();
-                        if ($prev.length) {
-                            $prev.addClass('active-item');
-                        } else {
-                            $items.last().addClass('active-item');
-                        }
-                    }
-                    scrollActiveIntoView();
-                } else if (e.key === 'Enter') {
-                    if ($active.length) {
-                        e.preventDefault();
-                        window.location.href = $active.attr('href');
-                    }
-                } else if (e.key === 'Escape') {
+                if (e.key === 'Escape') {
+                    cancelSearch();
                     $suggestionsPanel.hide();
                     $searchInput.blur();
+                    return;
+                }
+
+                const $items = $suggestionsPanel.find('.suggestion-item:visible');
+                if (!$items.length) return;
+
+                const $active = $items.filter('.active-item');
+                const currentIndex = $items.index($active);
+
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    const nextIndex = e.key === 'ArrowDown'
+                        ? (currentIndex + 1) % $items.length
+                        : (currentIndex <= 0 ? $items.length - 1 : currentIndex - 1);
+                    $active.removeClass('active-item');
+                    const $next = $items.eq(nextIndex).addClass('active-item');
+                    $next[0].scrollIntoView({ block: 'nearest' });
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    window.location.href = ($active.length ? $active : $items.first()).attr('href');
                 }
             });
-
-            function scrollActiveIntoView() {
-                const $active = $suggestionsPanel.find('.suggestion-item.active-item');
-                if (!$active.length) return;
-
-                const panelHeight = $suggestionsPanel.height();
-                const activeTop = $active.position().top + $suggestionsPanel.scrollTop();
-                const activeHeight = $active.outerHeight();
-
-                if (activeTop < $suggestionsPanel.scrollTop()) {
-                    $suggestionsPanel.scrollTop(activeTop);
-                } else if (activeTop + activeHeight > $suggestionsPanel.scrollTop() + panelHeight) {
-                    $suggestionsPanel.scrollTop(activeTop + activeHeight - panelHeight);
-                }
-            }
         });
         </script>
     @endif
