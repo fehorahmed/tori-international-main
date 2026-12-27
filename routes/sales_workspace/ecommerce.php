@@ -13,12 +13,27 @@ use App\Http\Controllers\Ecommerce\PickupPointReportController;
 use App\Http\Controllers\Ecommerce\SettingController;
 use App\Http\Controllers\Ecommerce\FilterController;
 use App\Http\Controllers\Ecommerce\DashboardController;
+use App\Http\Controllers\Settings\ProductCategoryController;
 use Illuminate\Support\Facades\Route;
 
 // Dashboard
 Route::middleware('permission:ecommerce')->group(function () {
     Route::get('ecommerce/dashboard', [DashboardController::class, 'index'])->name('ecom_dashboard');
 });
+
+Route::prefix('ecommerce')
+    ->name('ecom_')
+    ->middleware(['check_head_office', 'permission:ecommerce', 'permission:product_category'])
+    ->group(function () {
+        Route::get('product-categories/datatable', [ProductCategoryController::class, 'dataTable'])
+            ->name('product_categories.datatable');
+        Route::resource('product-categories', ProductCategoryController::class)
+            ->only(['index', 'create', 'store', 'edit', 'update'])
+            ->parameters(['product-categories' => 'product_category'])
+            ->names('product_categories')
+            ->middlewareFor(['create', 'store'], 'permission:product_category_create')
+            ->middlewareFor(['edit', 'update'], 'permission:product_category_edit');
+    });
 
 //Settings
 Route::middleware('permission:ecommerce_settings_edit')->group(function () {

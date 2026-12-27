@@ -53,6 +53,11 @@ class User extends Authenticatable
         return SisterConcern::find($this->activeConcernId());
     }
 
+    public function hasHeadOfficeAccess(): bool
+    {
+        return $this->role === 'Admin' || $this->activeSisterConcern?->is_head_office == 1;
+    }
+
     public function getBusinessDateAttribute()
     {
         return ApplicationDate::today();

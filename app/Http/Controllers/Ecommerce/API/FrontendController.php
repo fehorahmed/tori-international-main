@@ -341,14 +341,14 @@ class FrontendController extends Controller
         ]);
     }
     public function getCategories(){
-        $f_categories = Category::with('subCategories:category_id,name,slug')->select('id','name','slug','image','status')->where('status', 1)->get();
-        $s_categories = Category::with('subCategories:category_id,name,slug')->select('id','name','slug','image','status')->where('status', 1)->get();
-        $categories = Category::with('subCategories:category_id,name,slug')->select('id','name','slug','image','status')->where('status', 1)->get();
+        $categories = Category::visibleInEcommerce()
+            ->with('subCategories:category_id,name,slug')
+            ->get(['id', 'name', 'slug', 'image', 'status']);
         $brands = Brand::select('id','name','image','status')->where('status', 1)->withCount(['products as product_count'])->get();
 
         return response()->json([
-            'f_categories' => $f_categories,
-            's_categories' => $s_categories,
+            'f_categories' => $categories,
+            's_categories' => $categories,
             'categories' => $categories,
             'brands' => $brands,
         ]);
@@ -418,15 +418,14 @@ class FrontendController extends Controller
         $filters = [];
         
         $slug = $request->get('slug');
-        $category = Category::where('slug', $slug)->first();
+        $category = Category::visibleInEcommerce()->where('slug', $slug)->first();
 
         // If not found, try subcategory
         if (!$category) {
-            $subcategory = SubCategory::where('slug', $slug)->first();
-
-            if ($subcategory) {
-                $category = $subcategory->category; // parent category
-            }
+            $category = SubCategory::with('category')
+                ->where('slug', $slug)
+                ->whereHas('category', fn ($category) => $category->visibleInEcommerce())
+                ->first()?->category;
         }
 
         if ($category) {
@@ -466,11 +465,12 @@ class FrontendController extends Controller
             $query->where(function ($q) use ($slug) {
                 // Match products where category slug matches
                 $q->whereHas('category', function ($q2) use ($slug) {
-                    $q2->where('slug', $slug);
+                    $q2->visibleInEcommerce()->where('slug', $slug);
                 })
-                // OR where subcategory slug matches
+                // A subcategory is public only when its parent category is public.
                 ->orWhereHas('subcategory', function ($q3) use ($slug) {
-                    $q3->where('slug', $slug);
+                    $q3->where('slug', $slug)
+                        ->whereHas('category', fn ($category) => $category->visibleInEcommerce());
                 });
             });
         }

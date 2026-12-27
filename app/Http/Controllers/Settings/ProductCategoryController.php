@@ -28,22 +28,29 @@ class ProductCategoryController extends Controller
         }
         $pageTitle = 'Product Categories';
         
-        return view('settings.product_categories.index', compact('pageTitle',
-        'permissionCreate'));
+        return view('settings.product_categories.index', [
+            'pageTitle' => $pageTitle,
+            'permissionCreate' => $permissionCreate,
+            'categoryRoutes' => $this->categoryRoutes($request),
+        ]);
     }
 
-    public function dataTable()
+    public function dataTable(Request $request)
     {
-        $query = Category::query();
-        return DataTables::eloquent($query)
+        $categoryRoutes = $this->categoryRoutes($request);
+        $isEcommerce = $request->routeIs('ecom_product_categories.*');
+
+        $table = DataTables::eloquent(Category::query())
             ->addIndexColumn()
-            ->addColumn('action', function (Category $category) {
+            ->addColumn('action', function (Category $category) use ($categoryRoutes, $isEcommerce) {
                 $btn = '';
                 if(auth()->user()->can('product_category_edit')) {
-                    $btn .= '<a href="' . route('product-categories.edit', ['product_category' => $category->id]) . '" class="btn btn-info bg-gradient-info btn-sm btn-edit"><i class="fa fa-edit"></i></a>';
-                    $btn .= ' <a href="' . route('product-categories.add_edit_filter', ['product_category' => $category->id]) . '" class="btn btn-primary bg-gradient-primary btn-sm btn-edit">Add/Edit Filter</a>';
+                    $btn .= '<a href="' . route($categoryRoutes.'.edit', ['product_category' => $category->id]) . '" class="btn btn-info bg-gradient-info btn-sm btn-edit"><i class="fa fa-edit"></i></a>';
+                    if (! $isEcommerce) {
+                        $btn .= ' <a href="' . route('product-categories.add_edit_filter', ['product_category' => $category->id]) . '" class="btn btn-primary bg-gradient-primary btn-sm btn-edit">Add/Edit Filter</a>';
+                    }
                 }
-                if(auth()->user()->can('product_category_delete')) {
+                if (! $isEcommerce && auth()->user()->can('product_category_delete')) {
                     $btn .= ' <a role="button" data-id="' . $category->id . '" class="btn btn-danger btn-sm btn-delete"><i class="fa fa-trash"></i></a>';
                 }
                 return dropdownMenuContainer($btn);
@@ -53,15 +60,23 @@ class ProductCategoryController extends Controller
                 $image = $category->image;
                 return '<img height="50px" src="'.asset($image && is_file(public_path(ltrim($image, '/'))) ? $image : 'img/no-image.webp').'">';
             })
-            ->addColumn('status', function (Category $category) {
-                $route = route('product-categories.toggle_status', $category->id);
+            ->addColumn('status', function (Category $category) use ($isEcommerce) {
                 $badgeClass = $category->status ? 'badge-success' : 'badge-danger';
                 $label = $category->status ? 'Active' : 'Inactive';
-                if (!auth()->user()->can('product_category_edit')) return '<span class="badge ' . $badgeClass . '">' . $label . '</span>';
+                if ($isEcommerce || ! auth()->user()->can('product_category_edit')) {
+                    return '<span class="badge ' . $badgeClass . '">' . $label . '</span>';
+                }
+
+                $route = route('product-categories.toggle_status', $category->id);
                 return '<a href="' . $route . '" class="badge ' . $badgeClass . '">' . $label . '</a>';
             })
-            ->rawColumns(['action','image','status'])
-            ->toJson();
+            ->rawColumns(['action', 'image', 'status']);
+
+        if (! $isEcommerce) {
+            $table->removeColumn('show_in_ecommerce');
+        }
+
+        return $table->toJson();
     }
 
     /**
@@ -74,7 +89,10 @@ class ProductCategoryController extends Controller
         }
 
         $pageTitle = 'Product Category';
-        return view('settings.product_categories.create', compact('pageTitle'));
+        return view('settings.product_categories.create', [
+            'pageTitle' => $pageTitle,
+            'categoryRoutes' => $this->categoryRoutes($request),
+        ]);
     }
 
     /**
@@ -94,6 +112,10 @@ class ProductCategoryController extends Controller
             'slug' => [
                 'required', 'max:255',
                 Rule::unique('categories')->whereNull('deleted_at')
+            ],
+            'show_in_ecommerce' => [
+                Rule::excludeIf(! $request->routeIs('ecom_product_categories.*')),
+                'required', 'boolean',
             ],
             'image' => [
                 'nullable', 'mimes:jpg,png,jpeg,webp'
@@ -128,7 +150,7 @@ class ProductCategoryController extends Controller
             return redirect()->back()->withInput()->with('error', 'An error occurred while creating the Product category: ' . $e->getMessage());
         }
 
-        return redirect()->route('product-categories.index', ['product_type' => $request->product_type])->with('success', 'Product category created successfully');
+        return redirect()->route($this->categoryRoutes($request).'.index', ['product_type' => $request->product_type])->with('success', 'Product category created successfully');
     }
 
 
@@ -142,8 +164,11 @@ class ProductCategoryController extends Controller
         }
 
         $pageTitle = 'Product Category';
-        return view('settings.product_categories.edit', compact('pageTitle',
-            'product_category'));
+        return view('settings.product_categories.edit', [
+            'pageTitle' => $pageTitle,
+            'product_category' => $product_category,
+            'categoryRoutes' => $this->categoryRoutes($request),
+        ]);
     }
 
     /**
@@ -167,6 +192,10 @@ class ProductCategoryController extends Controller
                 Rule::unique('categories')
                     ->ignore($product_category)
                     ->whereNull('deleted_at')
+            ],
+            'show_in_ecommerce' => [
+                Rule::excludeIf(! $request->routeIs('ecom_product_categories.*')),
+                'required', 'boolean',
             ],
             'image' => [
                 'nullable', 'mimes:jpg,png,jpeg,webp'
@@ -212,7 +241,7 @@ class ProductCategoryController extends Controller
             }
         }
 
-        return redirect()->route('product-categories.index', ['product_type' => $request->product_type])->with('success', 'Product category updated successfully');
+        return redirect()->route($this->categoryRoutes($request).'.index', ['product_type' => $request->product_type])->with('success', 'Product category updated successfully');
     }
 
     /**
@@ -275,5 +304,10 @@ class ProductCategoryController extends Controller
         $product_category->filters()->sync($validatedData['filters'] ?? []);
 
         return redirect()->route('product-categories.index')->with('success', 'Category filters updated successfully');
+    }
+
+    private function categoryRoutes(Request $request): string
+    {
+        return $request->routeIs('ecom_product_categories.*') ? 'ecom_product_categories' : 'product-categories';
     }
 }

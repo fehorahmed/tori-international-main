@@ -1,5 +1,6 @@
 <?php
     $subMenu = [
+        'ecom_product_categories.index', 'ecom_product_categories.create', 'ecom_product_categories.edit',
         'offer-campaigns.index','offer-campaigns.create','offer-campaigns.edit',
         'ecom_product','ecom_product.add','ecom_product.edit','ecom_product.images','ecom_product.filters',
         'ecom_banner','ecom_banner.add','ecom_banner.edit','ecom_gallery','ecom_gallery.add','ecom_gallery.edit',
@@ -113,6 +114,7 @@
                             <p>Products</p>
                         </a>
                     </li>
+                    @include('layouts.menu.ecommerce_product_category')
                 
                 <?php
                 $subSubMenu = ['ecom_product','ecom_product.add','ecom_product.edit','ecom_product.images'];

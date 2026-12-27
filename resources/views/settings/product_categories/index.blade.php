@@ -6,7 +6,7 @@
             <div class="card card-default">
                 <div class="card-header">
                     @if(auth()->user()->can($permissionCreate))
-                    <a href="{{ route('product-categories.create') }}" class="btn btn-info bg-gradient-info btn-sm">Create
+                    <a href="{{ route($categoryRoutes.'.create') }}" class="btn btn-info bg-gradient-info btn-sm">Create
                         {{ $pageTitle }} <i class="fa fa-plus"></i></a>
                     @endif
                 </div>
@@ -21,6 +21,9 @@
                                 <th>Name</th>
                                 <th>Image</th>
                                 <th>Status</th>
+                                @if(request()->routeIs('ecom_product_categories.*'))
+                                    <th>Show in Ecommerce</th>
+                                @endif
                                 <th>Action</th>
                             </tr>
                             </thead>
@@ -40,7 +43,7 @@
                 processing: true,
                 serverSide: true,
                 ajax: {
-                    url: "{{ route('product-categories.datatable') }}",
+                    url: "{{ route($categoryRoutes.'.datatable') }}",
                     data: function (d) {
                         d.product_type = '{{ request('product_type') }}'
                     }
@@ -54,12 +57,17 @@
                     {data: 'name', name: 'name'},
                     {data: 'image', name: 'image'},
                     {data: 'status', name: 'status'},
+                    @if(request()->routeIs('ecom_product_categories.*'))
+                        {data: 'show_in_ecommerce', name: 'show_in_ecommerce', searchable: false,
+                            render: shown => shown ? '<span class="badge badge-success">On</span>' : '<span class="badge badge-secondary">Off</span>'},
+                    @endif
                     {data: 'action', name: 'action', orderable: false},
                 ],
                 "dom": 'lBfrtip',
                 "buttons": datatableButtons(),
                 "responsive": true, "autoWidth": false,"colReorder": true,
             });
+            @unless(request()->routeIs('ecom_product_categories.*'))
             $('body').on('click', '.btn-delete', function () {
                 let id = $(this).data('id');
                 Swal.fire({
@@ -100,6 +108,7 @@
                 })
 
             });
+            @endunless
         });
     </script>
 @endsection

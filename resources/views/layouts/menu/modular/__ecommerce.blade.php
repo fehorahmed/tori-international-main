@@ -91,6 +91,8 @@
 </li>
 @endif
 
+@include('layouts.menu.ecommerce_product_category')
+
 <!-- 7. Offer Products -->
 @if(auth()->user()->can('ecommerce_product'))
 <li class="nav-item">

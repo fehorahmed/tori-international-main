@@ -11,7 +11,7 @@
                 </div>
                 <!-- /.card-header -->
                 <!-- form start -->
-                <form enctype="multipart/form-data" action="{{ route('product-categories.update',['product_category'=>$product_category->id,'product_type'=>request('product_type')]) }}" class="form-horizontal" method="post">
+                <form enctype="multipart/form-data" action="{{ route($categoryRoutes.'.update',['product_category'=>$product_category->id,'product_type'=>request('product_type')]) }}" class="form-horizontal" method="post">
                     @csrf
                     @method('PUT')
                     <div class="card-body">
@@ -46,6 +46,9 @@
                                 @enderror
                             </div>
                         </div>
+                        @if(request()->routeIs('ecom_product_categories.*'))
+                            @include('settings.product_categories.ecommerce_visibility')
+                        @else
                         <div class="form-group row {{ $errors->has('status') ? 'has-error' :'' }}">
                             <label for="status" class="col-sm-2 col-form-label">Status <span class="text-danger">*</span></label>
                             <div class="col-sm-10">
@@ -62,11 +65,12 @@
                                 @enderror
                             </div>
                         </div>
+                        @endif
                     </div>
                     <!-- /.card-body -->
                     <div class="card-footer">
                         <button type="submit" class="btn btn-info bg-gradient-info btn-sm">Save</button>
-                        <a href="{{ route('product-categories.index') }}" class="btn btn-danger bg-gradient-danger btn-sm float-right">Cancel</a>
+                        <a href="{{ route($categoryRoutes.'.index') }}" class="btn btn-danger bg-gradient-danger btn-sm float-right">Cancel</a>
                     </div>
                     <!-- /.card-footer -->
                 </form>

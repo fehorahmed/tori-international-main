@@ -11,7 +11,7 @@
                 </div>
                 <!-- /.card-header -->
                 <!-- form start -->
-                <form enctype="multipart/form-data" action="{{ route('product-categories.store',['product_type'=>request('product_type')]) }}" class="form-horizontal" method="post">
+                <form enctype="multipart/form-data" action="{{ route($categoryRoutes.'.store',['product_type'=>request('product_type')]) }}" class="form-horizontal" method="post">
                     @csrf
                     <div class="card-body">
                         <div class="form-group row {{ $errors->has('name') ? 'has-error' :'' }}">
@@ -42,6 +42,9 @@
                                 @enderror
                             </div>
                         </div>
+                        @if(request()->routeIs('ecom_product_categories.*'))
+                            @include('settings.product_categories.ecommerce_visibility')
+                        @else
                         <div class="form-group row {{ $errors->has('status') ? 'has-error' :'' }}">
                             <label for="status" class="col-sm-2 col-form-label">Status <span class="text-danger">*</span></label>
                             <div class="col-sm-10">
@@ -58,11 +61,12 @@
                                 @enderror
                             </div>
                         </div>
+                        @endif
                     </div>
                     <!-- /.card-body -->
                     <div class="card-footer">
                         <button type="submit" class="btn btn-info bg-gradient-info btn-sm">Save</button>
-                        <a href="{{ route('product-categories.index',['product_type'=>request('product_type')]) }}" class="btn btn-danger bg-gradient-danger btn-sm float-right">Cancel</a>
+                        <a href="{{ route($categoryRoutes.'.index',['product_type'=>request('product_type')]) }}" class="btn btn-danger bg-gradient-danger btn-sm float-right">Cancel</a>
                     </div>
                     <!-- /.card-footer -->
                 </form>
