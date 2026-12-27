@@ -44,6 +44,21 @@
                                     <option value="0">Inactive</option>
                                 </select>
                             </div>
+                            @foreach([
+                                'is_featured' => 'Featured',
+                                'is_trending' => 'Trending',
+                                'is_best_selling' => 'Best Selling',
+                                'is_new_arrival' => 'New Arrival',
+                            ] as $field => $label)
+                                <div class="col-sm-6 col-md-3 form-group">
+                                    <label for="filter-{{ $field }}">{{ $label }}</label>
+                                    <select id="filter-{{ $field }}" name="{{ $field }}" class="form-control">
+                                        <option value="">All</option>
+                                        <option value="1">Yes</option>
+                                        <option value="0">No</option>
+                                    </select>
+                                </div>
+                            @endforeach
                         </div>
                         <button type="submit" class="btn btn-primary">Search</button>
                         <button type="reset" class="btn btn-secondary">Reset</button>

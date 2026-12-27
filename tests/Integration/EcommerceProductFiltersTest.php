@@ -40,14 +40,16 @@ class EcommerceProductFiltersTest extends TestCase
             'image' => 'img/no-image.webp',
         ];
 
-        $hiddenOffer = Product::create($attributes + [
+        $labels = ['is_featured', 'is_trending', 'is_best_selling', 'is_new_arrival'];
+        $hiddenOffer = Product::create($attributes + array_fill_keys($labels, 1) + [
             'name' => "$prefix hidden offer", 'status' => 0, 'is_show' => 0, 'discount' => 5,
         ]);
-        $visibleProduct = Product::create($attributes + [
+        $visibleProduct = Product::create($attributes + array_fill_keys($labels, 0) + [
             'name' => "$prefix visible product", 'status' => 1, 'is_show' => 1, 'discount' => 0,
         ]);
 
-        $this->get(route('ecom_product'))->assertOk()->assertSee('Filter Products');
+        $this->get(route('ecom_product'))->assertOk()
+            ->assertSeeInOrder(['Filter Products', 'Featured', 'Trending', 'Best Selling', 'New Arrival']);
 
         $params = [
             'search' => ['value' => $prefix],
@@ -62,5 +64,15 @@ class EcommerceProductFiltersTest extends TestCase
             ->assertOk()->assertJsonCount(0, 'data');
         $this->getJson(route('ecom_product.datatable', $params + ['offer' => 1]))
             ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $hiddenOffer->id);
+
+        foreach ($labels as $label) {
+            $this->getJson(route('ecom_product.datatable', $params + [$label => '1']))
+                ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $hiddenOffer->id);
+            $this->getJson(route('ecom_product.datatable', $params + [$label => '0']))
+                ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $visibleProduct->id);
+        }
+
+        $this->getJson(route('ecom_product.datatable', $params + ['offer' => 1, 'is_featured' => '1', 'is_trending' => '0']))
+            ->assertOk()->assertJsonCount(0, 'data');
     }
 }

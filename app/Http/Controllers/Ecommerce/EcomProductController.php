@@ -39,6 +39,10 @@ class EcomProductController extends Controller
             'brand_id' => ['nullable', 'integer', 'min:1'],
             'is_show' => ['nullable', 'in:0,1'],
             'status' => ['nullable', 'in:0,1'],
+            'is_featured' => ['nullable', 'in:0,1'],
+            'is_trending' => ['nullable', 'in:0,1'],
+            'is_best_selling' => ['nullable', 'in:0,1'],
+            'is_new_arrival' => ['nullable', 'in:0,1'],
         ]);
 
         $query = Product::with('unit','brand','category');
