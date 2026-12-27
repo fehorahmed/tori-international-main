@@ -22,7 +22,7 @@ class EcommerceProductCategoryTest extends TestCase
 
         $this->get(route('ecom_product_categories.index'))
             ->assertOk()->assertSeeInOrder(['<p>Products</p>', '<p>Product Category</p>'], false)
-            ->assertSee('Show in Ecommerce');
+            ->assertSee('id="ecommerce-visibility-filter"', false);
         $this->get(route('ecom_product_categories.create'))
             ->assertOk()->assertSee(route('ecom_product_categories.store'))->assertSee('Show in Ecommerce');
         $this->get(route('product-categories.index'))->assertOk()->assertDontSee('Show in Ecommerce');
@@ -39,12 +39,21 @@ class EcommerceProductCategoryTest extends TestCase
         $row = collect($rows)->firstWhere('id', $category->id);
         $this->assertFalse($row['show_in_ecommerce']);
         $this->assertStringContainsString(route('ecom_product_categories.edit', $category), $row['action']);
+
+        $this->getJson(route('ecom_product_categories.datatable', ['length' => -1, 'show_in_ecommerce' => '0']))
+            ->assertOk()->assertJsonFragment(['slug' => $slug]);
+        $this->getJson(route('ecom_product_categories.datatable', ['length' => -1, 'show_in_ecommerce' => '1']))
+            ->assertOk()->assertJsonMissing(['slug' => $slug]);
         $this->getJson('/api/get-categories')->assertOk()->assertJsonMissing(['slug' => $slug]);
 
         $this->put(route('ecom_product_categories.update', $category), $categoryData + ['show_in_ecommerce' => '1'])
             ->assertRedirect(route('ecom_product_categories.index'));
 
         $this->assertTrue($category->fresh()->show_in_ecommerce);
+        $this->getJson(route('ecom_product_categories.datatable', ['length' => -1, 'show_in_ecommerce' => '1']))
+            ->assertOk()->assertJsonFragment(['slug' => $slug]);
+        $this->getJson(route('ecom_product_categories.datatable', ['length' => -1, 'show_in_ecommerce' => '0']))
+            ->assertOk()->assertJsonMissing(['slug' => $slug]);
         $this->getJson('/api/get-categories')->assertOk()->assertJsonFragment(['slug' => $slug]);
 
         $this->put(route('product-categories.update', $category), $categoryData + ['show_in_ecommerce' => '0'])

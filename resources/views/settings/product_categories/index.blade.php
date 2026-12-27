@@ -3,14 +3,37 @@
 @section('content')
     <div class="row">
         <div class="col-12">
+            @if(request()->routeIs('ecom_product_categories.*'))
+                <div class="card card-default">
+                    <div class="card-header">
+                        <h3 class="card-title">Filter Product Categories</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="product-category-filters">
+                            <div class="row">
+                                <div class="col-md-3 form-group">
+                                    <label for="ecommerce-visibility-filter">Show in Ecommerce</label>
+                                    <select id="ecommerce-visibility-filter" name="show_in_ecommerce" class="form-control">
+                                        <option value="">All</option>
+                                        <option value="1">On</option>
+                                        <option value="0">Off</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Search</button>
+                            <button type="reset" class="btn btn-secondary">Reset</button>
+                        </form>
+                    </div>
+                </div>
+            @endif
             <div class="card card-default">
-                <div class="card-header">
+                <div class="card-header {{ request()->routeIs('ecom_product_categories.*') ? 'text-right' : '' }}">
                     @if(auth()->user()->can($permissionCreate))
-                    <a href="{{ route($categoryRoutes.'.create') }}" class="btn btn-info bg-gradient-info btn-sm">Create
-                        {{ $pageTitle }} <i class="fa fa-plus"></i></a>
+                        <a href="{{ route($categoryRoutes.'.create') }}" class="btn btn-info bg-gradient-info btn-sm">
+                            Create {{ $pageTitle }} <i class="fa fa-plus"></i>
+                        </a>
                     @endif
                 </div>
-                <!-- /.card-header -->
                 <div class="card-body">
                     <div class="table-responsive">
                         <table id="table" class="table table-bordered">
@@ -38,14 +61,22 @@
 @section('script')
     <script>
         $(function () {
+            @if(request()->routeIs('ecom_product_categories.*'))
+                const filterForm = $('#product-category-filters');
+                const visibilityFilter = $('#ecommerce-visibility-filter');
+                let appliedVisibility = visibilityFilter.val();
+            @endif
 
-            $('#table').DataTable({
+            const table = $('#table').DataTable({
                 processing: true,
                 serverSide: true,
                 ajax: {
                     url: "{{ route($categoryRoutes.'.datatable') }}",
                     data: function (d) {
-                        d.product_type = '{{ request('product_type') }}'
+                        d.product_type = '{{ request('product_type') }}';
+                        @if(request()->routeIs('ecom_product_categories.*'))
+                            d.show_in_ecommerce = appliedVisibility;
+                        @endif
                     }
                 },
                 "pagingType": "full_numbers",
@@ -67,7 +98,20 @@
                 "buttons": datatableButtons(),
                 "responsive": true, "autoWidth": false,"colReorder": true,
             });
-            @unless(request()->routeIs('ecom_product_categories.*'))
+            @if(request()->routeIs('ecom_product_categories.*'))
+                filterForm.on('submit', function (event) {
+                    event.preventDefault();
+                    appliedVisibility = visibilityFilter.val();
+                    table.ajax.reload();
+                });
+
+                filterForm.on('reset', function (event) {
+                    event.preventDefault();
+                    visibilityFilter.val('');
+                    appliedVisibility = '';
+                    table.ajax.reload();
+                });
+            @else
             $('body').on('click', '.btn-delete', function () {
                 let id = $(this).data('id');
                 Swal.fire({
@@ -108,7 +152,7 @@
                 })
 
             });
-            @endunless
+            @endif
         });
     </script>
 @endsection

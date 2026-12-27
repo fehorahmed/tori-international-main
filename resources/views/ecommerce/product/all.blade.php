@@ -5,6 +5,53 @@
         <div class="col-12">
             <div class="card card-default">
                 <div class="card-header">
+                    <h3 class="card-title">Filter Products</h3>
+                </div>
+                <div class="card-body">
+                    <form id="product-filters">
+                        <div class="row">
+                            <div class="col-sm-6 col-md-3 form-group">
+                                <label for="filter-category">Category</label>
+                                <select id="filter-category" name="category_id" class="form-control">
+                                    <option value="">All categories</option>
+                                    @foreach($categories as $category)
+                                        <option value="{{ $category->id }}">{{ $category->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-sm-6 col-md-3 form-group">
+                                <label for="filter-brand">Brand</label>
+                                <select id="filter-brand" name="brand_id" class="form-control">
+                                    <option value="">All brands</option>
+                                    @foreach($brands as $brand)
+                                        <option value="{{ $brand->id }}">{{ $brand->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-sm-6 col-md-3 form-group">
+                                <label for="filter-visibility">Show in Ecommerce</label>
+                                <select id="filter-visibility" name="is_show" class="form-control">
+                                    <option value="">All</option>
+                                    <option value="1">Show</option>
+                                    <option value="0">Hide</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-6 col-md-3 form-group">
+                                <label for="filter-status">Status</label>
+                                <select id="filter-status" name="status" class="form-control">
+                                    <option value="">All statuses</option>
+                                    <option value="1">Active</option>
+                                    <option value="0">Inactive</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Search</button>
+                        <button type="reset" class="btn btn-secondary">Reset</button>
+                    </form>
+                </div>
+            </div>
+            <div class="card card-default">
+                <div class="card-header text-right">
                     <a href="{{ route('ecom_product.add') }}" class="btn btn-primary bg-gradient-primary btn-sm">Product
                         Create <i class="fa fa-plus"></i></a>
                 </div>
@@ -69,18 +116,20 @@
 
             });
                         
-            $('#table').DataTable({
+            const filterForm = $('#product-filters');
+            const offer = new URLSearchParams(window.location.search).get('offer');
+            let filters = {};
+
+            const table = $('#table').DataTable({
                 processing: true,
                 serverSide: true,
                 ajax: {
                     url: '{{ route('ecom_product.datatable') }}',
                     type: 'GET',
                     data: function(d) {
-                        const urlParams = new URLSearchParams(window.location.search);
-                        d.offer = urlParams.get('offer'); // gets 'offer' from URL
+                        Object.assign(d, filters, { offer });
                     }
                 },
-                // ajax: '{{ route('ecom_product.datatable') }}',
                 "pagingType": "full_numbers",
                 "lengthMenu": [
                     [10, 25, 50, -1],
@@ -144,6 +193,17 @@
                 "responsive": true,
                 "autoWidth": false,
                 "colReorder": true,
+            });
+
+            filterForm.on('submit', function (event) {
+                event.preventDefault();
+                filters = Object.fromEntries(new FormData(this));
+                table.ajax.reload();
+            });
+
+            filterForm.on('reset', function () {
+                filters = {};
+                table.ajax.reload();
             });
         });
     </script>

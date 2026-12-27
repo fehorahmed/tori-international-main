@@ -40,7 +40,15 @@ class ProductCategoryController extends Controller
         $categoryRoutes = $this->categoryRoutes($request);
         $isEcommerce = $request->routeIs('ecom_product_categories.*');
 
-        $table = DataTables::eloquent(Category::query())
+        $query = Category::query();
+        if ($isEcommerce) {
+            $filters = $request->validate(['show_in_ecommerce' => ['nullable', 'in:0,1']]);
+            if (isset($filters['show_in_ecommerce'])) {
+                $query->where('show_in_ecommerce', (int) $filters['show_in_ecommerce']);
+            }
+        }
+
+        $table = DataTables::eloquent($query)
             ->addIndexColumn()
             ->addColumn('action', function (Category $category) use ($categoryRoutes, $isEcommerce) {
                 $btn = '';

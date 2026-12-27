@@ -24,20 +24,37 @@ class EcomProductController extends Controller
 {
     use UploadTrait;
 
-    public function index() {
-        return view('ecommerce.product.all');
+    public function index()
+    {
+        return view('ecommerce.product.all', [
+            'categories' => Category::orderBy('name')->get(['id', 'name']),
+            'brands' => Brand::orderBy('name')->get(['id', 'name']),
+        ]);
     }
 
-    public function dataTable()
+    public function dataTable(Request $request)
     {
+        $filters = $request->validate([
+            'category_id' => ['nullable', 'integer', 'min:1'],
+            'brand_id' => ['nullable', 'integer', 'min:1'],
+            'is_show' => ['nullable', 'in:0,1'],
+            'status' => ['nullable', 'in:0,1'],
+        ]);
+
         $query = Product::with('unit','brand','category');
-        if(request('offer') == 1){
+        if ($request->input('offer') == 1) {
             $query->where('discount','>',0);
         }
         return DataTables::eloquent($query)
             ->addIndexColumn()
-            ->filter(function ($query) {
-                if (request()->has('search') && $search = request('search')['value']) {
+            ->filter(function ($query) use ($request, $filters) {
+                foreach ($filters as $column => $value) {
+                    if ($value !== null) {
+                        $query->where($column, (int) $value);
+                    }
+                }
+
+                if ($search = $request->input('search.value')) {
                     $query->where(function ($q) use ($search) {
                         $q->where('name', 'like', "{$search}%");
                     });
