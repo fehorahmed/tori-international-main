@@ -3,11 +3,30 @@
 
 @section('style')
     @include('layouts.partial.__tabular_report_styles')
+    <style>
+        .branch-top-sheet-tooltip .tooltip-inner {
+            max-width: min(360px, calc(100vw - 24px));
+            text-align: left;
+        }
+    </style>
 @endsection
 
 @section('content')
     <div class="card">
-        <div class="card-header"><h1 class="card-title">Branch Top Sheet</h1></div>
+        <div class="card-header">
+            <div class="d-flex align-items-center">
+                <h1 class="card-title mb-0">Branch Top Sheet</h1>
+                <button type="button" id="branch-top-sheet-calculation-info"
+                        class="btn btn-link btn-sm text-info ml-2 p-0"
+                        aria-label="How MRP is calculated"
+                        title="<strong>MRP value = stock quantity × unit MRP</strong><br>
+                            Stock quantities are taken from the selected branch’s inventory movements. Each product uses the same MRP throughout the report, based on the report’s end date.<br><br>
+                            <strong>MRP source:</strong> The latest Price History rate effective by the end date. If the first change is after that date, the rate before that change is used. If no history exists, the current catalog selling price is used.<br><br>
+                            <strong>MRP Balance:</strong> Opening MRP value + Stock In value − Stock Out value. An asterisk (*) marks a partial figure when some MRP values are missing. This is stock valuation, not actual sales revenue or profit.">
+                    <i class="fas fa-info-circle" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
         <div class="card-body">
             <form method="GET" action="{{ route('report.branch_top_sheet') }}" class="form-row align-items-end">
                 @include('layouts.partial.__report_branch_filter', ['inline' => true, 'columnClass' => 'col-md-4'])
@@ -108,4 +127,18 @@
 
 @section('script')
     @include('layouts.partial.__tabular_report_pdf_assets')
+    <script>
+        $(function () {
+            const info = $('#branch-top-sheet-calculation-info');
+            info.tooltip({
+                container: 'body',
+                html: true,
+                placement: 'bottom',
+                template: '<div class="tooltip branch-top-sheet-tooltip" role="tooltip"><div class="arrow"></div><div class="tooltip-inner"></div></div>'
+            });
+            info.on('keydown', function (event) {
+                if (event.key === 'Escape') info.tooltip('hide');
+            });
+        });
+    </script>
 @endsection
