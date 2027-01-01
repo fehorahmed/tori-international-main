@@ -38,6 +38,14 @@
 
     <!-- Right navbar links -->
     <ul class="navbar-nav ml-auto">
+        @unless(request()->routeIs('user-manual'))
+            <li class="nav-item">
+                <a class="nav-link" href="{{ route('user-manual', ['from' => request()->path()]) }}"
+                   title="Help for this page" aria-label="Help for this page">
+                    <i class="fas fa-book-open" aria-hidden="true"></i>
+                </a>
+            </li>
+        @endunless
         <!-- Branch Switcher -->
         @if(auth()->user()->role == 'Admin' || auth()->user()->role == 'Area_Manager')
             @php
@@ -168,6 +176,9 @@
                 </a>
                 <a href="{{ route('profile.password_change') }}" class="dropdown-item">
                     <i class="fas fa-lock mr-2"></i> Change Password
+                </a>
+                <a href="{{ route('user-manual') }}" class="dropdown-item">
+                    <i class="fas fa-book-open mr-2" aria-hidden="true"></i> User Manual
                 </a>
 
                 <a class="dropdown-item" href="{{ route('dark_mode_change') }}">

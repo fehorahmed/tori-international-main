@@ -6,10 +6,12 @@ use App\Enumeration\VoucherType;
 use App\Models\User;
 use DOMDocument;
 use DOMXPath;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Exceptions\UrlGenerationException;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\View\ViewException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 
 class ModularNavigation
@@ -90,6 +92,66 @@ class ModularNavigation
             ?: strnatcasecmp($a['link']['title'], $b['link']['title']));
 
         return array_column($matches, 'link');
+    }
+
+    public function manualSections(User $user): array
+    {
+        $menus = self::MODULES;
+        if (!Route::has('microfinance.dashboard')) {
+            unset($menus['microfinance']);
+        }
+        foreach (self::WORKSPACES as $view => $title) {
+            $menus[Str::slug($title)] = [$view, $title];
+        }
+
+        $sections = [];
+        $access = [];
+        $forms = [
+            'sales' => ['pos' => 'Point of Sale (POS)'],
+            'inventory' => ['inventory.opening_stock.create' => 'Opening Stock'],
+            'shomriddhi_advance' => ['shomriddhi-advance.accounts.create' => 'Create Shomriddhi Account'],
+            'card_management' => ['card-management.member.create' => 'Issue Member Card'],
+        ];
+        foreach ($menus as $key => [$view, $title]) {
+            $formLinks = collect($forms[$key] ?? [])->map(fn ($label, $route) => [
+                'title' => $label, 'url' => route($route), 'aliases' => $label,
+            ]);
+            $links = collect($this->visibleLinks($view, $title))->concat($formLinks)->unique('url')
+                ->filter(function ($link) use ($user, &$access) {
+                    return $access[$link['url']] ??= $this->canOpenManualLink($user, $link['url']);
+                });
+            if ($links->isNotEmpty()) {
+                $sections[$key] = ['title' => $title, 'topics' => $links->keyBy(fn ($link) => sha1($link['url']))->all()];
+            }
+        }
+
+        return $sections;
+    }
+
+    private function canOpenManualLink(User $user, string $url): bool
+    {
+        try {
+            $destination = Route::getRoutes()->match(Request::create($url));
+        } catch (HttpException) {
+            return false;
+        }
+
+        foreach ($destination->gatherMiddleware() as $middleware) {
+            if (!is_string($middleware)) {
+                continue;
+            }
+            if ($middleware === 'check_head_office' && !$user->hasHeadOfficeAccess()) {
+                return false;
+            }
+            if (str_starts_with($middleware, 'permission:')) {
+                $permissions = Str::before(Str::after($middleware, 'permission:'), ',');
+                if (!$user->canAny(explode('|', $permissions))) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     private function visibleLinks(string $view, string $category): iterable

@@ -49,6 +49,7 @@ Route::prefix('admin')->group(function () {
         require __DIR__ . '/settings.php';
         require __DIR__ . '/branch_management.php';
         require __DIR__ . '/profile.php';
+        Route::get('/user-manual', \App\Http\Controllers\UserManualController::class)->name('user-manual');
         require __DIR__ . '/crm_workspace/crm_workspace.php';
         require __DIR__ . '/office_workspace/office_workspace.php';
         require __DIR__ . '/hr_workspace/hr_workspace.php';
