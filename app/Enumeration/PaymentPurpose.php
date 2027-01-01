@@ -53,6 +53,8 @@ class PaymentPurpose
     public static $MEMBERSHIP_POINT_ORDER_REFUND = 39;
 
     public static $PURCHASE_REFERRAL_PAYOUT = 40;
+    public static $SALES_INSTALLMENT_CHARGE = 41;
+    public static $SALES_INSTALLMENT_COLLECTION = 42;
 
     public static function names()
     {
@@ -65,6 +67,8 @@ class PaymentPurpose
             self::$REFERRAL_MILESTONE_BONUS => 'Referral Milestone Bonus',
             self::$REFERRAL_PAYMENT => 'Agent Referral Payment',
             self::$ORDER_DUE_COLLECTION => 'Sales Due Collection',
+            self::$SALES_INSTALLMENT_CHARGE => 'Sales Installment Charge',
+            self::$SALES_INSTALLMENT_COLLECTION => 'Sales Installment Collection',
             self::$OPENING_DUE_COLLECTION => 'Sales Opening Due Collection',
             self::$ADVANCE_COLLECTION => 'Sales Advance Collection',
             self::$ADVANCE_COLLECTION_ADJUST => 'Sales Advance Adjustment',

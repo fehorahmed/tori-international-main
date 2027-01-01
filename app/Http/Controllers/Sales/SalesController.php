@@ -15,12 +15,14 @@ use App\Models\Account\AccountGroup;
 use App\Rules\BusinessDate;
 use App\Http\Controllers\Controller;
 use App\Models\Account\AccountHead;
+use App\Models\Division;
 use App\Models\Hrm\Employee;
 use App\Models\IncentiveManagement\IncentiveLedger;
 use App\Models\Inventory\Inventory;
 use App\Models\Inventory\InventoryLog;
 use App\Models\Settings\Product;
 use App\Models\Sales\SaleOrder;
+use App\Models\Sales\SalesInstallmentPlan;
 use App\Models\Sales\SaleOrderItem;
 use App\Models\Sales\SaleOrderServiceItem;
 use App\Models\Sales\ServiceCatalogItem;
@@ -32,7 +34,9 @@ use App\Models\Account\Transaction;
 use App\Models\Account\Voucher;
 use App\Models\Settings\Warehouse;
 use App\Services\Sales\CustomerAdvanceReceipt;
+use App\Support\ApplicationDate;
 use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -76,9 +80,15 @@ class SalesController extends Controller
             abort(403, 'Unauthorized');
         }
 
-        $sale->load('saleOrderItems', 'serviceItems', 'excessAdvanceReceipt');
+        $sale->load('saleOrderItems', 'serviceItems', 'excessAdvanceReceipt', 'installmentPlan.receipts.voucher');
         $this->authorizeServiceInvoiceView($sale);
-        return view('pos.details', compact('sale'));
+        $installmentPaymentModes = $sale->installmentPlan && $sale->sister_concern_id == auth()->user()->activeConcernId()
+            ? AccountHead::where('payment_mode', '>', 0)->where('status', 1)
+                ->where(fn ($query) => $query->whereNull('sister_concern_id')->orWhere('sister_concern_id', $sale->sister_concern_id))
+                ->get()
+            : collect();
+
+        return view('pos.details', compact('sale', 'installmentPaymentModes'));
     }
     public function smDetails(SaleOrder $sale)
     {
@@ -100,7 +110,7 @@ class SalesController extends Controller
     {
         $query = SaleOrder::where('sister_concern_id', auth()->user()->activeConcernId())
             ->where('type', SaleType::$GENERAL)
-            ->with('customer', 'sr', 'saleOrderItems.product')->withExists('serviceItems');
+            ->with('customer', 'sr', 'saleOrderItems.product')->withExists(['serviceItems', 'installmentPlan']);
 
         if (auth()->user()->sr_id) {
             $query->where('sr_id', auth()->user()->sr_id);
@@ -125,7 +135,7 @@ class SalesController extends Controller
                 // if (auth()->user()->hasPermissionTo('sales')) {
                 //     $btn .= ' <a href="' . route('sales.sm_details', ['sale' => $sales_order->id]) . '" target="_blank" class="btn btn-primary bg-gradient-primary btn-sm"><i class="fa fa-print"></i></a>';
                 // }
-                if ($sales_order->service_items_exists && auth()->user()->can('sales_edit')
+                if (!$sales_order->installment_plan_exists && $sales_order->service_items_exists && auth()->user()->can('sales_edit')
                     && !$sales_order->salesReturns()->exists() && !$this->hasLaterPayments($sales_order)) {
                     $editUrl = $sales_order->is_pos == 1
                         ? route('pos', ['saleOrder' => $sales_order->id])
@@ -139,8 +149,8 @@ class SalesController extends Controller
                     $btn .= ' <a href="' . route('service.request.create', ['sale_type' => \App\Enumeration\SaleType::$GENERAL, 'sale_order_id' => $sales_order->id]) . '" class="btn btn-warning bg-gradient-warning btn-sm" title="Service Request"><i class="fa fa-cogs text-white"></i> Service</a>';
                 }
                 if (auth()->user()->can('sales_delete')) {
-                    if ($sales_order->salesReturns()->exists()) {
-                        $btn .= ' <a role="button" class="btn btn-secondary btn-sm" title="Cannot delete: Return orders exist"><i class="fa fa-lock"></i></a>';
+                    if ($sales_order->installment_plan_exists || $sales_order->salesReturns()->exists()) {
+                        $btn .= ' <a role="button" class="btn btn-secondary btn-sm" title="Cannot delete an invoice with a return or installment plan"><i class="fa fa-lock"></i></a>';
                     } else {
                         $btn .= ' <a role="button" data-id="' . $sales_order->id . '" class="btn btn-danger btn-sm btn-delete"><i class="fa fa-trash"></i></a>';
                     }
@@ -237,6 +247,18 @@ class SalesController extends Controller
         }
         if (($request->paid_amount ?? 0) > 0)
             $rules['payment_method'] = 'required';
+        $installments = $request->boolean('installments');
+        if ($installments) {
+            abort_if($request->is_pos == 1, 422, 'Create installment invoices from Sales Entry.');
+            $rules += [
+                'installment_frequency' => 'required|in:weekly,monthly',
+                'installment_first_date' => 'required|date_format:Y-m-d',
+                'installment_count' => 'required|integer|between:1,120',
+                'installment_charge_rate' => 'required|numeric|decimal:0,2|between:0,100',
+                'apply_installment_advance' => 'nullable|boolean',
+                'installment_advance' => 'required_if:apply_installment_advance,1|nullable|numeric|decimal:0,2|gt:0',
+            ];
+        }
         $request->validate($rules);
 
         $customer = Supplier::find($request->customer);
@@ -301,6 +323,7 @@ class SalesController extends Controller
             $saleOrder->type = SaleType::$GENERAL;
             $saleOrder->user_id = auth()->id();
             $saleOrder->save();
+            $plan = $installments ? $this->createInstallmentPlan($saleOrder, $request) : null;
 
             $costingTotal = 0;
             $counter = 0;
@@ -338,7 +361,8 @@ class SalesController extends Controller
                 $costingTotal,
                 $request,
                 $serviceRevenue ?? 0,
-                $saleOrder->is_pos != 1 ? (float) $request->input('excess_advance') : 0
+                $saleOrder->is_pos != 1 ? (float) $request->input('excess_advance') : 0,
+                $plan
             );
 
             CalculateIncentiveJob::dispatchSync($saleOrder);
@@ -361,6 +385,7 @@ class SalesController extends Controller
 
     public function edit(SaleOrder $sale)
     {
+        abort_if($sale->installmentPlan()->exists(), 403, 'An invoice with an installment plan cannot be edited.');
         $sale->load('warehouse', 'serviceItems', 'instantCollection');
         if (!auth()->user()->hasPermissionTo('sales_edit')) {
             abort(403, 'Unauthorized');
@@ -396,6 +421,7 @@ class SalesController extends Controller
     public function update(SaleOrder $sale, Request $request)
     {
         abort_if($sale->packageCheckout !== null, 403, 'Use the package order workflow.');
+        abort_if($sale->installmentPlan()->exists(), 403, 'An invoice with an installment plan cannot be edited.');
         if (!auth()->user()->hasPermissionTo('sales_edit'))
             abort(403);
         if ($sale->sister_concern_id != auth()->user()->activeConcernId())
@@ -444,6 +470,9 @@ class SalesController extends Controller
         try {
             Supplier::whereIn('id', [$sale->customer_id, $request->customer])->orderBy('id')->lockForUpdate()->get();
             $saleOrder = SaleOrder::lockForUpdate()->findOrFail($sale->id);
+            if ($saleOrder->installmentPlan()->exists()) {
+                throw ValidationException::withMessages(['paid_amount' => 'An invoice with an installment plan cannot be edited.']);
+            }
             if ($saleOrder->excessAdvanceReceipt()->exists()) {
                 throw ValidationException::withMessages([
                     'paid_amount' => 'An invoice with a linked excess advance receipt cannot be edited.',
@@ -674,15 +703,185 @@ class SalesController extends Controller
             ]);
         }
     }
+    public function collectInstallment(SaleOrder $sale, Request $request)
+    {
+        abort_unless($sale->sister_concern_id == $request->user()->activeConcernId(), 403);
+        $data = $request->validate([
+            'amount' => 'required|numeric|decimal:0,2|min:0.01|max:1999999999.98',
+            'payment_head' => 'required|integer',
+            'received_on' => ['required', 'date_format:Y-m-d', new BusinessDate()],
+            'receipt_key' => 'required|uuid',
+            'notes' => 'nullable|string|max:255',
+        ]);
+        if ($data['received_on'] < Carbon::parse($sale->date)->toDateString()) {
+            throw ValidationException::withMessages(['received_on' => 'The receipt date cannot precede the invoice.']);
+        }
+
+        DB::transaction(function () use ($sale, $data, $request) {
+            Supplier::whereKey($sale->customer_id)->lockForUpdate()->firstOrFail();
+            $sale = SaleOrder::lockForUpdate()->findOrFail($sale->id);
+            $plan = $sale->installmentPlan()->firstOrFail();
+            if ($plan->receipts()->where('request_key', $data['receipt_key'])->exists()) {
+                return;
+            }
+
+            $amount = SalesInstallmentPlan::toMinor($data['amount']);
+            if ($amount > $plan->outstandingMinor()) {
+                throw ValidationException::withMessages(['amount' => 'Payment cannot exceed the installment balance.']);
+            }
+            $paymentHead = AccountHead::whereKey($data['payment_head'])->where('status', 1)->where('payment_mode', '>', 0)
+                ->where(fn ($query) => $query->whereNull('sister_concern_id')->orWhere('sister_concern_id', $sale->sister_concern_id))
+                ->first();
+            if (!$paymentHead) {
+                throw ValidationException::withMessages(['payment_head' => 'Select an active payment method for this branch.']);
+            }
+
+            $customerHead = AccountHead::where('head_type', 'primary')->where('supplier_id', $sale->customer_id)->firstOrFail();
+            $purpose = PaymentPurpose::$SALES_INSTALLMENT_COLLECTION;
+            $voucherType = VoucherType::$COLLECTION_VOUCHER;
+            $voucherNo = generateVoucherNo($voucherType);
+            $notes = $data['notes'] ?? ('Installment payment — ' . $sale->order_no);
+            $voucher = Voucher::create([
+                'sister_concern_id' => $sale->sister_concern_id,
+                'voucher_type' => $voucherType,
+                'voucher_no' => $voucherNo,
+                'voucher_no_group_sl' => abs((int) filter_var($voucherNo, FILTER_SANITIZE_NUMBER_INT)),
+                'due_payment' => 1,
+                'payment_type_id' => $paymentHead->payment_mode,
+                'payment_account_head_id' => $paymentHead->id,
+                'account_head_payee_depositor_id' => $customerHead->id,
+                'sale_order_id' => $sale->id,
+                'amount' => $amount / 100,
+                'date' => $data['received_on'],
+                'notes' => $notes,
+                'payment_purpose' => $purpose,
+                'user_id' => $request->user()->id,
+            ]);
+            $this->transaction($voucher, $paymentHead->id, TransactionType::$DEBIT, $amount / 100, $sale->id, $notes, $purpose);
+            $this->transaction($voucher, $customerHead->id, TransactionType::$CREDIT, $amount / 100, $sale->id, $notes, $purpose);
+
+            // Repay principal first; the charge never increases sales revenue or principal paid.
+            $principal = min($amount, max(0, $plan->principal_minor - $plan->collected_minor));
+            $plan->receipts()->create([
+                'voucher_id' => $voucher->id,
+                'request_key' => $data['receipt_key'],
+                'principal_minor' => $principal,
+                'charge_minor' => $amount - $principal,
+            ]);
+            $plan->increment('collected_minor', $amount);
+            if ($principal > 0) {
+                $sale->paid = (SalesInstallmentPlan::toMinor($sale->paid) + $principal) / 100;
+                $sale->due = ($plan->principal_minor - min($plan->collected_minor, $plan->principal_minor)) / 100;
+                $sale->save();
+            }
+        }, 3);
+
+        return redirect()->route('sales.details', $sale)->with('success', 'Installment payment received.');
+    }
+
+    public function installmentReport(Request $request)
+    {
+        if (!$request->ajax()) {
+            $divisions = Division::orderBy('name')->get(['id', 'name']);
+            return view('sales.reports.installments', compact('divisions'));
+        }
+
+        $filters = $request->validate([
+            'invoice_no' => ['nullable', 'string', 'max:255'],
+            'customer_name' => ['nullable', 'string', 'max:255'],
+            'division_id' => ['nullable', 'integer', 'min:1'],
+            'district_id' => ['nullable', 'integer', 'min:1'],
+            'upazila_id' => ['nullable', 'integer', 'min:1'],
+            'union_id' => ['nullable', 'string', 'regex:/\A(?:union|pourashava)_[1-9][0-9]*\z/'],
+            'village_id' => ['nullable', 'integer', 'min:1'],
+            'date_from' => ['nullable', 'date_format:Y-m-d'],
+            'date_to' => ['nullable', 'date_format:Y-m-d', ...($request->filled('date_from') ? ['after_or_equal:date_from'] : [])],
+            'frequency' => ['nullable', 'in:weekly,monthly'],
+            'payment_status' => ['nullable', 'in:outstanding,paid'],
+        ]);
+        $locationFilters = array_filter(array_intersect_key($filters, array_flip([
+            'division_id', 'district_id', 'upazila_id', 'village_id',
+        ])));
+        if (isset($filters['union_id'])) {
+            [$locationType, $locationId] = explode('_', $filters['union_id']);
+            $locationFilters[$locationType.'_id'] = $locationId;
+        }
+
+        $concernId = $request->user()->activeConcernId();
+        $plans = SalesInstallmentPlan::with('saleOrder:id,order_no,customer_id', 'saleOrder.customer:id,name')
+            ->whereHas('saleOrder', fn ($query) => $query->where('sister_concern_id', $concernId))
+            ->select(['id', 'sale_order_id', 'frequency', 'first_due_date', 'installment_count', 'principal_minor', 'charge_minor', 'collected_minor']);
+        $today = CarbonImmutable::parse(ApplicationDate::today());
+        $weekEnd = $today->endOfWeek();
+        $canViewInvoice = $request->user()->can('sales');
+
+        return DataTables::eloquent($plans)
+            ->filter(function ($query) use ($filters, $locationFilters) {
+                $invoice = $filters['invoice_no'] ?? null;
+                $customer = $filters['customer_name'] ?? null;
+                $from = $filters['date_from'] ?? null;
+                $to = $filters['date_to'] ?? null;
+                if ($invoice !== null || $customer !== null || $locationFilters || $from || $to) {
+                    $query->whereHas('saleOrder', function ($sale) use ($invoice, $customer, $locationFilters, $from, $to) {
+                        $sale->when($invoice !== null, fn ($sale) => $sale->whereLike('order_no', "%{$invoice}%"))
+                            ->when($from, fn ($sale, $date) => $sale->whereDate('date', '>=', $date))
+                            ->when($to, fn ($sale, $date) => $sale->whereDate('date', '<=', $date));
+
+                        if ($customer !== null || $locationFilters) {
+                            $sale->whereHas('customer', function ($supplier) use ($customer, $locationFilters) {
+                                $supplier->when($customer !== null, fn ($supplier) => $supplier->whereLike('name', "%{$customer}%"))
+                                    ->where($locationFilters);
+                            });
+                        }
+                    });
+                }
+                $query->when($filters['frequency'] ?? null, fn ($query, $frequency) => $query->where('frequency', $frequency));
+
+                if (($filters['payment_status'] ?? null) === 'outstanding') {
+                    $query->whereRaw('collected_minor < principal_minor + charge_minor');
+                } elseif (($filters['payment_status'] ?? null) === 'paid') {
+                    $query->whereRaw('collected_minor >= principal_minor + charge_minor');
+                }
+            })
+            ->addColumn('invoice', function (SalesInstallmentPlan $plan) use ($canViewInvoice) {
+                $orderNumber = e($plan->saleOrder->order_no);
+                if (!$canViewInvoice) {
+                    return $orderNumber;
+                }
+
+                $url = e(route('sales.details', $plan->saleOrder));
+                return '<a href="'.$url.'">'.$orderNumber.'</a>';
+            })
+            ->addColumn('customer', fn (SalesInstallmentPlan $plan) => $plan->saleOrder->customer?->name ?? '—')
+            ->editColumn('frequency', fn (SalesInstallmentPlan $plan) => ucfirst($plan->frequency))
+            ->addColumn('due', function (SalesInstallmentPlan $plan) use ($today, $weekEnd) {
+                $unpaid = collect($plan->schedule())->where('balance', '>', 0);
+
+                return [
+                    'next' => ($unpaid->first()['date'] ?? null)?->format('d-m-Y'),
+                    'this_week' => $unpaid->filter(fn ($row) => $row['date']->betweenIncluded($today, $weekEnd))->sum('balance'),
+                    'overdue' => $unpaid->filter(fn ($row) => $row['date']->lt($today))->sum('balance'),
+                ];
+            })
+            ->addColumn('outstanding', fn (SalesInstallmentPlan $plan) => $plan->outstandingMinor())
+            ->orderColumn('outstanding', '(principal_minor + charge_minor) - collected_minor $1')
+            ->only(['id', 'invoice', 'customer', 'frequency', 'due', 'charge_minor', 'collected_minor', 'outstanding'])
+            ->rawColumns(['invoice'])
+            ->toJson();
+    }
+
     public function paymentReceive(Request $request)
     {
         if (!auth()->user()->hasPermissionTo('sales_payment_receive')) {
             abort(403, 'Unauthorized');
         }
-        if ($request->order_id) {
-            $saleOrder = SaleOrder::find($request->order_id);
-            $request['due_hidden'] = $saleOrder->due;
+        $saleOrder = SaleOrder::findOrFail($request->order_id);
+        abort_unless($saleOrder->sister_concern_id == auth()->user()->activeConcernId(), 403);
+
+        if ($saleOrder->installmentPlan()->exists()) {
+            throw ValidationException::withMessages(['paid' => 'Use Collect Installment on the invoice.']);
         }
+        $request['due_hidden'] = $saleOrder->due;
 
         // Validate the request data
         $rules = [
@@ -1104,6 +1303,10 @@ class SalesController extends Controller
         try {
             Supplier::whereKey($sale->customer_id)->lockForUpdate()->first();
             $sale = SaleOrder::lockForUpdate()->findOrFail($sale->id);
+            if ($sale->installmentPlan()->exists()) {
+                DB::rollBack();
+                return response()->json(['success' => false, 'message' => 'Cannot delete an invoice with an installment plan.']);
+            }
             if ($sale->salesReturns()->exists() || $this->hasLaterPayments($sale)) {
                 DB::rollBack();
                 return response()->json([
@@ -1150,7 +1353,7 @@ class SalesController extends Controller
     private function authorizeServiceInvoiceView(SaleOrder $sale): void
     {
         $user = auth()->user();
-        abort_if($sale->serviceItems->isNotEmpty()
+        abort_if(($sale->serviceItems->isNotEmpty() || $sale->installmentPlan)
             && $sale->sister_concern_id != $user->activeConcernId()
             && !$user->active_sister_concern?->is_head_office, 403);
     }
@@ -1256,12 +1459,18 @@ class SalesController extends Controller
         }
 
         $advance = (float) ($request->advance_amount ?? 0);
-        $automaticAllocation = $request->is_pos != 1 && !$sale;
+        $installments = !$sale && $request->boolean('installments');
+        $automaticAllocation = $request->is_pos != 1 && !$sale && !$installments;
+        if ($installments) {
+            $advance = $request->boolean('apply_installment_advance') ? (float) $request->installment_advance : 0;
+        }
         $sameCustomer = $sale?->customer_id == $customer->id;
         $netBalance = $customer->customer_current_balance;
         $availableAdvance = max($sameCustomer ? (float) $sale->advance_adjust : 0, $customer->availableSalesAdvance($netBalance));
         if (!$automaticAllocation && $advance > $availableAdvance) {
-            throw ValidationException::withMessages(['advance_amount' => 'The customer does not have enough available advance.']);
+            throw ValidationException::withMessages([
+                $installments ? 'installment_advance' : 'advance_amount' => 'The customer does not have enough available advance.',
+            ]);
         }
 
         if (($request->paid_amount ?? 0) > 0 && !AccountHead::whereKey($request->payment_method)
@@ -1324,6 +1533,31 @@ class SalesController extends Controller
         return round($serviceRevenue, 2);
     }
 
+    private function createInstallmentPlan(SaleOrder $sale, Request $request): SalesInstallmentPlan
+    {
+        $principal = SalesInstallmentPlan::toMinor($sale->due);
+        $rate = SalesInstallmentPlan::toMinor($request->installment_charge_rate);
+        if ($principal <= 0 || $principal > 99999999999) {
+            throw ValidationException::withMessages(['installments' => 'The invoice must have an unpaid balance no greater than 999,999,999.99.']);
+        }
+        if ($request->installment_first_date < Carbon::parse($sale->date)->toDateString()) {
+            throw ValidationException::withMessages(['installment_first_date' => 'The first due date cannot precede the invoice.']);
+        }
+        $charge = SalesInstallmentPlan::calculateCharge($principal, $rate);
+        if ($principal + $charge < $request->installment_count) {
+            throw ValidationException::withMessages(['installment_count' => 'Each installment must be at least 0.01.']);
+        }
+
+        return $sale->installmentPlan()->create([
+            'frequency' => $request->installment_frequency,
+            'first_due_date' => $request->installment_first_date,
+            'installment_count' => $request->installment_count,
+            'charge_basis_points' => $rate,
+            'principal_minor' => $principal,
+            'charge_minor' => $charge,
+        ]);
+    }
+
     private function hasLaterPayments(SaleOrder $sale): bool
     {
         return $sale->excessAdvanceReceipt()->exists()
@@ -1335,7 +1569,7 @@ class SalesController extends Controller
                 ->exists();
     }
 
-    private function createAccountingEntries($saleOrder, $costingTotal, $request, float $serviceRevenue = 0, float $excessAdvance = 0)
+    private function createAccountingEntries($saleOrder, $costingTotal, $request, float $serviceRevenue = 0, float $excessAdvance = 0, ?SalesInstallmentPlan $plan = null)
     {
         $customerAccountHead = AccountHead::where('head_type', 'primary')->where('supplier_id', $saleOrder->customer_id)->first();
         $receivablesGroup = AccountGroup::where('reserved_id', ReservedAccountGroup::ACCOUNTS_RECEIVABLE)->first();
@@ -1356,7 +1590,8 @@ class SalesController extends Controller
         $voucher = new Voucher();
         $voucher->sister_concern_id = auth()->user()->activeConcernId();
         $voucher->voucher_type = VoucherType::$JOURNAL_VOUCHER;
-        $voucher->amount = $saleOrder->total + $saleOrder->discount + $costingTotal;
+        $installmentCharge = ($plan?->charge_minor ?? 0) / 100;
+        $voucher->amount = $saleOrder->total + $saleOrder->discount + $costingTotal + $installmentCharge;
         $voucher->date = $saleOrder->date->format('Y-m-d');
         $voucher->voucher_no_group_sl = $voucherNoGroupSl;
         $voucher->voucher_no = $voucherNo;
@@ -1390,6 +1625,17 @@ class SalesController extends Controller
         if ($costingTotal > 0) {
             $this->transaction($voucher, reservedAccountHeadId(ReservedAccountHead::COST_OF_GOODS_SOLD), TransactionType::$DEBIT, $costingTotal, $saleOrder->id, $saleOrder->notes);
             $this->transaction($voucher, reservedAccountHeadId(ReservedAccountHead::FINISHED_GOODS_INVENTORY), TransactionType::$CREDIT, $costingTotal, $saleOrder->id, $saleOrder->notes);
+        }
+
+        if ($installmentCharge > 0) {
+            $incomeHead = reservedAccountHeadId(ReservedAccountHead::OTHER_INCOME);
+            if (!$incomeHead) {
+                throw ValidationException::withMessages(['installment_charge_rate' => 'Configure the Other Income account before charging for installments.']);
+            }
+            $purpose = PaymentPurpose::$SALES_INSTALLMENT_CHARGE;
+            $notes = 'Installment charge — ' . $saleOrder->order_no;
+            $this->transaction($voucher, $payeeId, TransactionType::$DEBIT, $installmentCharge, $saleOrder->id, $notes, $purpose);
+            $this->transaction($voucher, $incomeHead, TransactionType::$CREDIT, $installmentCharge, $saleOrder->id, $notes, $purpose);
         }
 
         $cashPaidAmount = $request->paid_amount ?? 0;
@@ -1446,6 +1692,11 @@ class SalesController extends Controller
         $transaction->voucher_no = $voucher->voucher_no;
         $transaction->sale_order_id = $saleOrderId;
         $transaction->notes = $notes;
+        if ($paymentPurpose === PaymentPurpose::$SALES_INSTALLMENT_COLLECTION) {
+            $transaction->payment_type_id = $voucher->payment_type_id;
+            $transaction->payment_account_head_id = $voucher->payment_account_head_id;
+            $transaction->account_head_payee_depositor_id = $voucher->account_head_payee_depositor_id;
+        }
         $transaction->payment_purpose = $paymentPurpose;
         $transaction->user_id = auth()->id();
         $transaction->save();
@@ -1473,7 +1724,7 @@ class SalesController extends Controller
     {
         if ($sale->type != SaleType::$GENERAL)
             abort(404);
-        $sale->load('serviceItems', 'saleOrderItems.product.unit', 'saleOrderItems.inventory', 'customer', 'user');
+        $sale->load('serviceItems', 'saleOrderItems.product.unit', 'saleOrderItems.inventory', 'customer', 'user', 'installmentPlan');
         $this->authorizeServiceInvoiceView($sale);
 
         // Group items by product_id AND selling_price for Customer Copy

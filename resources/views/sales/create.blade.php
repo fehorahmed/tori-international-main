@@ -23,6 +23,113 @@
                 <!-- jquery validation -->
                 <div class="card card-default">
                     <div class="card-header">
+                        <h3 class="card-title">Other Information</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="form-group {{ $errors->has('warehouse') ? 'has-error' :'' }}">
+                                    <label for="warehouse">Warehouse <small>(products only)</small></label>
+                                    <select class="form-control select2" id="warehouse" name="warehouse">
+                                        @foreach($warehouses as $warehouse)
+                                            <option
+                                                {{ old('warehouse',request('warehouse')) == $warehouse->id ? 'selected' : ''  }} value="{{ $warehouse->id }}">{{ $warehouse->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('warehouse')
+                                    <span class="help-block">{{ $message }}</span>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group {{ $errors->has('date') ? 'has-error' :'' }}">
+                                    <label for="date">Date <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" autocomplete="off"
+                                           name="date" id="date" class="form-control date-picker" value="{{ old('date', date('d-m-Y')) }}"
+                                           placeholder="Enter date" readonly>
+                                    @error('date')
+                                    <span class="help-block">{{ $message }}</span>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                @php
+                                    $isSr = auth()->user()->employee && auth()->user()->employee->isSR();
+                                    $loggedSrId = $isSr ? auth()->user()->employee_id : null;
+                                @endphp
+                                <div class="form-group {{ $errors->has('sr') ? 'has-error' :'' }}">
+                                    <label for="sr">SR</label>
+                                    <select class="form-control select2" id="sr" name="sr" {{ $loggedSrId ? 'disabled' : '' }}>
+                                        <option value="">Select SR</option>
+                                        @foreach($srs as $sr)
+                                            <option {{ old('sr', $loggedSrId) == $sr->id ? 'selected' : '' }} value="{{ $sr->id }}">{{ $sr->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    @if($loggedSrId)
+                                        <input type="hidden" name="sr" value="{{ $loggedSrId }}">
+                                    @endif
+                                    @error('sr')
+                                    <span class="help-block">{{ $message }}</span>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group {{ $errors->has('memo_no') ? 'has-error' :'' }}">
+                                    <label for="memo_no">Memo No. <span class="text-danger">*</span></label>
+                                    <input type="text" value="{{ old('memo_no') }}" name="memo_no" id="memo_no" class="form-control" placeholder="Enter Memo No." required>
+                                    @error('memo_no')
+                                    <span class="help-block">{{ $message }}</span>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group {{ $errors->has('customer') ? 'has-error' :'' }}">
+                                    <label for="customer">Customer <span class="text-danger">*</span>
+                                        <!-- <button type="button" id="add-new-customer" class="btn btn-info bg-gradient-info btn-sm"><i class="fa fa-plus"></i></button> -->
+                                    </label>
+                                    <select class="form-control select2" id="customer" name="customer">
+                                        <option value="">Search Name of Customer</option>
+                                        @if($selectedCustomer)
+                                            <option value="{{ $selectedCustomer->id }}" selected>{{ $selectedCustomer->member_no ? $selectedCustomer->member_no . ' - ' : '' }}{{ $selectedCustomer->name }}</option>
+                                        @endif
+                                    </select>
+                                    <small id="customer-previous-due" class="form-text text-warning font-weight-bold" role="status"></small>
+                                    @error('customer')
+                                    <span class="help-block">{{ $message }}</span>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-group @error('payment_method') has-error @enderror">
+                                    <label for="payment_method">Payment Method <span id="payment-method-required" class="text-danger d-none">*</span></label>
+                                    <select class="form-control select2" name="payment_method" id="payment_method">
+                                        <option value="">Select Payment Method</option>
+                                        @foreach($paymentModes as $paymentMode)
+                                            <option value="{{ $paymentMode->id }}" @selected(old('payment_method') == $paymentMode->id)>{{ $paymentMode->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('payment_method')
+                                    <span class="help-block">{{ $message }}</span>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <div class="col-md-9">
+                                <div class="form-group {{ $errors->has('notes') ? 'has-error' :'' }}">
+                                    <label for="notes">Notes</label>
+                                    <input type="text" value="{{ old('notes') }}" name="notes" id="notes"
+                                           class="form-control" placeholder="Enter Notes">
+                                    @error('notes')
+                                    <span class="help-block">{{ $message }}</span>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-header">
                         <h3 class="card-title">Product Information </h3>
                     </div>
                     <div class="card-header">
@@ -295,111 +402,7 @@
                             </div>
                         </div>
                         
-                        <!-- Other Information Section inside the same card -->
-                        <hr style="border-top: 2px solid #ddd; margin: 30px 0 20px 0;">
-                        <h4 class="mb-4 text-info"><i class="fa fa-info-circle"></i> Other Information</h4>
-                        <div class="row"> 
-                            <div class="col-md-3">
-                                <div class="form-group {{ $errors->has('warehouse') ? 'has-error' :'' }}">
-                                    <label for="warehouse">Warehouse <small>(products only)</small></label>
-                                    <select class="form-control select2" id="warehouse" name="warehouse">
-                                        @foreach($warehouses as $warehouse)
-                                            <option
-                                                {{ old('warehouse',request('warehouse')) == $warehouse->id ? 'selected' : ''  }} value="{{ $warehouse->id }}">{{ $warehouse->name }}</option>
-                                        @endforeach
-                                    </select>
-                                    @error('warehouse')
-                                    <span class="help-block">{{ $message }}</span>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-group {{ $errors->has('date') ? 'has-error' :'' }}">
-                                    <label for="date">Date <span
-                                            class="text-danger">*</span></label>
-                                    <input type="text" autocomplete="off"
-                                           name="date" id="date" class="form-control date-picker" value="{{ old('date', date('d-m-Y')) }}"
-                                           placeholder="Enter date" readonly>
-                                    @error('date')
-                                    <span class="help-block">{{ $message }}</span>
-                                    @enderror
-                                </div>
-                            </div>
-                            
-                            <div class="col-md-3">
-                                @php
-                                    $isSr = auth()->user()->employee && auth()->user()->employee->isSR();
-                                    $loggedSrId = $isSr ? auth()->user()->employee_id : null;
-                                @endphp
-                                <div class="form-group {{ $errors->has('sr') ? 'has-error' :'' }}">
-                                    <label for="sr">SR</label>
-                                    <select class="form-control select2" id="sr" name="sr" {{ $loggedSrId ? 'disabled' : '' }}>
-                                        <option value="">Select SR</option>
-                                        @foreach($srs as $sr)
-                                            <option {{ old('sr', $loggedSrId) == $sr->id ? 'selected' : '' }} value="{{ $sr->id }}">{{ $sr->name }}</option>
-                                        @endforeach
-                                    </select>
-                                    @if($loggedSrId)
-                                        <input type="hidden" name="sr" value="{{ $loggedSrId }}">
-                                    @endif
-                                    @error('sr')
-                                    <span class="help-block">{{ $message }}</span>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-group {{ $errors->has('memo_no') ? 'has-error' :'' }}">
-                                    <label for="memo_no">Memo No. <span class="text-danger">*</span></label>
-                                    <input type="text" value="{{ old('memo_no') }}" name="memo_no" id="memo_no" class="form-control" placeholder="Enter Memo No." required>
-                                    @error('memo_no')
-                                    <span class="help-block">{{ $message }}</span>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-group {{ $errors->has('customer') ? 'has-error' :'' }}">
-                                    <label for="customer">Customer <span class="text-danger">*</span> 
-                                        <!-- <button type="button" id="add-new-customer" class="btn btn-info bg-gradient-info btn-sm"><i class="fa fa-plus"></i></button> -->
-                                    </label>
-                                    <select class="form-control select2" id="customer" name="customer">
-                                        <option value="">Search Name of Customer</option>
-                                        @if($selectedCustomer)
-                                            <option value="{{ $selectedCustomer->id }}" selected>{{ $selectedCustomer->member_no ? $selectedCustomer->member_no . ' - ' : '' }}{{ $selectedCustomer->name }}</option>
-                                        @endif
-                                    </select>
-                                    <small id="customer-previous-due" class="form-text text-warning font-weight-bold" role="status"></small>
-                                    @error('customer')
-                                    <span class="help-block">{{ $message }}</span>
-                                    @enderror
-                                </div>
-                            </div>
-
-                            <div class="col-md-3">
-                                <div class="form-group @error('payment_method') has-error @enderror">
-                                    <label for="payment_method">Payment Method <span id="payment-method-required" class="text-danger d-none">*</span></label>
-                                    <select class="form-control select2" name="payment_method" id="payment_method">
-                                        <option value="">Select Payment Method</option>
-                                        @foreach($paymentModes as $paymentMode)
-                                            <option value="{{ $paymentMode->id }}" @selected(old('payment_method') == $paymentMode->id)>{{ $paymentMode->name }}</option>
-                                        @endforeach
-                                    </select>
-                                    @error('payment_method')
-                                    <span class="help-block">{{ $message }}</span>
-                                    @enderror
-                                </div>
-                            </div>
-
-                            <div class="col-md-9">
-                                <div class="form-group {{ $errors->has('notes') ? 'has-error' :'' }}">
-                                    <label for="notes">Notes</label>
-                                    <input type="text" value="{{ old('notes') }}" name="notes" id="notes"
-                                           class="form-control" placeholder="Enter Notes">
-                                    @error('notes')
-                                    <span class="help-block">{{ $message }}</span>
-                                    @enderror
-                                </div>
-                            </div>
-                        </div>
+                        @include('sales.installment_fields')
                     </div>
                     <!-- /.card-body -->
                     <div class="card-footer">
@@ -507,6 +510,17 @@
                                     <th class="text-right font-weight-bold">Due Amount:</th>
                                     <td class="text-right font-weight-bold" id="ov-due">0.00</td>
                                 </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="mt-3" id="installment-preview" hidden>
+                        <h6>Installment Schedule</h6>
+                        <p class="mb-2" id="installment-preview-summary"></p>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered mb-0">
+                                <thead><tr><th>#</th><th>Due Date</th><th class="text-right">Amount</th></tr></thead>
+                                <tbody id="installment-preview-rows"></tbody>
                             </table>
                         </div>
                     </div>
@@ -741,7 +755,24 @@
                     Swal.fire('Payment method required', 'Select a payment method for the new payment.', 'warning');
                     return false;
                 }
-                return document.getElementById('sales-form').reportValidity();
+                const form = document.getElementById('sales-form');
+                if (!form.reportValidity()) {
+                    return false;
+                }
+                if ($('#installments').is(':checked')) {
+                    const principal = Math.round(Number($('#due_amount').val()) * 100);
+                    const advance = Number($('#advance_amount').val());
+                    const available = window.availableAdvance || 0;
+                    if (principal <= 0 || advance > available || Number($('#excess_advance').val()) > 0) {
+                        Swal.fire('Check installment balance', 'Use no more than the available advance and leave a positive invoice balance.', 'warning');
+                        return false;
+                    }
+                    if (installmentTotalMinor(principal) < Number($('#installment_count').val())) {
+                        Swal.fire('Check installment count', 'Each installment must be at least 0.01.', 'warning');
+                        return false;
+                    }
+                }
+                return true;
             }
 
             var productIds = [];
@@ -892,6 +923,8 @@
                 calculate();
             });
 
+            $('#installments, #apply_installment_advance').on('change', calculate);
+
             // Overview Modal Trigger
             $('#btn-save-sale').click(function(e) {
                 e.preventDefault();
@@ -980,16 +1013,49 @@
                 $('#ov-excess-row').toggle(excess > 0);
                 $('#ov-due').text(parseFloat($('#due_amount').val() || 0).toFixed(2));
 
+                renderInstallmentPreview();
                 $('#modal-sale-overview').modal('show');
             });
 
             $('#btn-confirm-submit').click(function() {
-                $(this).prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Saving...');
                 if (validatePaymentSelection()) {
+                    $(this).prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Saving...');
                     $('#sales-form').submit();
                 }
             });
         })
+
+        function installmentTotalMinor(principal) {
+            const rate = Math.round(Number($('#installment_charge_rate').val()) * 100);
+            return principal + Math.floor((principal * rate + 5000) / 10000);
+        }
+
+        function renderInstallmentPreview() {
+            const enabled = $('#installments').is(':checked');
+            $('#installment-preview').prop('hidden', !enabled);
+            if (!enabled) return;
+
+            const principal = Math.round(Number($('#due_amount').val()) * 100);
+            const total = installmentTotalMinor(principal);
+            const count = Number($('#installment_count').val());
+            const weekly = $('#installment_frequency').val() === 'weekly';
+            const [year, month, day] = $('#installment_first_date').val().split('-').map(Number);
+            const amount = Math.floor(total / count);
+            $('#installment-preview-summary').text('One-time charge: ৳' + ((total - principal) / 100).toFixed(2)
+                + ' · Total in installments: ৳' + (total / 100).toFixed(2));
+            const rows = $('#installment-preview-rows').empty();
+            for (let index = 0; index < count; index++) {
+                const lastDay = new Date(Date.UTC(year, month + index, 0)).getUTCDate();
+                const date = weekly ? new Date(Date.UTC(year, month - 1, day + 7 * index))
+                    : new Date(Date.UTC(year, month - 1 + index, Math.min(day, lastDay)));
+                const payment = amount + (index === count - 1 ? total % count : 0);
+                $('<tr>').append(
+                    $('<td>').text(index + 1),
+                    $('<td>').text(date.toISOString().slice(0, 10)),
+                    $('<td class="text-right">').text((payment / 100).toFixed(2))
+                ).appendTo(rows);
+            }
+        }
 
         function calculate() {
             var productSl = 1;
@@ -1085,7 +1151,14 @@
             const availableAdvance = window.availableAdvance || 0;
             const paid = Number($('#paid_amount').val()) || 0;
             const balance = Number((total_receivable - paid).toFixed(2));
-            const advance = Math.min(availableAdvance, Math.max(0, balance));
+            const installments = $('#installments').is(':checked');
+            const applyAdvance = installments && $('#apply_installment_advance').is(':checked');
+            const advance = installments
+                ? (applyAdvance ? Number($('#installment_advance').val()) || 0 : 0)
+                : Math.min(availableAdvance, Math.max(0, balance));
+            $('#installment-fields').prop({ hidden: !installments, disabled: !installments });
+            $('#installment-advance-field').prop('hidden', !applyAdvance);
+            $('#installment_advance').prop('disabled', !applyAdvance);
             const excess = total_receivable >= 0 ? Math.max(0, -balance) : 0;
             $('#payment-method-required').toggleClass('d-none', paid <= 0);
             $('#advance_amount').val(advance.toFixed(2));

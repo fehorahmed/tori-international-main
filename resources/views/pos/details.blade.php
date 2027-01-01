@@ -165,6 +165,9 @@
                                 @endif
                             </tbody>
                         </table>       
+                        @if($sale->installmentPlan)
+                            @include('sales.installment_schedule', ['plan' => $sale->installmentPlan])
+                        @endif
                         @if($sale->notes)
                             <div class="row m-0 pt-2 pb-2 header-common-info">
                                 <div class="col-12">
@@ -190,6 +193,11 @@
                         </div>
                     </div>
                 </div>
+                @if($sale->installmentPlan)
+                    <div class="card-body pt-0">
+                        @include('sales.installment_collection', ['plan' => $sale->installmentPlan])
+                    </div>
+                @endif
                 <!-- /.card-body -->
             </div>
         </div>

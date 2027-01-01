@@ -136,6 +136,7 @@ class CustomerPaymentController extends Controller
             ->whereNotIn('status', [1, 4])
             ->where('type', '!=', SaleType::$PRE_ORDER)
             ->whereColumn('total', '>', 'paid')
+            ->doesntHave('installmentPlan')
             ->get();
             
         // Calculate available advance
@@ -186,7 +187,7 @@ class CustomerPaymentController extends Controller
         $remaining_opening_due = max(0, $opening_balance - $paid_opening_due);
         
         $totalDue = $remaining_opening_due;
-        $unpaidOrders = SaleOrder::where('customer_id', $customer->id)->whereNotIn('status', [1, 4])->where('type', '!=', SaleType::$PRE_ORDER)->whereColumn('total', '>', 'paid')->get();
+        $unpaidOrders = SaleOrder::where('customer_id', $customer->id)->whereNotIn('status', [1, 4])->where('type', '!=', SaleType::$PRE_ORDER)->whereColumn('total', '>', 'paid')->doesntHave('installmentPlan')->get();
         foreach($unpaidOrders as $order) {
             $totalDue += ($order->total - $order->paid);
         }
@@ -215,6 +216,11 @@ class CustomerPaymentController extends Controller
 
         try {
             $customer = Supplier::lockForUpdate()->findOrFail($customer->id);
+            $allocatedOrderIds = collect($allocations)->where('type', 'order')->pluck('id');
+            if (SaleOrder::whereIn('id', $allocatedOrderIds)->has('installmentPlan')->exists()) {
+                DB::rollBack();
+                return redirect()->back()->with('error', 'Use Collect Installment on the invoice for scheduled payments.');
+            }
             $availableAdvance = $useAdvance ? $customer->availableSalesAdvance() : 0;
             $unallocated = round($totalReceive + $availableAdvance - $totalAllocated, 2);
             if ($unallocated < 0) {

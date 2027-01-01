@@ -78,6 +78,12 @@
                             </div>
                         </div>
 
+                        @php
+                            $user = auth()->user();
+                            $activeBranch = $user->activeConcernId();
+                            $canViewOtherBranches = \App\Support\ReportBranch::allowed();
+                            $isHeadOffice = $user->active_sister_concern?->is_head_office;
+                        @endphp
                         @foreach($accountHeads as $accountHead)
                             <?php
 
@@ -95,7 +101,7 @@
 
                             <table class="table table-bordered" style="">
                                     <tr>
-                                        <th colspan="6" style="font-size: 20px">
+                                        <th colspan="7" style="font-size: 20px">
                                             A/C Name :
                                             @if(($accountHead->accountGroup->name ?? '') != ($accountHead->name ?? ''))
                                                 {{$accountHead->accountGroup->name ?? '' }}: {{ $accountHead->name ?? '' }}
@@ -109,7 +115,8 @@
                                     <tr>
                                         <th width="5%" class="text-center">SL</th>
                                         <th width="10%" class="text-center">Date</th>
-                                        <th width="35%" class="text-left">Transaction Details</th>
+                                        <th width="15%" class="text-center">Invoice / Reference</th>
+                                        <th width="25%" class="text-left">Transaction Details</th>
                                         <th width="15%" class="text-right">Amount Out</th>
                                         <th width="15%" class="text-right">Amount In</th>
                                         <th width="15%" class="text-right">Balance</th>
@@ -126,6 +133,7 @@
                                     <tr>
                                         <td class="text-center">{{ $sl++ }}</td>
                                         <td class="text-center">{{ request('start_date') }}</td>
+                                        <td class="text-center">—</td>
                                         <td class="text-left">Opening Balance</td>
                                         <td class="text-right">
                                             @if($openingBalance < 0)
@@ -184,16 +192,54 @@
                                             if($notes) {
                                                 $particulars .= ($particulars ? ' - ' : '') . $notes;
                                             }
-                                            if(!$particulars && $transaction->voucher) {
-                                                $particulars = 'Voucher: ' . $transaction->voucher_no;
+                                            $voucher = $transaction->voucher;
+                                            $sale = $transaction->saleOrder ?? $voucher?->saleOrder;
+                                            $return = $voucher?->salesReturn;
+                                            $voucherNo = $voucher?->voucher_no ?: $transaction->voucher_no;
+                                            $voucherPermission = match ((int) $voucher?->voucher_type) {
+                                                \App\Enumeration\VoucherType::$JOURNAL_VOUCHER => 'journal_voucher',
+                                                \App\Enumeration\VoucherType::$COLLECTION_VOUCHER => 'receipt_voucher',
+                                                \App\Enumeration\VoucherType::$PAYMENT_VOUCHER => 'payment_voucher',
+                                                \App\Enumeration\VoucherType::$CONTRA_VOUCHER => 'contra_voucher',
+                                                default => null,
+                                            };
+                                            $voucherUrl = $voucherPermission && $user->can($voucherPermission)
+                                                && ($canViewOtherBranches || $voucher->sister_concern_id == $activeBranch)
+                                                    ? route('voucher.details', $voucher) : null;
+
+                                            [$invoiceRoute, $invoicePermission] = match ((int) $sale?->type) {
+                                                \App\Enumeration\SaleType::$CORPORATE => ['corporate-sales.show', 'corporate_sales'],
+                                                \App\Enumeration\SaleType::$DEALER => ['dealer-sales.show', 'dealer_sales'],
+                                                \App\Enumeration\SaleType::$PRE_ORDER => ['pre-orders.show', 'pre_orders'],
+                                                default => ['sales.details', 'sales'],
+                                            };
+                                            $reference = $return?->return_no ?: ($sale?->order_no ?: $voucherNo);
+                                            $referenceUrl = match (true) {
+                                                filled($return?->return_no) && $user->can('returns_management') && $user->can('sales_return')
+                                                    => route('returns-management.sales-returns.show', $return),
+                                                blank($return?->return_no) && filled($sale?->order_no) && $user->can($invoicePermission)
+                                                    && ($invoiceRoute !== 'sales.details' || $sale->sister_concern_id == $activeBranch || $isHeadOffice)
+                                                    => route($invoiceRoute, $sale),
+                                                default => $voucherUrl,
+                                            };
+
+                                            if (!$particulars && $voucher) {
+                                                $particulars = 'Voucher: ' . $voucherNo;
                                             }
                                         @endphp
                                         <tr>
                                             <td class="text-center">{{ $sl++ }}</td>
                                             <td class="text-center">{{ \Carbon\Carbon::parse($transaction->date)->format('d-m-Y') }}</td>
+                                            <td class="text-center">
+                                                @if($reference && $referenceUrl)
+                                                    <a target="_blank" rel="noopener" href="{{ $referenceUrl }}">{{ $reference }}</a>
+                                                @else
+                                                    {{ $reference ?: '—' }}
+                                                @endif
+                                            </td>
                                             <td class="text-left">
-                                                @if($transaction->voucher)
-                                                    <a target="_blank" href="{{ route('voucher.details', ['voucher' => $transaction->voucher->id, 'voucher_type' => $transaction->voucher->voucher_type]) }}">{{ $particulars }}</a>
+                                                @if($voucherUrl)
+                                                    <a target="_blank" rel="noopener" href="{{ $voucherUrl }}">{{ $particulars }}</a>
                                                 @else
                                                     {{ $particulars }}
                                                 @endif
@@ -209,7 +255,7 @@
                                     @endforeach
 
                                     <tr>
-                                        <th colspan="3" class="text-right">Total :</th>
+                                        <th colspan="4" class="text-right">Total :</th>
                                         <th class="text-right">{{ number_format($totalAmountOut, 2) }}</th>
                                         <th class="text-right">{{ number_format($totalAmountIn, 2) }}</th>
                                         <th class="text-right">{{ number_format($runningBalance, 2) }}</th>

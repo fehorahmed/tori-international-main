@@ -2,6 +2,7 @@
 
 namespace App\Models\Account;
 
+use App\Models\Sales\SaleOrder;
 use App\Models\Sales\Service\Service;
 use App\Models\StockConversion\StockConversion;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -32,6 +33,11 @@ class Transaction extends Model
     {
         return $this->belongsTo(AccountHead::class,'target_account_head_id');
     }
+    public function saleOrder()
+    {
+        return $this->belongsTo(SaleOrder::class);
+    }
+
     public function voucher()
     {
         return $this->belongsTo(Voucher::class);

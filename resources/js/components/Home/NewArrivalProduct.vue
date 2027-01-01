@@ -1,5 +1,8 @@
 <template>
-    <div class="container custom_container t_pro_container  animate__animated animate__fadeInUp mt-4">
+    <div
+        v-if="loading || newProducts.length"
+        class="container custom_container t_pro_container animate__animated animate__fadeInUp mt-4"
+    >
         <div class="row">
             <div class="col-12 text-center">
                 <div>
@@ -10,7 +13,7 @@
         </div> <!-- row -->
 
         <div class="storefront-product-grid">
-            <ProductCard v-if="!homeLoading" :products="newProducts" />
+            <ProductCard v-if="newProducts.length" :products="newProducts" />
             <ProductCardSkelton v-else v-for="n in 6" :key="n"/>
         </div>
         <div class="text-center mt-4" v-if="newProducts.length < total">

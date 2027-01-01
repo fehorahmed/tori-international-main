@@ -19,6 +19,39 @@
     </div>
 </div>
 
+<section aria-labelledby="installment-collection-title" class="mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+        <h2 id="installment-collection-title" class="h5 mb-0">Today's Installment Collection</h2>
+        <time class="text-muted" datetime="{{ $collectionDate }}">{{ \Carbon\CarbonImmutable::parse($collectionDate)->format('d M Y') }}</time>
+    </div>
+    <div class="row">
+        @foreach([
+            ['key' => 'target', 'label' => 'To Collect Today', 'icon' => 'fa-calendar-day', 'color' => 'primary'],
+            ['key' => 'collected', 'label' => 'Collected Today', 'icon' => 'fa-check-circle', 'color' => 'success'],
+            ['key' => 'remaining', 'label' => 'Remaining Today', 'icon' => 'fa-hourglass-half', 'color' => 'danger'],
+        ] as $metric)
+            <div class="col-md-4 mb-3 mb-md-0">
+                <div class="premium-card h-100 border-top border-{{ $metric['color'] }}">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-start justify-content-between">
+                            <div>
+                                <div class="premium-title mb-2 text-dark">{{ $metric['label'] }}</div>
+                                <div class="premium-number text-dark">৳ {{ number_format($installmentCollection[$metric['key']] / 100, 2) }}</div>
+                            </div>
+                            <i class="fas {{ $metric['icon'] }} text-{{ $metric['color'] }} mt-1" aria-hidden="true"></i>
+                        </div>
+                        @if($metric['key'] === 'target')
+                            <div class="small text-muted mt-2">Includes overdue installments.</div>
+                        @elseif($metric['key'] === 'collected' && $installmentCollection['early'] > 0)
+                            <div class="small text-muted mt-2">Includes ৳ {{ number_format($installmentCollection['early'] / 100, 2) }} paid toward future installments.</div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    </div>
+</section>
+
 <!-- Key Metrics Cards -->
 <div class="row">
     <!-- Total Invoices -->

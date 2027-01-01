@@ -121,7 +121,13 @@ class Supplier extends Authenticatable
 
     public function availableSalesAdvance(?float $netBalance = null): float
     {
-        return max(0, round(-($netBalance ?? $this->customer_current_balance), 2));
+        // Scheduled debt is collected separately and must not consume unapplied advance.
+        $scheduledDebt = \App\Models\Sales\SalesInstallmentPlan::whereHas(
+            'saleOrder', fn ($query) => $query->where('customer_id', $this->id)
+        )->selectRaw('COALESCE(SUM(principal_minor + charge_minor - collected_minor), 0) AS outstanding')
+            ->value('outstanding');
+
+        return max(0, round($scheduledDebt / 100 - ($netBalance ?? $this->customer_current_balance), 2));
     }
 
     public function getTotalSupplierPaidAttribute()

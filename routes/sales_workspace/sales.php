@@ -55,6 +55,8 @@ Route::middleware('permission:sales')->group(function () {
     Route::get('pos/{saleOrder?}', [SalesController::class, 'pos'])->name('pos')->middleware('permission:sales_create|sales_edit');
     Route::get('sales-datatable', [SalesController::class, 'dataTable'])->name('sales.datatable');
     Route::get('sales-details/{sale}', [SalesController::class, 'details'])->name('sales.details');
+    Route::post('sales/{sale}/installments/collect', [SalesController::class, 'collectInstallment'])
+        ->name('sales.installments.collect')->middleware('permission:sales_payment_receive');
     Route::get('sales-sm-details/{sale}', [SalesController::class, 'smDetails'])->name('sales.sm_details');
     Route::get('sales/{sale}/print', [SalesController::class, 'printInvoice'])->name('sales.print');
     Route::resource('sales', SalesController::class)->except('show')->middlewareFor(['create','store'],'permission:sales_create')->middlewareFor(['edit','update'],'permission:sales_edit')->middlewareFor('destroy','permission:sales_delete');
@@ -148,6 +150,8 @@ Route::middleware('permission:sales_reports')->group(function () {
     Route::get('invoice-profit-loss-report', [ReportController::class, 'invoiceProfitLossReport'])->name('report.invoice_profit_loss')->middleware('permission:sale_report');
     Route::get('product-profit-loss-report', [ReportController::class, 'productProfitLossReport'])->name('report.product_profit_loss')->middleware('permission:sale_report');
     Route::get('customer-due-report', [ReportController::class, 'customerDueReport'])->name('report.customer_due')->middleware('permission:customer_due_report');
+    Route::get('sales-installment-report', [SalesController::class, 'installmentReport'])
+        ->name('report.sales_installments')->middleware('permission:customer_due_report');
     Route::get('customer-ledger', [ReportController::class, 'customerLedger'])->name('report.customer_ledger')->middleware('permission:customer_report');
     Route::get('customer-report', [ReportController::class, 'customerReport'])->name('report.customer')->middleware('permission:customer_report');
 });

@@ -527,22 +527,6 @@
             });
             $('#category').trigger('change');
 
-            function slugify(text) {
-                return text
-                    .toString()
-                    .toLowerCase()
-                    .trim()
-                    .replace(/[\s\W-]+/g, '-') // Replace spaces and non-word characters with -
-                    .replace(/^-+|-+$/g, ''); // Remove leading/trailing dashes
-            }
-
-            $(document).ready(function () {
-                $('input[name="name"]').on('keyup change paste', function () {
-                    var name = $(this).val();
-                    var slug = slugify(name);
-                    $('input[name="slug"]').val(slug);
-                });
-            });
         });
     </script>
 @endsection

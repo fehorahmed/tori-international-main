@@ -121,6 +121,8 @@ Route::middleware('permission:ecommerce_blog_edit')->group(function () {
 //Product
 Route::middleware('permission:ecommerce_product')->group(function () {
     Route::get('ecommerce/product', [EcomProductController::class, 'index'])->name('ecom_product');
+    Route::patch('ecommerce/product/bulk-update', [EcomProductController::class, 'bulkUpdate'])
+        ->middleware('permission:ecommerce_product_edit')->name('ecom_product.bulk_update');
     Route::get('ecommerce/product-datatable', [EcomProductController::class, 'dataTable'])->name('ecom_product.datatable');
     Route::get('ecommerce/get-sub-category', [EcomProductController::class, 'productSubCategory'])->name('get_product_sub_category');
 });

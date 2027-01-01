@@ -10,6 +10,7 @@ use App\Models\Settings\Product;
 use App\Models\Ecommerce\ProductImage;
 use App\Models\Settings\SubCategory;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use App\Models\Settings\Unit;
 use Exception;
 use Illuminate\Support\Str;
@@ -24,11 +25,19 @@ class EcomProductController extends Controller
 {
     use UploadTrait;
 
+    private const HIGHLIGHT_FIELDS = [
+        'is_featured' => 'Featured',
+        'is_trending' => 'Trending',
+        'is_best_selling' => 'Best Selling',
+        'is_new_arrival' => 'New Arrival',
+    ];
+
     public function index()
     {
         return view('ecommerce.product.all', [
             'categories' => Category::orderBy('name')->get(['id', 'name']),
             'brands' => Brand::orderBy('name')->get(['id', 'name']),
+            'merchandisingFlags' => self::HIGHLIGHT_FIELDS,
         ]);
     }
 
@@ -230,14 +239,9 @@ class EcomProductController extends Controller
     public function editPost(Product $product, Request $request) {
         abort_if($product->isPackage(), 403, 'Edit packages from Product Packages.');
         abort_if(!auth()->user()->can('ecommerce_product_edit'), 403);
-        $request->validate([
+        $data = $request->validate([
             'name' => 'required|string|max:255',
-            'slug' => [
-                'nullable',
-                'string',
-                'max:255',
-                Rule::unique('products', 'slug')->ignore($product->id),
-            ],
+            'slug' => 'nullable|string|max:255',
             'description' => 'nullable',
             'short_description' => 'nullable',
             'brand' => 'nullable',
@@ -261,6 +265,14 @@ class EcomProductController extends Controller
 
         ]);
 
+        $slug = ($data['slug'] ?? null) ?: Str::slug($data['name']);
+        // Existing products can share a legacy slug; only validate a new slug for uniqueness.
+        if ($slug !== $product->slug || $slug === '') {
+            validator(['slug' => $slug], [
+                'slug' => ['required', 'max:255', Rule::unique('products', 'slug')->ignore($product)],
+            ])->validate();
+        }
+
         \App\Services\Membership\DiscountService::validateRates($request->discount, $request->input('member_discount_percent') ?? $product->member_discount_percent ?? 0);
         $image = null;
         $previousImage = null;
@@ -273,7 +285,6 @@ class EcomProductController extends Controller
                 $product->image = $image;
             }
 
-            $slug = $request->slug ?: Str::slug($request->name);
             $product->name = $request->name;
             $product->slug = $slug;
             $product->unit_id = $request->unit;
@@ -468,6 +479,29 @@ class EcomProductController extends Controller
             'success' => true,
             'message' => 'ছবিটি সফলভাবে ডিলিট করা হয়েছে।'
         ]);
+    }
+
+    public function bulkUpdate(Request $request)
+    {
+        $data = $request->validate([
+            'product_ids' => ['required', 'array', 'list', 'min:1'],
+            'product_ids.*' => ['required', 'integer', 'min:1', 'distinct'],
+            'field' => ['required', 'string', Rule::in([...array_keys(self::HIGHLIGHT_FIELDS), 'is_show'])],
+            'value' => ['required', 'integer', 'in:0,1'],
+        ]);
+
+        DB::transaction(function () use ($data) {
+            $productIds = Product::whereKey($data['product_ids'])->orderBy('id')->lockForUpdate()->pluck('id');
+            if ($productIds->count() !== count($data['product_ids'])) {
+                throw ValidationException::withMessages([
+                    'product_ids' => 'One or more selected products no longer exist. Clear the selection and try again.',
+                ]);
+            }
+
+            Product::whereKey($productIds->all())->update([$data['field'] => (int) $data['value']]);
+        }, 3);
+
+        return response()->json(['message' => count($data['product_ids']) . ' selected products updated.']);
     }
 
     public function toggleStatus(Product $product)

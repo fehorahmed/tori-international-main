@@ -5,23 +5,22 @@
         <Header></Header>
         <!-- header area end -->
 
-        <div id="home_vertical_menu" class="container custom_container mt-3">
-            <div class="flex flex-col md:flex-row gap-4">
-                <!-- Left Side (Banner Section) -->
-                <div
-                    v-if="setting.banner_image_status_4 == 1"
-                    class="w-full md:w-9/12"
-                >
-                    <BannerSection />
-                </div>
-                <div v-else class="w-full">
+        <div
+            v-if="showMainBanner || hasPromoBanner(4) || hasPromoBanner(5)"
+            id="home_vertical_menu"
+            class="container custom_container mt-3"
+            :class="{ 'hidden md:block': !showMainBanner && !hasPromoBanner(5) }"
+        >
+            <div v-if="showMainBanner || hasPromoBanner(4)" class="flex flex-col md:flex-row gap-4">
+                <div v-if="showMainBanner" class="w-full" :class="{ 'md:w-9/12': hasPromoBanner(4) }">
                     <BannerSection />
                 </div>
 
                 <!-- Right Side (Sidebar Banner) -->
                 <div
-                    v-if="setting.banner_image_status_4 == 1"
-                    class="hidden md:block w-full md:w-3/12"
+                    v-if="hasPromoBanner(4)"
+                    class="hidden md:block w-full"
+                    :class="{ 'md:w-3/12': showMainBanner }"
                 >
                     <div class="right-banner">
                         <div v-if="!homeLoading" class="banner">
@@ -47,7 +46,7 @@
                     </div>
                 </div>
             </div>
-            <div v-if="setting.banner_image_status_5 == 1" class="flex flex-col">
+            <div v-if="hasPromoBanner(5)" class="flex flex-col">
                 <div class="ad_area">
                     <component
                         v-if="!homeLoading"
@@ -148,14 +147,12 @@
         <NewArrivalProduct />
 
         <div
-            v-if="
-                setting.banner_image_status_1 == 1 || setting.banner_image_status_2 == 1
-            "
+            v-if="hasPromoBanner(1) || hasPromoBanner(2)"
             class="container custom_container banner_container"
         >
             <div class="row bnr_row">
                 <div
-                    v-if="setting.banner_image_status_1 == 1"
+                    v-if="hasPromoBanner(1)"
                     class="col-md-6 col-12 bnr_col"
                 >
                     <div v-if="!homeLoading" class="banner">
@@ -177,7 +174,7 @@
                     </div>
                 </div>
                 <div
-                    v-if="setting.banner_image_status_2 == 1"
+                    v-if="hasPromoBanner(2)"
                     class="col-md-6 col-12 bnr_col"
                 >
                     <div v-if="!homeLoading" class="banner">
@@ -202,6 +199,7 @@
         </div>
 
         <TrendingProduct
+            v-if="homeLoading || trending_products?.length"
             :homeLoading="homeLoading"
             :products="trending_products"
         />
@@ -209,7 +207,7 @@
         <!-- <UsedProduct :homeLoading="homeLoading" :products="used_products" /> -->
 
         <div
-            v-if="setting.banner_image_status_3"
+            v-if="hasPromoBanner(3)"
             class="container custom_container main_banner animate__animated animate__fadeInUp"
         >
             <div class="row">
@@ -233,6 +231,7 @@
         </div>
 
         <FeaturedProduct
+            v-if="featured_products?.length"
             :homeLoading="homeLoading"
             :products="featured_products"
         />
@@ -283,6 +282,9 @@ export default {
             "homeLoading",
             "setting",
         ]),
+        showMainBanner() {
+            return this.homeLoading || this.banners?.length > 0;
+        },
         bannerFiveLink() {
             const link = this.setting.banner_image_link_5?.trim();
             if (!link) return undefined;
@@ -307,6 +309,10 @@ export default {
     },
     methods: {
         ...mapActions("home", ["fetchHomeData"]),
+        hasPromoBanner(index) {
+            return this.setting?.[`banner_image_status_${index}`] == 1
+                && Boolean(this.setting[`banner_image_${index}`]?.trim());
+        },
     },
     components: {
         CampaignBanners,

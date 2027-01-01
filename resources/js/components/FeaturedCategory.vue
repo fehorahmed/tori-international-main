@@ -1,5 +1,6 @@
 <template>
     <div
+        v-if="categoryLoading || f_categories?.length"
         id="featured_category"
         class="container custom_container t_cat_container animate__animated animate__fadeInUp mt-4 mb-2"
     >

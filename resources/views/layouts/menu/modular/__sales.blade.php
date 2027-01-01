@@ -224,6 +224,13 @@
                     <p>Customer Due Report</p>
                 </a>
             </li>
+            <li class="nav-item">
+                <a href="{{ route('report.sales_installments') }}"
+                    class="nav-link {{ $currentRoute == 'report.sales_installments' ? 'active' : '' }}">
+                    <i class="nav-icon fas fa-calendar-check"></i>
+                    <p>Sales Installment Report</p>
+                </a>
+            </li>
         @endif
 
 

@@ -13,6 +13,7 @@
                     url: "{{ route('get_districts') }}",
                     data: { divisionId: divisionId }
                 }).done(function( data ) {
+                    if ($('#division_id').val() !== divisionId) return;
                     $.each(data, function( index, item ) {
                         $('#district_id').append('<option value="'+item.id+'">'+item.name+'</option>');
                     });
@@ -33,6 +34,7 @@
                     url: "{{ route('get_upazilas') }}",
                     data: { districtId: districtId }
                 }).done(function( data ) {
+                    if ($('#district_id').val() !== districtId) return;
                     $.each(data, function( index, item ) {
                         $('#upazila_id').append('<option value="'+item.id+'">'+item.name+'</option>');
                     });
@@ -44,6 +46,7 @@
                     url: "{{ route('get_pourashavas') }}",
                     data: { districtId: districtId }
                 }).done(function( data ) {
+                    if ($('#district_id').val() !== districtId || $('#upazila_id').val()) return;
                     $.each(data, function( index, item ) {
                         $('#union_id').append('<option value="pourashava_'+item.id+'">'+item.name+' (P)</option>');
                     });
@@ -66,6 +69,7 @@
                     url: "{{ route('get_pourashavas') }}",
                     data: { districtId: districtId }
                 }).done(function( data ) {
+                    if ($('#district_id').val() !== districtId || $('#upazila_id').val() !== upazilaId) return;
                     $.each(data, function( index, item ) {
                         $('#union_id').append('<option value="pourashava_'+item.id+'">'+item.name+' (P)</option>');
                     });
@@ -77,6 +81,7 @@
                             url: "{{ route('get_unions') }}",
                             data: { upazilaId: upazilaId }
                         }).done(function( data ) {
+                            if ($('#district_id').val() !== districtId || $('#upazila_id').val() !== upazilaId) return;
                             $.each(data, function( index, item ) {
                                 $('#union_id').append('<option value="union_'+item.id+'">'+item.name+' (U)</option>');
                             });
@@ -105,6 +110,7 @@
                     url: "{{ route('get_villages') }}",
                     data: data
                 }).done(function (response) {
+                    if ($('#union_id').val() !== val) return;
                     $.each(response, function (index, item) {
                         targetEl.append('<option value="' + item.id + '">' + item.name + '</option>');
                     });

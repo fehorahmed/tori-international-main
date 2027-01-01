@@ -32,6 +32,9 @@ class SalesReturnService
             $sisterConcernId = auth()->user()->sister_concern_id;
             $userId = auth()->id();
             $sale = SaleOrder::withExists(['serviceItems', 'saleOrderItems'])->find($data['sale_order_id'] ?? null);
+            if ($sale?->installmentPlan()->exists()) {
+                throw ValidationException::withMessages(['sale_order_id' => 'Returns are not supported on installment invoices.']);
+            }
             if ($sale?->service_items_exists && !$sale->sale_order_items_exists) {
                 throw ValidationException::withMessages(['sale_order_id' => 'A service-only invoice has no stock items to return.']);
             }

@@ -7,6 +7,7 @@
         @media print {
             @page { size: auto; margin: .5in !important; }
             .signature-area { position: fixed; bottom: 10px; left: 0; width: 100%; }
+            .signature-area.installment-signature { position: static; }
             .btn-print { display: none; }
             .main-footer { display: none !important; }
             .content-header { display: none !important; }
@@ -76,6 +77,9 @@
                                 <tr><th colspan="7" class="text-right">Due</th><th class="text-right">{{ number_format($sale->due, 2) }}</th></tr>
                             </tbody>
                         </table>
+                        @if($sale->installmentPlan)
+                            @include('sales.installment_schedule', ['plan' => $sale->installmentPlan])
+                        @endif
                         @if($sale->notes)
                             <div class="row pt-2 pb-2">
                                 <div class="col-12">
@@ -83,7 +87,7 @@
                                 </div>
                             </div>
                         @endif
-                        <div class="row pt-5 signature-area">
+                        <div class="row pt-5 signature-area {{ $sale->installmentPlan ? 'installment-signature' : '' }}">
                             <div class="col text-center"><strong>{{ $sale->user->name ?? '' }}</strong><br>Created By</div>
                             <div class="col text-center"><strong>_________________</strong><br>Authorized Signature</div>
                         </div>

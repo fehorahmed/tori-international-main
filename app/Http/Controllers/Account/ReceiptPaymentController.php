@@ -795,6 +795,7 @@ class ReceiptPaymentController extends Controller
 
     public function edit(Voucher $voucher, Request $request)
     {
+        abort_if($voucher->saleOrder?->installmentPlan()->exists(), 403, 'Installment invoice vouchers cannot be changed separately.');
         abort_if($voucher->isPartOfSaleOverpayment(), 403, 'Receipts for a sale overpayment cannot be changed separately.');
         abort_if($voucher->employeeAdvance()->exists(), 403, 'Employee advance vouchers are managed from Payroll.');
         abort_if($voucher->isReferralReward() || $voucher->isMembershipCashout() || $voucher->isMembershipTransfer() || $voucher->isMembershipRegistrationFee() || $voucher->isPackageSale(), 403, 'System payment vouchers are locked.');
@@ -842,6 +843,7 @@ class ReceiptPaymentController extends Controller
 
     public function update(Voucher $voucher, Request $request)
     {
+        abort_if($voucher->saleOrder?->installmentPlan()->exists(), 403, 'Installment invoice vouchers cannot be changed separately.');
         abort_if($voucher->isPartOfSaleOverpayment(), 403, 'Receipts for a sale overpayment cannot be changed separately.');
         abort_if($voucher->employeeAdvance()->exists(), 403, 'Employee advance vouchers are managed from Payroll.');
         abort_if($voucher->isReferralReward() || $voucher->isMembershipCashout() || $voucher->isMembershipTransfer() || $voucher->isMembershipRegistrationFee() || $voucher->isPackageSale(), 403, 'System payment vouchers are locked.');
@@ -1183,6 +1185,7 @@ class ReceiptPaymentController extends Controller
      */
     public function destroy(Voucher $voucher)
     {
+        abort_if($voucher->saleOrder?->installmentPlan()->exists(), 403, 'Installment invoice vouchers cannot be changed separately.');
         abort_if($voucher->isPartOfSaleOverpayment(), 403, 'Receipts for a sale overpayment cannot be changed separately.');
         abort_if($voucher->employeeAdvance()->exists(), 403, 'Employee advance vouchers are managed from Payroll.');
         abort_if($voucher->isReferralReward() || $voucher->isMembershipCashout() || $voucher->isMembershipTransfer() || $voucher->isMembershipRegistrationFee() || $voucher->isPackageSale(), 403, 'System payment vouchers are locked.');

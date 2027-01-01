@@ -140,6 +140,7 @@ class SalesReturnController extends Controller
     {
         $invoices = SaleOrder::where('customer_id', $request->customer_id)
             ->where('status', '>', 0)
+            ->doesntHave('installmentPlan')
             ->where(fn ($query) => $query->has('saleOrderItems')->orDoesntHave('serviceItems'))
             ->orderBy('id', 'desc')
             ->get();

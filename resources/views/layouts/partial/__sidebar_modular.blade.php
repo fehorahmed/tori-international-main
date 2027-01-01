@@ -49,7 +49,7 @@
         'sales' => [
             'sales.', 'customer-payment.', 'customer.', 'pre-orders.', 'advance-sales.', 'emi-sales.', 
             'sales-return.', 'corporate-customer.', 'corporate-sales.', 'dealer.', 
-            'dealer-sales.', 'pos', 'report.sale', 'report.day_wise_sales', 'report.customer_due', 'report.customer', 'service.', 'service-catalog.', 'tasks.',
+            'dealer-sales.', 'pos', 'report.sale', 'report.day_wise_sales', 'report.customer_due', 'report.sales_installments', 'report.customer', 'service.', 'service-catalog.', 'tasks.',
             'report.invoice_profit_loss', 'report.product_profit_loss'
         ],
         'ecommerce' => ['offer-campaigns.', 'product-packages.', 'package-orders.', 'membership-app.',
