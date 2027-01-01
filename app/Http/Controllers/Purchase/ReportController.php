@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Purchase;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Purchase\PurchaseOrder;
+use App\Models\Purchase\PurchaseOrderItem;
 use App\Models\Supplier;
 use App\Models\Settings\Category;
+use App\Models\Settings\Product;
 use App\Models\BranchManagement\SisterConcern;
 use App\Enumeration\SupplierType;
 use Carbon\Carbon;
@@ -56,14 +58,24 @@ class ReportController extends Controller
     }
 
     public function purchaseReport(Request $request) {
-        $orders = [];
+        $reportProducts = Product::withTrashed()->whereIn('id', PurchaseOrderItem::select('product_id')
+            ->whereIn('purchase_order_id', PurchaseOrder::select('id')->whereReportBranch('sister_concern_id')));
         $suppliers = Supplier::whereReportBranch('origin_sister_concern_id')
             ->where('type', SupplierType::$SUPPLIER)
             ->get();
         
         $query = PurchaseOrder::with('supplier');
         if ($request->has('search')) {
+            $productId = $request->validate(['product' => ['nullable', 'integer', 'min:1']])['product'] ?? null;
+            $selectedProduct = $productId ? $reportProducts->findOrFail($productId, ['id', 'name', 'code']) : null;
             $query->whereReportBranch('sister_concern_id');
+
+            if ($selectedProduct) {
+                $items = fn ($items) => $items->where('product_id', $selectedProduct->id);
+                $query->whereHas('purchaseItems', $items)
+                    ->withSum(['purchaseItems as item_quantity' => $items], 'quantity')
+                    ->withSum(['purchaseItems as item_value' => $items], DB::raw('quantity * unit_price'));
+            }
 
             if ($request->supplier != ''){
                 $query = $query->where('supplier_id', $request->supplier);
@@ -91,11 +103,12 @@ class ReportController extends Controller
 
             $orders = $query->get();
             
-            return view('purchase.reports.purchase_report_data', compact('orders'));
+            return view('purchase.reports.purchase_report_data', compact('orders', 'selectedProduct'));
         }
         $sister_concerns = SisterConcern::where('status', 1)->get();
         $divisions = Division::orderBy('name')->get();
-        return view('purchase.reports.purchase', compact('suppliers', 'sister_concerns', 'divisions'));
+        $products = $reportProducts->orderBy('name')->get(['id', 'name', 'code']);
+        return view('purchase.reports.purchase', compact('suppliers', 'sister_concerns', 'divisions', 'products'));
     }
 
     public function purchaseDetailsReport(Request $request) {

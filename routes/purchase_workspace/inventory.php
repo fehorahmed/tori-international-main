@@ -25,6 +25,7 @@ Route::post('inventory/opening-stock/destroy/{id}', [InventoryController::class,
 // Inventory Reports
 Route::middleware('permission:inventory_reports')->group(function () {
     Route::get('report/stock', [ReportController::class, 'stockReport'])->name('report.stock')->middleware('permission:stock_report');
+    Route::get('report/stock/products', [ReportController::class, 'stockProductOptions'])->name('report.stock.products')->middleware('permission:stock_report');
     Route::get('report/batch-stock', [ReportController::class, 'batchStockReport'])->name('report.batch_stock')->middleware('permission:batch_stock_report');
     Route::get('report/stock-valuation', [ReportController::class, 'stockValuationReport'])->name('report.stock_valuation')->middleware('permission:stock_valuation_report');
     Route::get('report/batch-stock-valuation', [ReportController::class, 'batchStockValuationReport'])->name('report.batch_stock_valuation')->middleware('permission:batch_stock_valuation_report');

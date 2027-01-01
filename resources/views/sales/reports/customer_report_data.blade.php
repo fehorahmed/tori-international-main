@@ -63,6 +63,7 @@
                             <div class="col-12 text-center mb-3">
                                 <h3 style="font-size: 25px"><u><b>Customer Report</b></u></h3>
                                 <h5><b>Branch:</b> {{ \App\Support\ReportBranch::label() }}</h5>
+                                <h5><b>Balances as of:</b> {{ \Carbon\Carbon::parse($balanceDate)->format('d-m-Y') }}</h5>
                             </div>
                         </div>
 
@@ -77,6 +78,11 @@
                                     <th>Email</th>
                                     <th>Address</th>
                                     <th>Status</th>
+                                    <th class="text-right">Opening Balance</th>
+                                    <th class="text-right">Total Sales</th>
+                                    <th class="text-right">Total Paid</th>
+                                    <th class="text-right">Ledger Adjustments</th>
+                                    <th class="text-right">Current Balance</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -95,7 +101,14 @@
                                             @endif
                                         </td>
                                         <td>{{ $customer->member_no ?? 'N/A' }}</td>
-                                        <td>{{ $customer->name }}</td>
+                                        <td>
+                                            <a href="{{ route('report.customer_ledger', [
+                                                'customer_id' => $customer->id,
+                                                'report_branch_id' => $branchId ?? 'all',
+                                                'start_date' => $ledgerStartDate,
+                                                'end_date' => $balanceDate,
+                                            ]) }}">{{ $customer->name }}</a>
+                                        </td>
                                         <td>{{ $customer->mobile_no ?? 'N/A' }}</td>
                                         <td>{{ $customer->email ?? 'N/A' }}</td>
                                         <td>{{ $customer->village ? $customer->village->name : ($customer->address ?? 'N/A') }}</td>
@@ -106,10 +119,23 @@
                                                 <span class="text-danger font-weight-bold">Inactive</span>
                                             @endif
                                         </td>
+                                        <td class="text-right text-nowrap">{{ number_format($customer->real_opening_balance, 2) }}</td>
+                                        <td class="text-right text-nowrap">{{ number_format($customer->total_sales, 2) }}</td>
+                                        <td class="text-right text-nowrap">{{ number_format($customer->total_paid, 2) }}</td>
+                                        <td class="text-right text-nowrap">{{ number_format($customer->ledger_adjustments, 2) }}</td>
+                                        <td class="text-right text-nowrap">
+                                            @if($customer->real_current_balance > 0)
+                                                <span class="text-danger">Due {{ number_format($customer->real_current_balance, 2) }}</span>
+                                            @elseif($customer->real_current_balance < 0)
+                                                <span class="text-success">Advance {{ number_format(abs($customer->real_current_balance), 2) }}</span>
+                                            @else
+                                                0.00
+                                            @endif
+                                        </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="8" class="text-center text-danger">No customers found</td>
+                                        <td colspan="13" class="text-center text-danger">No customers found</td>
                                     </tr>
                                 @endforelse
                             </tbody>

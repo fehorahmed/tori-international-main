@@ -79,6 +79,9 @@
                             </div>
                         </div>
 
+                        @if($selectedProduct)
+                            <p><strong>Product:</strong> {{ $selectedProduct->name }} @if($selectedProduct->code) ({{ $selectedProduct->code }}) @endif</p>
+                        @endif
                         <table class="table table-bordered">
                             <thead>
                             <tr class="bg-light">
@@ -86,6 +89,10 @@
                                 <th class="text-center">Date</th>
                                 <th class="text-center">Invoice No</th>
                                 <th class="text-center">Supplier</th>
+                                @if($selectedProduct)
+                                    <th class="text-center">Item Qty</th>
+                                    <th class="text-center">Item Subtotal</th>
+                                @endif
                                 <th class="text-center">Total</th>
                                 <th class="text-center">Paid</th>
                                 <th class="text-center">Due</th>
@@ -98,6 +105,10 @@
                                         <td class="text-center">{{ \Carbon\Carbon::parse($order->date)->format('d-m-Y') }}</td>
                                         <td class="text-center"><a target="_blank" href="{{ route('purchase.details',['purchase'=>$order->id]) }}">{{ $order->order_no }}</a></td>
                                         <td class="text-center">{{ $order->supplier->name??'' }}</td>
+                                        @if($selectedProduct)
+                                            <td class="text-right">{{ number_format($order->item_quantity, 2) }}</td>
+                                            <td class="text-right">{{ number_format($order->item_value, 2) }}</td>
+                                        @endif
                                         <td class="text-right">{{ number_format($order->total,2) }}</td>
                                         <td class="text-right">{{ number_format($order->paid,2) }}</td>
                                         <td class="text-right">{{ number_format($order->due,2) }}</td>
@@ -105,6 +116,10 @@
                                 @endforeach
                                 <tr>
                                     <th colspan="4" class="text-right">Total</th>
+                                    @if($selectedProduct)
+                                        <th class="text-right">{{ number_format($orders->sum('item_quantity'), 2) }}</th>
+                                        <th class="text-right">{{ number_format($orders->sum('item_value'), 2) }}</th>
+                                    @endif
                                     <th class="text-right">{{ number_format($orders->sum('total'),2) }}</th>
                                     <th class="text-right">{{ number_format($orders->sum('paid'),2) }}</th>
                                     <th class="text-right">{{ number_format($orders->sum('due'),2) }}</th>

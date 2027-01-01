@@ -51,13 +51,25 @@
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
-                                    <label for="product">Product</label>
-                                    <select name="product" id="product" class="form-control select2">
-                                        <option value="">All Product</option>
+                                    <label for="product">Product / Item</label>
+                                    <select name="product" id="product" class="form-control select2" data-placeholder="All Products">
+                                        <option value="">All Products</option>
                                         @foreach($products as $product)
-                                            <option {{ request('product') == $product->id ? 'selected' : '' }} value="{{ $product->id }}">{{ $product->name }}</option>
+                                            <option {{ request('product') == $product->id ? 'selected' : '' }} value="{{ $product->id }}">{{ $product->name }}{{ $product->code ? ' — '.$product->code : '' }}</option>
                                         @endforeach
                                     </select>
+                                    <div id="product-options-message" class="small text-muted" role="status" hidden></div>
+                                    @error('product')<div class="text-danger">{{ $message }}</div>@enderror
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="date">Stock as of</label>
+                                    <input type="date" id="date" name="date" class="form-control"
+                                           value="{{ old('date', request('date')) }}" max="{{ \App\Support\ApplicationDate::today() }}"
+                                           aria-describedby="stock-date-hint">
+                                    <small id="stock-date-hint" class="text-muted">Leave blank for current stock.</small>
+                                    @error('date')<div class="text-danger">{{ $message }}</div>@enderror
                                 </div>
                             </div>
                             <div class="col-md-2">
@@ -78,32 +90,5 @@
 @endsection
 
 @section('script')
-    <script>
-        $(function () {
-            var selectedProduct = '{{ request('product') }}';
-
-            $('#category').change(function () {
-                let categoryId = $(this).val();
-                $('#product').html('<option value="">All Product</option>');
-
-                $.ajax({
-                    method: "GET",
-                    url: "{{ route('product.by_category') }}",
-                    data: { category_id: categoryId }
-                }).done(function (data) {
-                    $.each(data, function (index, item) {
-                        $('#product').append('<option value="' + item.id + '">' + item.name + '</option>');
-                    });
-                    if (selectedProduct) {
-                        $('#product').val(selectedProduct).trigger('change');
-                        selectedProduct = '';
-                    }
-                });
-            });
-
-            if ($('#category').val() !== '') {
-                $('#category').trigger('change');
-            }
-        });
-    </script>
+    @include('inventory.reports.partials.product_options')
 @endsection

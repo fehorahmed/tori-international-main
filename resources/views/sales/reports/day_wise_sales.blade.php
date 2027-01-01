@@ -95,7 +95,6 @@
                                 <th scope="col">Phone</th>
                                 <th scope="col">Customer Address</th>
                                 <th scope="col">Invoice No</th>
-                                <th scope="col" class="text-right">Invoice Payment</th>
                                 <th scope="col">Invoice Date</th>
                                 <th scope="col">Product / Service</th>
                                 <th scope="col">Product Model / Code</th>
@@ -104,6 +103,7 @@
                                 <th scope="col" class="text-right">Total Price</th>
                                 <th scope="col" class="text-right">Discount</th>
                                 <th scope="col" class="text-right">Net Price</th>
+                                <th scope="col" class="text-right">Invoice Payment</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -128,7 +128,6 @@
                                                         <br><small class="text-muted">{{ $branchCodes[$order->sister_concern_id] ?? $order->sister_concern_id }}</small>
                                                     @endif
                                                 </td>
-                                                <td rowspan="{{ $lineCount }}" class="text-right text-nowrap">{{ number_format($order->paid, 2) }}</td>
                                                 <td rowspan="{{ $lineCount }}" class="text-nowrap">{{ \Carbon\Carbon::parse($date)->format('d-m-Y') }}</td>
                                             @endif
                                             <td>{{ $line['name'] }}</td>
@@ -138,6 +137,9 @@
                                             <td class="text-right text-nowrap">{{ $money($line['gross']) }}</td>
                                             <td class="text-right text-nowrap">{{ $money($line['discount']) }}</td>
                                             <td class="text-right text-nowrap">{{ $money($line['net']) }}</td>
+                                            @if($loop->first)
+                                                <td rowspan="{{ $lineCount }}" class="text-right text-nowrap">{{ number_format($order->paid, 2) }}</td>
+                                            @endif
                                         </tr>
                                     @endforeach
                                 @endforeach
@@ -147,13 +149,12 @@
                         </tbody>
                         <tfoot class="bg-light font-weight-bold">
                             <tr>
-                                <th scope="row" colspan="5">Total</th>
-                                <td class="text-right text-nowrap">{{ number_format($allInvoices->sum(fn ($invoice) => $invoice['order']->paid), 2) }}</td>
-                                <td colspan="4"></td>
+                                <th scope="row" colspan="9">Total</th>
                                 <td class="text-right">{{ number_format($allLines->sum('quantity'), 2) }}</td>
                                 @foreach(['gross', 'discount', 'net'] as $field)
                                     <td class="text-right text-nowrap">{{ $money($allLines->sum($field)) }}</td>
                                 @endforeach
+                                <td class="text-right text-nowrap">{{ number_format($allInvoices->sum(fn ($invoice) => $invoice['order']->paid), 2) }}</td>
                             </tr>
                         </tfoot>
                     </table>

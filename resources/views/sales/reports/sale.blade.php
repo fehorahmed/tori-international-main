@@ -116,6 +116,7 @@
                                            placeholder="Enter End Date">
                                 </div>
                             </div>
+                            @include('layouts.partial.__report_product_filter')
                             <div class="col-md-2">
                                 <div class="form-group">
                                     <label>&nbsp;</label>

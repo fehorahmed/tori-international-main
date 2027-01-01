@@ -8,8 +8,11 @@ use App\Models\Account\AccountHead;
 use App\Models\BranchManagement\SisterConcern;
 use App\Models\Division;
 use App\Models\Sales\SaleOrder;
+use App\Models\Sales\SaleOrderItem;
+use App\Models\Settings\Product;
 use App\Models\Supplier;
 use App\Services\Reports\CustomerDueBalances;
+use App\Support\ApplicationDate;
 use App\Support\ReportBranch;
 use Carbon\Carbon;
 use DB;
@@ -18,12 +21,22 @@ use Illuminate\Http\Request;
 class ReportController extends Controller
 {
     public function saleReport(Request $request){
-        $orders = [];
         $customers = Supplier::whereReportBranch('origin_sister_concern_id')->where('type', SupplierType::$CUSTOMER)->get();
+        $reportProducts = Product::withTrashed()->whereIn('id', SaleOrderItem::select('product_id')
+            ->whereHas('saleOrder', fn ($sales) => $sales->whereReportBranch('sister_concern_id')));
         $query = SaleOrder::with('customer'); 
         
         if ($request->has('search')) {
+            $productId = $request->validate(['product' => ['nullable', 'integer', 'min:1']])['product'] ?? null;
+            $selectedProduct = $productId ? $reportProducts->findOrFail($productId, ['id', 'name', 'code']) : null;
             $query->whereReportBranch('sister_concern_id');
+
+            if ($selectedProduct) {
+                $items = fn ($items) => $items->where('product_id', $selectedProduct->id);
+                $query->whereHas('saleOrderItems', $items)
+                    ->withSum(['saleOrderItems as item_quantity' => $items], 'quantity')
+                    ->withSum(['saleOrderItems as item_value' => $items], DB::raw('quantity * selling_price'));
+            }
 
             if ($request->customer != ''){
                 $query = $query->where('customer_id', $request->customer);
@@ -34,11 +47,12 @@ class ReportController extends Controller
             ]);
             $orders = $query->get();
 
-            return view('sales.reports.sale_report_data', compact('orders'));
+            return view('sales.reports.sale_report_data', compact('orders', 'selectedProduct'));
         }
         $sister_concerns = SisterConcern::where('status',1)->get();
         $divisions = Division::orderBy('name')->get();
-        return view('sales.reports.sale', compact('customers','sister_concerns','divisions'));
+        $products = $reportProducts->orderBy('name')->get(['id', 'name', 'code']);
+        return view('sales.reports.sale', compact('customers','sister_concerns','divisions','products'));
     }
     public function customerDueReport(Request $request)
     {
@@ -105,8 +119,9 @@ class ReportController extends Controller
     public function customerReport(Request $request)
     {
         if ($request->has('search')) {
+            $branchId = ReportBranch::id($request);
             $query = Supplier::whereIn('type', [SupplierType::$CUSTOMER, SupplierType::$CORPORATE_CUSTOMER, SupplierType::$DEALER])
-                ->whereReportBranch('origin_sister_concern_id');
+                ->whereReportBranch('origin_sister_concern_id', $branchId);
 
             if ($request->customer_type) {
                 $query->where('type', $request->customer_type);
@@ -131,9 +146,14 @@ class ReportController extends Controller
                 $query->where('village_id', $request->village_id);
             }
 
-            $customers = $query->orderBy('name')->get();
+            $customers = $query->with('village')->orderBy('name')->get();
+            $balanceDate = ApplicationDate::today();
+            app(CustomerDueBalances::class)->populate($customers, $branchId, endDate: $balanceDate);
 
-            return view('sales.reports.customer_report_data', compact('customers'));
+            $today = Carbon::parse($balanceDate);
+            $ledgerStartDate = Carbon::create($today->year - (int) ($today->month < 7), 7, 1)->toDateString();
+
+            return view('sales.reports.customer_report_data', compact('customers', 'branchId', 'balanceDate', 'ledgerStartDate'));
         }
 
         $divisions = Division::orderBy('name')->get();
@@ -143,11 +163,12 @@ class ReportController extends Controller
 
     public function customerLedger(Request $request)
     {
+        $customerId = $request->validate(['customer_id' => ['nullable', 'integer', 'min:1']])['customer_id'] ?? null;
         $startDate = $request->start_date ? date('Y-m-d', strtotime($request->start_date)) : null;
         $endDate = $request->end_date ? date('Y-m-d', strtotime($request->end_date)) : null;
 
         $customersQuery = Supplier::whereIn('type', [SupplierType::$CUSTOMER, SupplierType::$CORPORATE_CUSTOMER, SupplierType::$DEALER])
-            ->where('status', 1)
+            ->when($customerId, fn ($query) => $query->whereKey($customerId), fn ($query) => $query->where('status', 1))
             ->whereReportBranch('origin_sister_concern_id');
 
         if ($request->division_id) {
@@ -171,19 +192,18 @@ class ReportController extends Controller
         }
 
         $customers = $customersQuery->orderBy('name')->get();
-        $customerIds = $customers->pluck('id')->toArray();
+        $selectedCustomerInfo = $customerId ? $customers->first() : null;
+        abort_if($customerId && !$selectedCustomerInfo, 404);
+        $customerIds = $customers->modelKeys();
 
         $accountHeads = [];
         if ($startDate && $endDate) {
             $previousDay = date('Y-m-d', strtotime('-1 day', strtotime($startDate)));
 
-            $query = AccountHead::where('status', 1)
+            $query = AccountHead::query()
+                ->when($customerId, fn ($query) => $query->withTrashed(), fn ($query) => $query->where('status', 1))
                 ->where('head_type','primary')
                 ->whereIn('supplier_id', $customerIds);
-
-            if ($request->customer_id != '') {
-                $query->where('supplier_id', $request->customer_id);
-            }
 
             $query->with([
                 'openingTransactions' => function ($query) use ($previousDay) {
@@ -215,11 +235,6 @@ class ReportController extends Controller
         }
 
         $divisions = Division::orderBy('name')->get();
-
-        $selectedCustomerInfo = null;
-        if ($request->customer_id != '') {
-            $selectedCustomerInfo = Supplier::find($request->customer_id);
-        }
 
         if ($request->has('search') || $request->has('customer_id')) {
             return view('sales.reports.customer_ledger_report', compact('accountHeads', 'currentDate', 'customers', 'divisions', 'selectedCustomerInfo'));

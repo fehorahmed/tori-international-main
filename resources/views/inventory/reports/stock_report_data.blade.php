@@ -66,6 +66,10 @@
                                 @if(isset($selectedWh))
                                     <h5 class="m-0">Warehouse: <b>{{ $selectedWh->name ?? '' }}</b></h5>
                                 @endif
+                                @if($asOf)
+                                    <h5 class="m-0">Stock as of: <b>{{ \Carbon\Carbon::parse($asOf)->format('d-m-Y') }}</b></h5>
+                                    <small class="text-muted">Stock quantities are historical; DP and MRP use current product prices.</small>
+                                @endif
                             </div>
                         </div>
 
@@ -76,7 +80,7 @@
                                 <th class="text-center">Product</th>
                                 <th class="text-center">Code</th>
                                 <th class="text-center">Unit</th>
-                                <th class="text-center">Current Stock</th>
+                                <th class="text-center">{{ $asOf ? 'Closing Stock' : 'Current Stock' }}</th>
                                 <th class="text-center">DP Price</th>
                                 <th class="text-center">MRP Price</th>
                                 <th class="text-center">Total DP Value</th>
@@ -89,6 +93,7 @@
                                     $totalDpVal = 0;
                                     $totalMrpVal = 0;
                                     $serial = 0;
+                                    $formatQuantity = fn ($quantity) => rtrim(rtrim(number_format($quantity, 4), '0'), '.');
                                     $categoryGroups = $inventories->filter(fn ($inv) => $inv->product !== null)
                                         ->sortBy(fn ($inv) => mb_strtolower($inv->product->name))
                                         ->groupBy(fn ($inv) => $inv->product->category_id ?? 'uncategorized')
@@ -120,7 +125,7 @@
                                             <td>{{ $inv->product->name ?? '' }}</td>
                                             <td class="text-center">{{ $inv->product->code ?? '' }}</td>
                                             <td class="text-center">{{ $inv->product->unit->name ?? '' }}</td>
-                                            <td class="text-center"><strong>{{ number_format($inv->total_quantity) }}</strong></td>
+                                            <td class="text-center"><strong>{{ $formatQuantity($inv->total_quantity) }}</strong></td>
                                             <td class="text-right">{{ number_format($inv->product->wholesale_price ?? 0, 2) }}</td>
                                             <td class="text-right">{{ number_format($inv->product->selling_price ?? 0, 2) }}</td>
                                             <td class="text-right">{{ number_format($dpVal, 2) }}</td>
@@ -129,7 +134,7 @@
                                     @endforeach
                                     <tr>
                                         <th colspan="4" class="text-right">Category Subtotal</th>
-                                        <th class="text-center">{{ number_format($categoryQty) }}</th>
+                                        <th class="text-center">{{ $formatQuantity($categoryQty) }}</th>
                                         <th colspan="2"></th>
                                         <th class="text-right">{{ number_format($categoryDpVal, 2) }}</th>
                                         <th class="text-right">{{ number_format($categoryMrpVal, 2) }}</th>
@@ -141,7 +146,7 @@
                                 @endforelse
                                 <tr>
                                     <th colspan="4" class="text-right">Grand Total</th>
-                                    <th class="text-center">{{ number_format($totalQty) }}</th>
+                                    <th class="text-center">{{ $formatQuantity($totalQty) }}</th>
                                     <th colspan="2" class="text-right"></th>
                                     <th class="text-right">{{ number_format($totalDpVal, 2) }}</th>
                                     <th class="text-right">{{ number_format($totalMrpVal, 2) }}</th>

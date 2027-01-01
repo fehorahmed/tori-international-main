@@ -34,7 +34,7 @@
                                     <select name="category" id="category" class="form-control select2" required>
                                         <option value="">Select Category</option>
                                         @foreach($categories as $category)
-                                            <option {{ request('category') == $category->id ? 'selected' : '' }} value="{{ $category->id }}">{{ $category->name }} - {{ $category->code }}</option>
+                                            <option {{ old('category', request('category')) == $category->id ? 'selected' : '' }} value="{{ $category->id }}">{{ $category->name }} - {{ $category->code }}</option>
                                         @endforeach
                                     </select>
                                     @error('category')
@@ -45,12 +45,10 @@
                             <div class="col-md-3">
                                 <div class="form-group {{ $errors->has('product') ? 'has-error' :'' }}">
                                     <label for="product">Product <span class="text-danger">*</span></label>
-                                    <select name="product" id="product" class="form-control select2" required>
+                                    <select name="product" id="product" class="form-control select2" data-placeholder="Select Product" required>
                                         <option value="">Select Product</option>
-                                        @foreach($products as $product)
-                                            <option {{ request('product') == $product->id ? 'selected' : '' }} value="{{ $product->id }}">{{ $product->name }}</option>
-                                        @endforeach
                                     </select>
+                                    <div id="product-options-message" class="small text-muted" role="status" hidden></div>
                                     @error('product')
                                         <span class="help-block">{{ $message }}</span>
                                     @enderror
@@ -89,34 +87,5 @@
     </div>
 @endsection
 @section('script')
-    <script>
-        $(function () {
-            var selectedProduct = '{{ request('product') }}';
-
-            $('#category').change(function () {
-                let categoryId = $(this).val();
-                $('#product').html('<option value="">Select Product</option>');
-
-                if (categoryId) {
-                    $.ajax({
-                        method: "GET",
-                        url: "{{ route('product.by_category') }}",
-                        data: { category_id: categoryId }
-                    }).done(function (data) {
-                        $.each(data, function (index, item) {
-                            $('#product').append('<option value="' + item.id + '">' + item.name + '</option>');
-                        });
-                        if (selectedProduct) {
-                            $('#product').val(selectedProduct).trigger('change');
-                            selectedProduct = '';
-                        }
-                    });
-                }
-            });
-
-            if ($('#category').val() !== '') {
-                $('#category').trigger('change');
-            }
-        });
-    </script>
+    @include('inventory.reports.partials.product_options')
 @endsection

@@ -84,7 +84,7 @@
                             $canViewOtherBranches = \App\Support\ReportBranch::allowed();
                             $isHeadOffice = $user->active_sister_concern?->is_head_office;
                         @endphp
-                        @foreach($accountHeads as $accountHead)
+                        @forelse($accountHeads as $accountHead)
                             <?php
 
                             $firstDebitTotal = 0;
@@ -262,7 +262,9 @@
                                     </tr>
                                 </table>
 
-                        @endforeach
+                        @empty
+                            <p class="text-center text-muted mt-4">No ledger entries available for this selection.</p>
+                        @endforelse
                     </div>
                 </div>
             </div>
