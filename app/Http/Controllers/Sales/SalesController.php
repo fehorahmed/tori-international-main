@@ -82,6 +82,10 @@ class SalesController extends Controller
 
         $sale->load('saleOrderItems', 'serviceItems', 'excessAdvanceReceipt', 'installmentPlan.receipts.voucher');
         $this->authorizeServiceInvoiceView($sale);
+        $sale->load([
+            'customer.village', 'customer.union', 'customer.pourashava',
+            'customer.upazila', 'customer.district', 'customer.division', 'packageCheckout',
+        ]);
         $installmentPaymentModes = $sale->installmentPlan && $sale->sister_concern_id == auth()->user()->activeConcernId()
             ? AccountHead::where('payment_mode', '>', 0)->where('status', 1)
                 ->where(fn ($query) => $query->whereNull('sister_concern_id')->orWhere('sister_concern_id', $sale->sister_concern_id))

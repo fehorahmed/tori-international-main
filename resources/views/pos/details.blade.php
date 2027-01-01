@@ -60,9 +60,30 @@
                 <div class="card-body">
                     <div class="table-responsive" id="printAreaChallan">
                         @include('layouts.partial.__report_header')
+                        @php
+                            $customer = $sale->customer;
+                            $billing = $sale->packageCheckout?->billing ?? [];
+                            $customerName = filled($billing['name'] ?? null) ? $billing['name'] : ($customer?->name ?? 'Walk-in Customer');
+                            $customerPhone = filled($billing['phone'] ?? null) ? $billing['phone'] : $customer?->mobile_no;
+                            $customerAddress = filled($billing['address'] ?? null) ? $billing['address'] : $customer?->address;
+                            if (blank($customerAddress) && $customer) {
+                                $customerAddress = collect([
+                                    $customer->village?->name,
+                                    $customer->union?->name,
+                                    $customer->pourashava?->name,
+                                    $customer->upazila?->name,
+                                    $customer->district?->name,
+                                    $customer->division?->name,
+                                ])->filter()->unique()->implode(', ');
+                            }
+                        @endphp
                         <div class="row m-0 header-common-info pt-3 pb-3" >
-                            <div class="col-12 col-md-5">
-                                <h5 class="text-left m-0">Customer: {{ $sale->customer->member_no ?? '' }} - {{ $sale->customer->name ?? '' }}</h5>
+                            <div class="col-12 col-md-5 mb-2 mb-md-0">
+                                <h5 class="text-left m-0">
+                                    Customer: {{ $customerName }}@if(filled($customer?->member_no)) ({{ $customer->member_no }})@endif
+                                </h5>
+                                <p class="mb-0 mt-1"><strong>Phone:</strong> {{ filled($customerPhone) ? $customerPhone : '—' }}</p>
+                                <p class="mb-0 text-break"><strong>Address:</strong> {{ filled($customerAddress) ? $customerAddress : '—' }}</p>
                             </div>
                             <div class="col-12 col-md-4">
                                 <h5 class="text-md-center m-0">
