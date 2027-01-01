@@ -50,7 +50,7 @@
                 @include('layouts.partial.__tabular_report_heading', ['title' => 'Branch Top Sheet'])
                 <p class="small text-muted mb-2">
                     Principal uses recorded batch cost. MRP uses one rate per product as of the end date so the balances reconcile.
-                    Gross Profit / Loss uses posted product revenue, sales discounts, returns and cost of goods sold; it excludes operating expenses.
+                    Gross Profit / Loss uses posted product and service revenue, sales discounts, returns and cost of goods sold. Journals without stock movement do not change stock balances.
                 </p>
                 @if($sheet['missingMrp'] || $sheet['fallbackMrp'] || $sheet['total']['profit_partial']
                     || $sheet['total']['cost']['in_partial'] || $sheet['total']['cost']['out_partial']
@@ -104,7 +104,7 @@
                                     <td class="text-right {{ $row['profit'] < 0 ? 'text-danger' : '' }}">{{ $row['profit'] === null ? '—' : $money($row['profit']) }}{{ $row['profit_partial'] ? ' *' : '' }}</td>
                                 </tr>
                             @empty
-                                <tr><td colspan="{{ $dateColumns + 7 }}" class="text-center text-muted">No stock movements in this period.</td></tr>
+                                <tr><td colspan="{{ $dateColumns + 7 }}" class="text-center text-muted">No stock movements or sales postings in this period.</td></tr>
                             @endforelse
                         </tbody>
                         <tfoot class="bg-light font-weight-bold">

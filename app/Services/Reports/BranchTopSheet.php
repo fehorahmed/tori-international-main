@@ -3,17 +3,18 @@
 namespace App\Services\Reports;
 
 use App\Enumeration\InventoryLogType;
-use App\Enumeration\ReservedAccountHead;
-use App\Enumeration\TransactionType;
 use App\Models\Inventory\Inventory;
 use App\Models\Inventory\InventoryLog;
 use App\Models\Settings\Product;
 use App\Models\Settings\ProductPriceHistory;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 class BranchTopSheet
 {
+    public function __construct(private readonly SalesGrossProfit $grossProfit)
+    {
+    }
+
     public function build(?int $branchId, string $from, string $to): array
     {
         $inTypes = InventoryLogType::inTypes();
@@ -28,7 +29,7 @@ class BranchTopSheet
         $movements = (clone $logs)->whereBetween('date', [$from, $to])
             ->with([
                 'purchaseOrder:id,order_no', 'saleOrder:id,order_no',
-                'salesReturn:id,return_no,return_voucher_id,replacement_voucher_id',
+                'salesReturn:id,return_no',
                 'purchaseReturn:id,return_no', 'stockTransfer:id,order_no',
                 'stockConversion:id,order_no', 'productUtilize:id,order_no',
             ])
@@ -39,7 +40,8 @@ class BranchTopSheet
             ->pluck('unit_price', 'id');
         $productIds = $relevantLogs->pluck('product_id')->unique()->all();
         [$prices, $fallbacks] = $this->mrpAt($productIds, $to);
-        [$saleMargins, $voucherMargins] = $this->margins($movements);
+        $profitReport = $this->grossProfit->build($branchId, $from, $to);
+        $events = $this->events($movements, $profitReport['entries']);
 
         $balance = ['cost' => 0, 'mrp' => 0];
         $unvalued = ['cost' => [], 'mrp' => []];
@@ -50,11 +52,9 @@ class BranchTopSheet
 
         $total = $this->emptyRow();
         $rows = [];
-        foreach ($movements->groupBy(fn ($log) => $this->movementKey($log)) as $group) {
-            $first = $group->first();
-            [$reference, $label, $profit, $unpostedProfit] = $this->describe($first, $saleMargins, $voucherMargins);
+        foreach ($events as $event) {
             $row = $this->emptyRow();
-            foreach ($group as $line) {
+            foreach ($event['logs'] as $line) {
                 $isIn = in_array((int) $line->type, $inTypes, true);
                 $quantity = (float) $line->quantity;
                 $values = $this->value($line, $isIn ? $quantity : -$quantity, $costs, $prices, $balance, $unvalued);
@@ -70,13 +70,11 @@ class BranchTopSheet
                     $total[$basis][$direction.'_partial'] = $total[$basis][$direction.'_partial'] || $row[$basis][$direction.'_partial'];
                 }
             }
-            $total['profit'] += $profit ?? 0;
-            $total['profit_partial'] = $total['profit_partial'] || $unpostedProfit;
-            $rows[] = array_replace_recursive($row, $this->balance($balance, $unvalued), [
-                'date' => $first->date, 'branch' => $first->sister_concern_id, 'reference' => $reference,
-                'movement' => $label, 'profit' => $profit, 'profit_partial' => $unpostedProfit,
-            ]);
+            $total['profit_partial'] = $total['profit_partial'] || $event['profit_partial'];
+            unset($event['logs']);
+            $rows[] = array_replace_recursive($row, $this->balance($balance, $unvalued), $event);
         }
+        $total['profit'] = $profitReport['profit'] / 100;
 
         return [
             'opening' => $openingBalance,
@@ -157,16 +155,46 @@ class BranchTopSheet
         return implode(':', [$log->date, $log->sister_concern_id, $source, $reference]);
     }
 
-    private function describe(InventoryLog $log, Collection $sales, Collection $vouchers): array
+    private function events(Collection $movements, Collection $postings): Collection
+    {
+        $pending = collect($postings);
+        $events = $movements->groupBy(fn ($log) => $this->movementKey($log))->values()
+            ->map(function (Collection $logs) use ($pending) {
+                $first = $logs->first();
+                [$reference, $label] = $this->describe($first);
+                $key = match (true) {
+                    (bool) $first->sales_return_id => SalesGrossProfit::key('return', $first->sister_concern_id, $first->date, $first->sales_return_id),
+                    (int) $first->type === InventoryLogType::$SALE_OUT && (bool) $first->sale_order_id
+                        => SalesGrossProfit::key('sale', $first->sister_concern_id, $first->date, $first->sale_order_id),
+                    default => null,
+                };
+                $posting = $key === null ? null : $pending->pull($key);
+
+                return [
+                    'date' => $first->date, 'branch' => $first->sister_concern_id, 'reference' => $reference,
+                    'movement' => $label, 'logs' => $logs,
+                    'profit' => isset($posting['profit']) ? $posting['profit'] / 100 : null,
+                    'profit_partial' => $posting['partial'] ?? ($key !== null || (int) $first->type === InventoryLogType::$SALE_OUT),
+                ];
+            });
+
+        return $events->concat($pending->map(fn ($posting) => [
+            'date' => $posting['date'], 'branch' => $posting['branch'], 'reference' => $posting['reference'],
+            'movement' => match ($posting['type']) {
+                'return' => 'Sales return / replacement',
+                'service' => 'Service',
+                default => $posting['profit'] === null ? 'Sale without a journal posting' : 'Sale journal',
+            },
+            'profit' => $posting['profit'] === null ? null : $posting['profit'] / 100,
+            'profit_partial' => $posting['partial'], 'logs' => [],
+        ]))->sortBy('date');
+    }
+
+    private function describe(InventoryLog $log): array
     {
         if ($log->sales_return_id) {
-            $return = $log->salesReturn;
-            $ids = array_filter([$return?->return_voucher_id, $return?->replacement_voucher_id]);
-            $amounts = $vouchers->only($ids);
-            return [$return?->return_no ?? 'Return #'.$log->sales_return_id, 'Sales return / replacement',
-                $amounts->isEmpty() ? null : $amounts->sum(), $amounts->isEmpty() || $amounts->count() < count($ids)];
+            return [$log->salesReturn?->return_no ?? 'Return #'.$log->sales_return_id, 'Sales return / replacement'];
         }
-
         $reference = $log->purchaseReturn?->return_no ?? $log->stockTransfer?->order_no
             ?? $log->stockConversion?->order_no ?? $log->productUtilize?->order_no
             ?? $log->saleOrder?->order_no ?? $log->purchaseOrder?->order_no ?? 'Stock log #'.$log->id;
@@ -186,36 +214,6 @@ class BranchTopSheet
             InventoryLogType::$PURCHASE_REPLACEMENT_IN => 'Purchase replacement',
             default => 'Stock movement',
         };
-        $isSale = (int) $log->type === InventoryLogType::$SALE_OUT;
-        $profit = $isSale ? $sales->get($log->sister_concern_id.':'.$log->sale_order_id) : null;
-
-        return [$reference, $label, $profit, $isSale && $profit === null];
-    }
-
-    private function margins(Collection $movements): array
-    {
-        $saleIds = $movements->where('type', InventoryLogType::$SALE_OUT)->pluck('sale_order_id')->filter()->unique()->all();
-        $returnVoucherIds = $movements->flatMap(fn ($log) => [
-            $log->salesReturn?->return_voucher_id, $log->salesReturn?->replacement_voucher_id,
-        ])->filter()->unique()->all();
-        $posted = DB::table('transactions as t')->join('vouchers as v', 'v.id', '=', 't.voucher_id')
-            ->join('account_heads as h', 'h.id', '=', 't.account_head_id')
-            ->whereNull('t.deleted_at')->whereNull('v.deleted_at')
-            ->where('v.voucher_type', \App\Enumeration\VoucherType::$JOURNAL_VOUCHER)
-            ->whereIn('h.reserved_id', [
-                ReservedAccountHead::SALES_REVENUE, ReservedAccountHead::SALES_DISCOUNT,
-                ReservedAccountHead::SALES_RETURN, ReservedAccountHead::COST_OF_GOODS_SOLD,
-            ])
-            ->where(fn ($query) => $query->whereIntegerInRaw('v.sale_order_id', $saleIds)
-                ->orWhereIntegerInRaw('v.id', $returnVoucherIds))
-            ->select('v.id', 'v.sale_order_id', 'v.sister_concern_id')
-            ->selectRaw('SUM(CASE WHEN t.transaction_type = ? THEN t.amount ELSE -t.amount END) as profit', [TransactionType::$CREDIT])
-            ->groupBy('v.id', 'v.sale_order_id', 'v.sister_concern_id')->get();
-
-        return [
-            $posted->whereIn('sale_order_id', $saleIds)->groupBy(fn ($voucher) => $voucher->sister_concern_id.':'.$voucher->sale_order_id)
-                ->map(fn ($vouchers) => $vouchers->sum('profit')),
-            $posted->pluck('profit', 'id'),
-        ];
+        return [$reference, $label];
     }
 }

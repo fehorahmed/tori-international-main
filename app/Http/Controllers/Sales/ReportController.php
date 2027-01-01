@@ -12,6 +12,7 @@ use App\Models\Sales\SaleOrderItem;
 use App\Models\Settings\Product;
 use App\Models\Supplier;
 use App\Services\Reports\CustomerDueBalances;
+use App\Services\Reports\SalesGrossProfit;
 use App\Support\ApplicationDate;
 use App\Support\ReportBranch;
 use Carbon\Carbon;
@@ -243,70 +244,35 @@ class ReportController extends Controller
         return view('sales.reports.customer_ledger', compact('accountHeads', 'currentDate', 'customers', 'divisions'));
     }
 
-    public function invoiceProfitLossReport(Request $request)
+    public function invoiceProfitLossReport(Request $request, SalesGrossProfit $profit)
     {
-        $orders = [];
-        $query = SaleOrder::with(['customer', 'saleOrderItems', 'serviceItems']);
-        
-        if ($request->has('search')) {
-            $query->whereReportBranch('sister_concern_id');
-            $query->whereNotIn('status', [1, 4]); // Exclude pending and cancelled
-            
-            $query = $query->whereBetween('date',[
-                Carbon::parse($request->start_date)->format('Y-m-d'),
-                Carbon::parse($request->end_date)->format('Y-m-d')
-            ]);
-            
-            $orders = $query->get()->map(function($order) {
-                $totalSalesValue = $order->total; // Final paid/payable amount (sub_total - discount)
-                
-                $totalCost = $order->saleOrderItems->sum(function($item) {
-                     return $item->unit_price * $item->quantity; // unit_price holds the purchase cost
-                });
-                
-                $order->service_revenue = $order->serviceItems->sum('line_total');
-                $order->total_cost = $totalCost;
-                $order->profit = $order->serviceItems->isEmpty() ? $totalSalesValue - $totalCost : null;
-                return $order;
-            });
-
-            return view('sales.reports.invoice_profit_loss_data', compact('orders'));
+        if (!$request->has('search')) {
+            return view('sales.reports.invoice_profit_loss');
         }
-        
-        return view('sales.reports.invoice_profit_loss');
+
+        return view('sales.reports.invoice_profit_loss_data', ['report' => $this->grossProfitReport($request, $profit)]);
     }
 
-    public function productProfitLossReport(Request $request)
+    public function productProfitLossReport(Request $request, SalesGrossProfit $profit)
     {
-        $productsData = [];
-        
-        if ($request->has('search')) {
-            $startDate = Carbon::parse($request->start_date)->format('Y-m-d');
-            $endDate = Carbon::parse($request->end_date)->format('Y-m-d');
-            $concernId = auth()->user()->activeConcernId();
-            
-            $productsData = DB::table('sale_order_items')
-                ->join('products', 'sale_order_items.product_id', '=', 'products.id')
-                ->join('sale_orders', 'sale_order_items.sale_order_id', '=', 'sale_orders.id')
-                ->whereReportBranch('sale_order_items.sister_concern_id')
-                ->whereNotIn('sale_orders.status', [1, 4])
-                ->whereBetween('sale_order_items.date', [$startDate, $endDate])
-                ->whereNull('sale_order_items.deleted_at')
-                ->whereNull('sale_orders.deleted_at')
-                ->selectRaw('
-                    products.name as product_name,
-                    SUM(sale_order_items.quantity) as sold_qty,
-                    SUM(sale_order_items.selling_price * sale_order_items.quantity) as total_revenue,
-                    SUM(sale_order_items.unit_price * sale_order_items.quantity) as total_cost,
-                    SUM((sale_order_items.selling_price * sale_order_items.quantity) - (sale_order_items.unit_price * sale_order_items.quantity)) as profit
-                ')
-                ->groupBy('products.id', 'products.name')
-                ->orderByDesc('profit')
-                ->get();
-
-            return view('sales.reports.product_profit_loss_data', compact('productsData'));
+        if (!$request->has('search')) {
+            return view('sales.reports.product_profit_loss');
         }
-        
-        return view('sales.reports.product_profit_loss');
+
+        $report = $this->grossProfitReport($request, $profit);
+        $items = $profit->byItem($report['entries']);
+
+        return view('sales.reports.product_profit_loss_data', compact('report', 'items'));
+    }
+
+    private function grossProfitReport(Request $request, SalesGrossProfit $profit): array
+    {
+        $filters = $request->validate([
+            'start_date' => ['required', 'date'],
+            'end_date' => ['required', 'date', 'after_or_equal:start_date'],
+        ]);
+
+        return $profit->build(ReportBranch::id($request), Carbon::parse($filters['start_date'])->toDateString(),
+            Carbon::parse($filters['end_date'])->toDateString());
     }
 }

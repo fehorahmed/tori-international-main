@@ -6,40 +6,33 @@
     <div class="card-body">
         <div class="table-responsive" id="printArea">
             @include('layouts.partial.__report_header')
-            <h4 class="text-center mb-3">Product Wise Profit / Loss ({{ request('start_date') }} to {{ request('end_date') }})</h4>
+            <h4 class="text-center mb-3">Product / Service Profit &amp; Loss ({{ request('start_date') }} to {{ request('end_date') }})</h4>
+            <p class="small text-muted">Posted revenue, discounts and costs are allocated using the recorded invoice lines. Returns, replacements and amounts without item allocation are shown separately.</p>
+            @if($report['partial'])
+                <p class="small text-warning">* Some invoices have incomplete or missing postings. Only known posted amounts are included.</p>
+            @endif
+            @php($money = fn ($minor) => number_format($minor / 100, 2))
             <table class="table table-bordered table-striped" id="reportDT">
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>Product Name</th>
+                        <th>Product / Service</th>
                         <th class="text-center">Sold Qty</th>
-                        <th class="text-right">Total Revenue</th>
-                        <th class="text-right">Total Cost</th>
-                        <th class="text-right">Profit / Loss</th>
+                        <th class="text-right">Net Revenue</th>
+                        <th class="text-right">Posted Cost</th>
+                        <th class="text-right">Gross Profit / Loss</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @php 
-                        $totalQty = 0; 
-                        $totalRev = 0; 
-                        $totalCst = 0; 
-                        $totalPrf = 0; 
-                    @endphp
-                    @foreach($productsData as $data)
-                        @php
-                            $totalQty += $data->sold_qty;
-                            $totalRev += $data->total_revenue;
-                            $totalCst += $data->total_cost;
-                            $totalPrf += $data->profit;
-                        @endphp
+                    @foreach($items as $item)
                         <tr>
                             <td>{{ $loop->iteration }}</td>
-                            <td>{{ $data->product_name }}</td>
-                            <td class="text-center">{{ $data->sold_qty }}</td>
-                            <td class="text-right">{{ number_format($data->total_revenue, 2) }}</td>
-                            <td class="text-right">{{ number_format($data->total_cost, 2) }}</td>
-                            <td class="text-right font-weight-bold {{ $data->profit >= 0 ? 'text-success' : 'text-danger' }}">
-                                {{ number_format($data->profit, 2) }}
+                            <td>{{ $item['name'] }}</td>
+                            <td class="text-center">{{ $item['quantity'] ?? '—' }}</td>
+                            <td class="text-right">{{ $money($item['net']) }}</td>
+                            <td class="text-right">{{ $money($item['cost']) }}</td>
+                            <td class="text-right font-weight-bold {{ $item['profit'] >= 0 ? 'text-success' : 'text-danger' }}">
+                                {{ $money($item['profit']) }}
                             </td>
                         </tr>
                     @endforeach
@@ -47,10 +40,10 @@
                 <tfoot>
                     <tr class="font-weight-bold bg-light">
                         <td colspan="2" class="text-right">Total:</td>
-                        <td class="text-center">{{ $totalQty }}</td>
-                        <td class="text-right">{{ number_format($totalRev, 2) }}</td>
-                        <td class="text-right">{{ number_format($totalCst, 2) }}</td>
-                        <td class="text-right {{ $totalPrf >= 0 ? 'text-success' : 'text-danger' }}">{{ number_format($totalPrf, 2) }}</td>
+                        <td></td>
+                        <td class="text-right">{{ $money($items->sum('net')) }}</td>
+                        <td class="text-right">{{ $money($items->sum('cost')) }}</td>
+                        <td class="text-right">{{ $money($items->sum('profit')) }}{{ $report['partial'] ? ' *' : '' }}</td>
                     </tr>
                 </tfoot>
             </table>

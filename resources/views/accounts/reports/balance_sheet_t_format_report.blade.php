@@ -266,59 +266,22 @@
                                             @php
                                                 $netProfitBalance = 0;
                                                 $previousNetProfitBalance = 0;
+                                                $periodBalances = [];
+                                                $profitGroups = [
+                                                    'revenue' => $operatingRevenue,
+                                                    'cost_of_goods' => $costOfGoodsSold,
+                                                    'other_income' => $otherIncome,
+                                                    'operating_expenses' => $operatingExpenses,
+                                                    'financial_expenses' => $financialExpenses,
+                                                    'tax_expenses' => $taxExpenses,
+                                                ];
 
-                                                /* 
-                                                // OLD LOGIC: Commented out per user request because it only calculates profit for the selected date range.
-                                                if (isset($operatingRevenue) && $operatingRevenue) {
-                                                    $netProfitBalance += accountGroupBalanceIncomeStatement($operatingRevenue->id, request('start_date'), request('end_date'), 1, \App\Support\ReportBranch::id());
-                                                    $previousNetProfitBalance += accountGroupBalanceIncomeStatement($operatingRevenue->id, request('start_date'), request('end_date'), 2, \App\Support\ReportBranch::id());
-                                                }
-                                                if (isset($costOfGoodsSold) && $costOfGoodsSold) {
-                                                    $netProfitBalance += accountGroupBalanceIncomeStatement($costOfGoodsSold->id, request('start_date'), request('end_date'), 1, \App\Support\ReportBranch::id());
-                                                    $previousNetProfitBalance += accountGroupBalanceIncomeStatement($costOfGoodsSold->id, request('start_date'), request('end_date'), 2, \App\Support\ReportBranch::id());
-                                                }
-                                                if (isset($operatingExpenses) && $operatingExpenses) {
-                                                    $netProfitBalance += accountGroupBalanceIncomeStatement($operatingExpenses->id, request('start_date'), request('end_date'), 1, \App\Support\ReportBranch::id());
-                                                    $previousNetProfitBalance += accountGroupBalanceIncomeStatement($operatingExpenses->id, request('start_date'), request('end_date'), 2, \App\Support\ReportBranch::id());
-                                                }
-                                                if (isset($otherIncome) && $otherIncome) {
-                                                    $netProfitBalance += accountGroupBalanceIncomeStatement($otherIncome->id, request('start_date'), request('end_date'), 1, \App\Support\ReportBranch::id());
-                                                    $previousNetProfitBalance += accountGroupBalanceIncomeStatement($otherIncome->id, request('start_date'), request('end_date'), 2, \App\Support\ReportBranch::id());
-                                                }
-                                                if (isset($financialExpenses) && $financialExpenses) {
-                                                    $netProfitBalance += accountGroupBalanceIncomeStatement($financialExpenses->id, request('start_date'), request('end_date'), 1, \App\Support\ReportBranch::id());
-                                                    $previousNetProfitBalance += accountGroupBalanceIncomeStatement($financialExpenses->id, request('start_date'), request('end_date'), 2, \App\Support\ReportBranch::id());
-                                                }
-                                                if (isset($taxExpenses) && $taxExpenses) {
-                                                    $netProfitBalance += accountGroupBalanceIncomeStatement($taxExpenses->id, request('start_date'), request('end_date'), 1, \App\Support\ReportBranch::id());
-                                                    $previousNetProfitBalance += accountGroupBalanceIncomeStatement($taxExpenses->id, request('start_date'), request('end_date'), 2, \App\Support\ReportBranch::id());
-                                                }
-                                                */
-
-                                                // NEW LOGIC: Calculates cumulative Retained Earnings up to the end_date.
-                                                if (isset($operatingRevenue) && $operatingRevenue) {
-                                                    $netProfitBalance += accountGroupBalance($operatingRevenue->id, request('start_date'), request('end_date'), 1, \App\Support\ReportBranch::id());
-                                                    $previousNetProfitBalance += accountGroupBalance($operatingRevenue->id, request('start_date'), request('end_date'), 2, \App\Support\ReportBranch::id());
-                                                }
-                                                if (isset($costOfGoodsSold) && $costOfGoodsSold) {
-                                                    $netProfitBalance += accountGroupBalance($costOfGoodsSold->id, request('start_date'), request('end_date'), 1, \App\Support\ReportBranch::id());
-                                                    $previousNetProfitBalance += accountGroupBalance($costOfGoodsSold->id, request('start_date'), request('end_date'), 2, \App\Support\ReportBranch::id());
-                                                }
-                                                if (isset($operatingExpenses) && $operatingExpenses) {
-                                                    $netProfitBalance += accountGroupBalance($operatingExpenses->id, request('start_date'), request('end_date'), 1, \App\Support\ReportBranch::id());
-                                                    $previousNetProfitBalance += accountGroupBalance($operatingExpenses->id, request('start_date'), request('end_date'), 2, \App\Support\ReportBranch::id());
-                                                }
-                                                if (isset($otherIncome) && $otherIncome) {
-                                                    $netProfitBalance += accountGroupBalance($otherIncome->id, request('start_date'), request('end_date'), 1, \App\Support\ReportBranch::id());
-                                                    $previousNetProfitBalance += accountGroupBalance($otherIncome->id, request('start_date'), request('end_date'), 2, \App\Support\ReportBranch::id());
-                                                }
-                                                if (isset($financialExpenses) && $financialExpenses) {
-                                                    $netProfitBalance += accountGroupBalance($financialExpenses->id, request('start_date'), request('end_date'), 1, \App\Support\ReportBranch::id());
-                                                    $previousNetProfitBalance += accountGroupBalance($financialExpenses->id, request('start_date'), request('end_date'), 2, \App\Support\ReportBranch::id());
-                                                }
-                                                if (isset($taxExpenses) && $taxExpenses) {
-                                                    $netProfitBalance += accountGroupBalance($taxExpenses->id, request('start_date'), request('end_date'), 1, \App\Support\ReportBranch::id());
-                                                    $previousNetProfitBalance += accountGroupBalance($taxExpenses->id, request('start_date'), request('end_date'), 2, \App\Support\ReportBranch::id());
+                                                foreach (array_filter($profitGroups) as $key => $group) {
+                                                    $closing = accountGroupBalance($group->id, request('start_date'), request('end_date'), 1, $profitBranchId);
+                                                    $opening = accountGroupBalance($group->id, request('start_date'), request('end_date'), 2, $profitBranchId);
+                                                    $netProfitBalance += $closing;
+                                                    $previousNetProfitBalance += $opening;
+                                                    $periodBalances[$key] = (int) round(($opening - $closing) * 100);
                                                 }
 
                                                 $totalEquityBalance += $netProfitBalance;
@@ -414,6 +377,37 @@
                                     </table>
                                 </div>
                     </div>
+                    @php
+                        $periodNet = (int) round(($previousNetProfitBalance - $netProfitBalance) * 100);
+                        $periodOtherIncome = $periodBalances['other_income'] ?? 0;
+                        $periodExpenses = ($periodBalances['operating_expenses'] ?? 0)
+                            + ($periodBalances['financial_expenses'] ?? 0) + ($periodBalances['tax_expenses'] ?? 0);
+                        $ledgerDifference = $periodNet - $salesProfit['profit'] - $periodOtherIncome - $periodExpenses;
+                        $reconciliation = [
+                            'Posted sales and service gross profit' => $salesProfit['profit'],
+                            'Other income' => $periodOtherIncome,
+                            'Operating, financial and tax expenses' => $periodExpenses,
+                            'Other trading ledger differences' => $ledgerDifference,
+                            'Net profit for the selected period' => $periodNet,
+                        ];
+                    @endphp
+                    <section aria-labelledby="profit-reconciliation-title" class="mt-4">
+                        <h2 id="profit-reconciliation-title" class="h5">Selected Period: Gross to Net Profit</h2>
+                        <table class="table table-bordered">
+                            <tbody>
+                                @foreach($reconciliation as $label => $amount)
+                                    <tr>
+                                        <th scope="row">{{ $label }}</th>
+                                        <td class="text-right">{{ number_format($amount / 100, 2) }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                        <p class="small text-muted">Period net profit is the change between the opening and closing cumulative figures above. Trading ledger differences include revenue or stock-cost postings outside the sales and service reports.</p>
+                        @if($salesProfit['partial'])
+                            <p class="small text-warning">Sales gross profit includes known posted amounts only.</p>
+                        @endif
+                    </section>
                 </div>
             </div>
         </div>

@@ -18,7 +18,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use SakibRahaman\DecimalToWords\DecimalToWords;
 use App\Services\Reports\DailyTransactionReport;
+use App\Services\Reports\SalesGrossProfit;
 use App\Support\ApplicationDate;
+use App\Support\ReportBranch;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -468,6 +470,10 @@ class ReportController extends Controller
         $taxExpenses = AccountGroup::where('reserved_id', ReservedAccountGroup::TAX_EXPENSES)->first();
 
         if ($request->has('search')) {
+            $profitBranchId = ReportBranch::id($request);
+            $salesProfit = app(SalesGrossProfit::class)->build($profitBranchId,
+                Carbon::parse($request->start_date)->toDateString(), Carbon::parse($request->end_date)->toDateString());
+
             return view('accounts.reports.balance_sheet_t_format_report', compact(
                 'assets',
                 'liabilities',
@@ -478,7 +484,9 @@ class ReportController extends Controller
                 'costOfGoodsSold',
                 'operatingExpenses',
                 'financialExpenses',
-                'taxExpenses'
+                'taxExpenses',
+                'salesProfit',
+                'profitBranchId'
             ));
         }
 
